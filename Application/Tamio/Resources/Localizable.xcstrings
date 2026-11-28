@@ -260,6 +260,40 @@
         }
       }
     },
+    "%@ / %@ · Online nodes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ · Online nodes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ · オンラインノード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ · 온라인 노드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ · 在线节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ · 在線節點"
+          }
+        }
+      }
+    },
     "%@ Copy": {
       "localizations": {
         "en": {
@@ -1486,6 +1520,40 @@
         }
       }
     },
+    "%lld Offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Offline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 台オフライン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld대 오프라인"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 台离线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 台離線"
+          }
+        }
+      }
+    },
     "%lld Selected": {
       "localizations": {
         "en": {
@@ -1520,6 +1588,40 @@
         }
       }
     },
+    "%lld active": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld active"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 稼働"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 활성"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个在线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個在線"
+          }
+        }
+      }
+    },
     "%lld active sessions": {
       "localizations": {
         "en": {
@@ -1550,6 +1652,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 個活躍工作階段"
+          }
+        }
+      }
+    },
+    "%lld active · %lld uncovered": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld active · %lld uncovered"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 地域稼働 · %lld 地域未配置"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 활성 · %lld 미배치"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 有节点 · %lld 无节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 有節點 · %lld 無節點"
           }
         }
       }
@@ -1839,6 +1975,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld ms"
+          }
+        }
+      }
+    },
+    "%lld nodes reporting": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nodes reporting"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 台のノードが正常に報告中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld개 노드 정상 보고 중"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个节点正常上报"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個節點正常回報"
           }
         }
       }
@@ -2230,6 +2400,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 秒"
+          }
+        }
+      }
+    },
+    "%llds live record · Aggregated online nodes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%llds live record · Aggregated online nodes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒の記録 · オンラインノード合計"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld초 실시간 기록 · 온라인 노드 합산"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒真实记录 · 当前在线节点汇总"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒真實記錄 · 目前在線節點彙總"
           }
         }
       }
@@ -3002,6 +3206,40 @@
         }
       }
     },
+    "3D Globe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D Globe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 地球儀"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 지구본"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 地球"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D 地球"
+          }
+        }
+      }
+    },
     "5 Languages & Upgraded Live Activities": {
       "localizations": {
         "en": {
@@ -3441,18 +3679,6 @@
             "value": "A native welcome sheet highlights what changed after each update and on first setup, and can be reopened anytime from About or the app menu."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原生风格欢迎页会在首次设置和每次版本更新后自动展示变化，也可随时在“关于”或应用菜单中重新查看。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原生風格歡迎頁會在首次設定和每次版本更新後自動展示變更，也可隨時在「關於」或 App 選單中重新檢視。"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
@@ -3463,6 +3689,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "초기 설정 후와 업데이트마다 변경 사항을 네이티브 안내 화면으로 보여주며, 정보 화면이나 앱 메뉴에서 언제든 다시 열 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原生风格欢迎页会在首次设置和每次版本更新后自动展示变化，也可随时在“关于”或应用菜单中重新查看。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原生風格歡迎頁會在首次設定和每次版本更新後自動展示變更，也可隨時在「關於」或 App 選單中重新檢視。"
           }
         }
       }
@@ -3909,6 +4147,40 @@
         }
       }
     },
+    "AI running on SSH:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI running on SSH:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI が SSH で実行中:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI가 SSH에서 실행 중:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 正在 SSH 上执行："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 正在 SSH 上執行："
+          }
+        }
+      }
+    },
     "API Key": {
       "localizations": {
         "en": {
@@ -4041,6 +4313,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "存取權限"
+          }
+        }
+      }
+    },
+    "Acquiring Origin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquiring Origin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出発地を特定中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "출발지 위치 확인 중"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在定位出发地"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在定位出發地"
           }
         }
       }
@@ -5456,6 +5762,74 @@
         }
       }
     },
+    "All Hosts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Hosts"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのホスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 호스트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部主机"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部主機"
+          }
+        }
+      }
+    },
+    "All Online": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Online"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてオンライン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 온라인"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部在线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部在線"
+          }
+        }
+      }
+    },
     "All Servers": {
       "localizations": {
         "en": {
@@ -5826,6 +6200,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "始終允許：執行指令及進行變更時不再詢問。"
+          }
+        }
+      }
+    },
+    "Always on Top (On)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always on Top (On)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常に前面に表示（オン）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "항상 위에 표시(켜짐)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已置顶显示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已置頂顯示"
           }
         }
       }
@@ -7190,6 +7598,40 @@
         }
       }
     },
+    "Auto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
+          }
+        }
+      }
+    },
     "Auto-detect": {
       "localizations": {
         "en": {
@@ -7258,6 +7700,40 @@
         }
       }
     },
+    "Automatic VPS Region & Country Flags": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic VPS Region & Country Flags"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPS 地域の自動検出と国旗バッジ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPS 지역 자동 감지 및 국기 배지"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPS 地理位置自动识别与卡片国旗"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPS 地理位置自動偵測與卡片國旗"
+          }
+        }
+      }
+    },
     "Automatically append /v1 suffix": {
       "localizations": {
         "en": {
@@ -7322,6 +7798,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "傳送給 AI 前自動清除私鑰與權杖，本機評估指令風險等級，並支援 Ask / Agent 模式切換與依主機設定存取權限。"
+          }
+        }
+      }
+    },
+    "Average CPU": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average CPU"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均 CPU"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평균 CPU"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均 CPU"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均 CPU"
+          }
+        }
+      }
+    },
+    "Average across online nodes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average across online nodes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンラインノードの平均使用率"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온라인 노드 평균 사용률"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在线节点的平均使用率"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在線節點的平均使用率"
           }
         }
       }
@@ -7972,6 +8516,40 @@
         }
       }
     },
+    "Busy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高負荷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바쁨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偏高"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偏高"
+          }
+        }
+      }
+    },
     "CPU": {
       "localizations": {
         "en": {
@@ -8053,6 +8631,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "CPU 與記憶體瓶頸定位"
+          }
+        }
+      }
+    },
+    "CPU Trend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU Trend"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU 推移"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU 추이"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU 趋势"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU 趨勢"
           }
         }
       }
@@ -9928,6 +10540,40 @@
         }
       }
     },
+    "Cinematic 4K Earth SSH Flight Animation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinematic 4K Earth SSH Flight Animation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シネマティック 4K 地球 SSH フライト演出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시네마틱 4K 지구 SSH 비행 경로 애니메이션"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电影级 4K 地球 SSH 航线连接动画"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電影級 4K 地球 SSH 航線連線動畫"
+          }
+        }
+      }
+    },
     "Claude Code": {
       "localizations": {
         "en": {
@@ -10608,6 +11254,74 @@
         }
       }
     },
+    "Collecting aggregated fleet network samples…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collecting aggregated fleet network samples…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンラインノードの合計トラフィックを収集中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온라인 노드 통합 트래픽 수집 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在采集在线节点汇总流量…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在採集在線節點彙總流量…"
+          }
+        }
+      }
+    },
+    "Collecting live samples…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collecting live samples…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアルタイム波形を収集中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 파형 수집 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在采集实时波形…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在採集即時波形…"
+          }
+        }
+      }
+    },
     "Command": {
       "localizations": {
         "en": {
@@ -10706,6 +11420,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "備註"
+          }
+        }
+      }
+    },
+    "Compact": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパクト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴팩트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紧凑"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精簡"
+          }
+        }
+      }
+    },
+    "Compact Dense Grid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact Dense Grid"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンパクト高密度グリッド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴팩트 고밀도 그리드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紧凑高密度网格"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精簡高密度網格"
           }
         }
       }
@@ -11420,6 +12202,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在連線"
+          }
+        }
+      }
+    },
+    "Connecting to a remote server opens with the full 4K Earth, dives into your location, and tracks the airplane along a glowing 3D orbital arc to your VPS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to a remote server opens with the full 4K Earth, dives into your location, and tracks the airplane along a glowing 3D orbital arc to your VPS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモートSSH接続時に4K地球全体から現在地へズームインし、光る3D軌道アークに沿ってVPSへ向かう飛行機に地球が追従回転する演出を再生します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 SSH 연결 시 전체 4K 지구에서 현재 위치로 줌인한 뒤, 빛나는 3D 궤도 호를 따라 대상 VPS로 비행하는 비행기를 따라 지구가 회전합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发起远程 SSH 连接时从宇宙全景 4K 地球俯冲至本机位置，地球随飞机沿发光 3D 球面航线同步转动直至飞抵目标 VPS，全程不阻塞真实握手且可随时跳过。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發起遠端 SSH 連線時從宇宙全景 4K 地球俯衝至本機位置，地球隨飛機沿發光 3D 球面航線同步轉動直至飛抵目標 VPS，全程不阻塞真實交握且可隨時跳過。"
+          }
+        }
+      }
+    },
+    "Connecting via SSH…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting via SSH…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH で接続中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH로 연결 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在通过 SSH 连接…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在透過 SSH 連線…"
           }
         }
       }
@@ -13158,6 +14008,40 @@
         }
       }
     },
+    "Covered Regions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covered Regions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カバー地域"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "커버 지역"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覆盖地区"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覆蓋地區"
+          }
+        }
+      }
+    },
     "Create": {
       "localizations": {
         "en": {
@@ -13732,6 +14616,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "深色"
+          }
+        }
+      }
+    },
+    "Dashboard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dashboard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダッシュボード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대시보드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总览看板"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "總覽看板"
           }
         }
       }
@@ -14688,6 +15606,74 @@
         }
       }
     },
+    "Detect from IP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detect from IP"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP から検出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP로 감지"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 IP 识别"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依 IP 偵測"
+          }
+        }
+      }
+    },
+    "Detect region from server IP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detect region from server IP"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーの IP から地域を自動検出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 IP로 지역 자동 감지"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据服务器 IP 自动识别地区"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據伺服器 IP 自動偵測地區"
+          }
+        }
+      }
+    },
     "Device name": {
       "localizations": {
         "en": {
@@ -15198,6 +16184,40 @@
         }
       }
     },
+    "Display a live summary dashboard with node counts, average CPU and memory, an interactive 3D region globe, and aggregated network traffic above the Home server cards.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display a live summary dashboard with node counts, average CPU and memory, an interactive 3D region globe, and aggregated network traffic above the Home server cards."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームのサーバーカード上部にノード数・平均CPU/メモリ・3D地球・合計トラフィックの概要ボードを表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 서버 카드 상단에 온라인 노드, 평균 CPU/메모리, 3D 지역 지구본 및 통합 트래픽 요약 보드를 표시합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在首页服务器卡片上方展示在线节点、平均 CPU 与内存、交互式 3D 地区地球和实时汇总流量看板。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在首頁伺服器卡片上方顯示在線節點、平均 CPU 與記憶體、互動式 3D 地區地球及即時彙總流量看板。"
+          }
+        }
+      }
+    },
     "Display each server's notes on Home cards and inside the Server Inspector.": {
       "localizations": {
         "en": {
@@ -15262,6 +16282,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "在首頁卡片與詳情面板中顯示到期倒數徽章與計費週期資訊。"
+          }
+        }
+      }
+    },
+    "Dock Back to Terminal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock Back to Terminal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ターミナルのサイドパネルに戻す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터미널 사이드 패널로 도킹"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停靠回终端侧栏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停靠回終端機側欄"
           }
         }
       }
@@ -15708,6 +16762,74 @@
         }
       }
     },
+    "Drag to resize · Double-click to reset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to resize · Double-click to reset"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグで幅を調整 · ダブルクリックでリセット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드래그하여 너비 조절 · 더블클릭하여 초기화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖拽调整宽度 · 双击恢复默认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖曳調整寬度 · 雙擊還原預設"
+          }
+        }
+      }
+    },
+    "Drag to rotate · Click region to locate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to rotate · Click region to locate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグで回転 · 地域クリックでフォーカス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드래그하여 회전 · 지역 클릭으로 이동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动旋转 · 点击地区定位"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖曳旋轉 · 點擊地區定位"
+          }
+        }
+      }
+    },
     "Driver %@": {
       "localizations": {
         "en": {
@@ -15738,6 +16860,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "驅動程式 %@"
+          }
+        }
+      }
+    },
+    "Drop files or images to attach": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop files or images to attach"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルや画像をドロップして添付"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일 또는 이미지를 놓아 첨부"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松开以添加文件或图片附件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放開以加入檔案或圖片附件"
           }
         }
       }
@@ -15920,18 +17076,6 @@
             "value": "Dynamic Island, Lock Screen & StandBy"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "灵动岛、锁屏与待机显示"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "動態島、鎖定畫面與待機模式"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
@@ -15942,6 +17086,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dynamic Island, 잠금 화면 및 스탠바이"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵动岛、锁屏与待机显示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動態島、鎖定畫面與待機模式"
           }
         }
       }
@@ -16984,6 +18140,40 @@
         }
       }
     },
+    "Establishing SSH telemetry stream…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Establishing SSH telemetry stream…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH テレメトリ接続を確立中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 텔레메트리 스트림 연결 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在建立 SSH 实时监控连接…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在建立 SSH 即時監控連線…"
+          }
+        }
+      }
+    },
     "Every %lld s": {
       "localizations": {
         "en": {
@@ -17388,6 +18578,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "排查退出、重啟與不健康容器"
+          }
+        }
+      }
+    },
+    "Expand Side Panel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand Side Panel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドパネルを拡大"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이드 패널 확장"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大侧栏宽度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大側欄寬度"
           }
         }
       }
@@ -18124,6 +19348,40 @@
         }
       }
     },
+    "Faster AI Streaming & Smoother Assistant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faster AI Streaming & Smoother Assistant"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高速な AI ストリーミングと快適なアシスタント"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 빠른 AI 스트리밍과 매끄러운 어시스턴트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更流畅的 AI 流式渲染与助手体验"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更流暢的 AI 串流渲染與助手體驗"
+          }
+        }
+      }
+    },
     "Fetch Models": {
       "localizations": {
         "en": {
@@ -18473,18 +19731,6 @@
             "value": "Find in SSH terminals now toggles cleanly and includes a dedicated glass close button that dismisses search and the keyboard immediately."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SSH 终端查找现可顺畅切换开关，并配备独立的毛玻璃关闭按钮，点击即可立即退出查找并收起键盘。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SSH 終端機尋找現可順暢切換開關，並配備獨立的玻璃質感關閉按鈕，點一下即可立即結束尋找並收起鍵盤。"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
@@ -18495,6 +19741,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "SSH 터미널 찾기 막대가 깔끔하게 전환되며, 검색과 키보드를 즉시 닫는 전용 글래스 닫기 버튼이 추가되었습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 终端查找现可顺畅切换开关，并配备独立的毛玻璃关闭按钮，点击即可立即退出查找并收起键盘。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 終端機尋找現可順暢切換開關，並配備獨立的玻璃質感關閉按鈕，點一下即可立即結束尋找並收起鍵盤。"
           }
         }
       }
@@ -18733,6 +19991,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "叢集管理"
+          }
+        }
+      }
+    },
+    "Fleet Overview Dashboard & 4K 3D Globe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fleet Overview Dashboard & 4K 3D Globe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フリート概要ダッシュボードと 4K 3D 地球儀"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플리트 개요 대시보드 및 4K 3D 지구본"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首页总览看板与 4K 3D 地球"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首頁總覽看板與 4K 3D 地球"
+          }
+        }
+      }
+    },
+    "Floating SSH AI Copilot & Live Ops Cards": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Floating SSH AI Copilot & Live Ops Cards"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フローティング SSH AI コパイロットと実行カード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플로팅 SSH AI 코파일럿 및 실시간 작업 카드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可独立浮动的 SSH AI 辅助窗口与实时操作卡"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可獨立浮動的 SSH AI 輔助視窗與即時操作卡"
           }
         }
       }
@@ -19689,6 +21015,40 @@
         }
       }
     },
+    "Full Trace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Trace"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細ログ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 추적"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整追踪"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整追蹤"
+          }
+        }
+      }
+    },
     "GPU": {
       "localizations": {
         "en": {
@@ -20284,6 +21644,108 @@
         }
       }
     },
+    "Healthy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Healthy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정상"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康"
+          }
+        }
+      }
+    },
+    "Heartbeat · %llds ago": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heartbeat · %llds ago"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハートビート · %lld 秒前"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하트비트 · %lld초 전"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上报心跳 · %lld 秒前"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回報心跳 · %lld 秒前"
+          }
+        }
+      }
+    },
+    "Heartbeat · just now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heartbeat · just now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハートビート · たった今"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하트비트 · 방금 전"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上报心跳 · 刚刚"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回報心跳 · 剛剛"
+          }
+        }
+      }
+    },
     "Help me inspect disk usage, large log directories, and top memory processes on this server.": {
       "localizations": {
         "en": {
@@ -20420,6 +21882,40 @@
         }
       }
     },
+    "Hide Fleet Overview Dashboard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Fleet Overview Dashboard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概要ダッシュボードを隠す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개요 대시보드 숨기기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏首页总览看板"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏首頁總覽看板"
+          }
+        }
+      }
+    },
     "Hide Keyboard": {
       "localizations": {
         "en": {
@@ -20488,6 +21984,40 @@
         }
       }
     },
+    "Hide Output": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Output"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出力を隠す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "출력 숨기기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起输出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收合輸出"
+          }
+        }
+      }
+    },
     "Hide Snippets (⌥⌘S)": {
       "localizations": {
         "en": {
@@ -20518,6 +22048,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "隱藏程式碼片段列 (⌥⌘S)"
+          }
+        }
+      }
+    },
+    "High Load": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High Load"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過負荷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "과부하"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过载"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過載"
           }
         }
       }
@@ -20624,6 +22188,40 @@
         }
       }
     },
+    "Horizontal List Overview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal List Overview"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横並びリスト一覧"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가로 목록 개요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横向列表总览"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橫向列表總覽"
+          }
+        }
+      }
+    },
     "Hosts & Metrics": {
       "localizations": {
         "en": {
@@ -20654,6 +22252,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "主機與指標"
+          }
+        }
+      }
+    },
+    "Hover to inspect · Click chart to pin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hover to inspect · Click chart to pin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホバーで詳細表示 · クリックで固定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "호버하여 미리보기 · 클릭하여 고정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬停预览排行 · 点击曲线固定查看"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "懸停預覽排行 · 點擊曲線固定檢視"
           }
         }
       }
@@ -21984,6 +23616,40 @@
         }
       }
     },
+    "Inline Steps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inline Steps"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단계 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内联步骤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "內嵌步驟"
+          }
+        }
+      }
+    },
     "Insert": {
       "localizations": {
         "en": {
@@ -22120,6 +23786,40 @@
         }
       }
     },
+    "Inspect": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspect"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢視"
+          }
+        }
+      }
+    },
     "Inspect CPU, memory, root disk, load average, and uptime across all servers and rank risks.": {
       "localizations": {
         "en": {
@@ -22150,6 +23850,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "巡檢所有伺服器的 CPU、記憶體、根分割區磁碟、負載均值與執行時長，並按風險排序。"
+          }
+        }
+      }
+    },
+    "Inspect Full Activity Trace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspect Full Activity Trace"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクティビティの詳細を表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 활동 추적 보기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看完整活动追踪"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢視完整活動追蹤"
           }
         }
       }
@@ -23667,6 +25401,108 @@
         }
       }
     },
+    "Last 3 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 3 min"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近 3 分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 3분"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 3 分钟"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 3 分鐘"
+          }
+        }
+      }
+    },
+    "Last 5 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 5 min"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近 5 分"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 5분"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 5 分钟"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 5 分鐘"
+          }
+        }
+      }
+    },
+    "Last 60s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 60s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近 60 秒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 60초"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 60 秒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 60 秒"
+          }
+        }
+      }
+    },
     "Last banner": {
       "localizations": {
         "en": {
@@ -23799,6 +25635,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "法律與隱私"
+          }
+        }
+      }
+    },
+    "Length-adaptive streaming cadence, background Markdown parsing, cached transcripts, live thinking tails, and polished composer micro-interactions across macOS and iOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length-adaptive streaming cadence, background Markdown parsing, cached transcripts, live thinking tails, and polished composer micro-interactions across macOS and iOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長さ適応型ストリーミング制御、バックグラウンドMarkdown解析、キャッシュ済み会話履歴、ライブ思考プレビューにより長文応答も滑らかに表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "길이 적응형 스트리밍 제어, 백그라운드 Markdown 파싱, 대화 기록 캐싱, 실시간 사고 요약으로 긴 응답도 부드럽게 렌더링합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引入按长度自适应的流式节流、后台 Markdown 解析、历史消息缓存、实时思考摘要与更细腻的输入框微动效，显著降低长回复渲染卡顿。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引入依長度自適應的串流節流、背景 Markdown 解析、歷史訊息快取、即時思考摘要與更細膩的輸入框微動效，顯著降低長回覆渲染卡頓。"
           }
         }
       }
@@ -23986,6 +25856,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "联动：两者使用同一个值"
+          }
+        }
+      }
+    },
+    "List": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表"
           }
         }
       }
@@ -24474,18 +26378,6 @@
             "value": "Live Activities now stay in sync across Dynamic Island, Lock Screen, and StandBy with live CPU and memory updates and dimmed night-mode contrast."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实时活动现已支持在灵动岛、锁屏与待机显示中保持同步，实时更新 CPU 与内存用量，并适配夜间低亮度显示。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "即時動態現已支援在動態島、鎖定畫面與待機模式中保持同步，即時更新 CPU 與記憶體用量，並支援夜間低亮度顯示。"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
@@ -24496,6 +26388,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "실시간 현황이 Dynamic Island, 잠금 화면 및 스탠바이에서 항상 동기화되며 실시간 CPU·메모리 업데이트와 야간 저휘도 대비를 지원합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时活动现已支持在灵动岛、锁屏与待机显示中保持同步，实时更新 CPU 与内存用量，并适配夜间低亮度显示。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時動態現已支援在動態島、鎖定畫面與待機模式中保持同步，即時更新 CPU 與記憶體用量，並支援夜間低亮度顯示。"
           }
         }
       }
@@ -24530,6 +26434,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "讀取即時指標"
+          }
+        }
+      }
+    },
+    "Live Network": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Network"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアルタイムネットワーク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 네트워크"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时网络"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時網路"
           }
         }
       }
@@ -24632,6 +26570,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "已在設定中暫停即時狀態"
+          }
+        }
+      }
+    },
+    "Live status paused": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live status paused"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブ状態は一時停止中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 상태 일시 중지됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时状态已暂停"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時狀態已暫停"
+          }
+        }
+      }
+    },
+    "Live view of node resources and fleet network telemetry.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live view of node resources and fleet network telemetry."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノードのリソースとネットワーク状況をリアルタイム表示。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 리소스와 네트워크 상태를 실시간으로 확인합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时查看节点资源与网络状态。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時檢視節點資源與網路狀態。"
+          }
+        }
+      }
+    },
+    "Live · %llds": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live · %llds"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブ · %lld秒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 · %lld초"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时 · %llds"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時 · %llds"
           }
         }
       }
@@ -25129,6 +27169,40 @@
         }
       }
     },
+    "Local Time": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Time"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカル時刻"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현지 시간"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地時間"
+          }
+        }
+      }
+    },
     "Local and remote forwards, and the server each uses.": {
       "localizations": {
         "en": {
@@ -25537,6 +27611,40 @@
         }
       }
     },
+    "Map": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지도"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平面地图"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平面地圖"
+          }
+        }
+      }
+    },
     "Match conditions can depend on this Mac, its network, and the time of import. Review the resolved settings.": {
       "localizations": {
         "en": {
@@ -25771,6 +27879,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "記憶體 / 交換"
+          }
+        }
+      }
+    },
+    "Memory Usage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory Usage"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモリ使用率"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메모리 사용률"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内存使用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記憶體使用"
           }
         }
       }
@@ -26417,6 +28559,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "多模型聚合路由"
+          }
+        }
+      }
+    },
+    "My Location": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Location"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在地"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 위치"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的位置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的位置"
           }
         }
       }
@@ -28444,6 +30620,40 @@
         }
       }
     },
+    "No region labels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No region labels"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地域ラベルなし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지역 라벨 없음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无地区标识"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫無地區標示"
+          }
+        }
+      }
+    },
     "No server": {
       "localizations": {
         "en": {
@@ -28695,6 +30905,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "無交換空間"
+          }
+        }
+      }
+    },
+    "Node Distribution": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Node Distribution"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノード分布"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 분포"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "节点分布"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "節點分佈"
+          }
+        }
+      }
+    },
+    "Nodes Overview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodes Overview"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノード一覧"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노드 목록"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "节点一览"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "節點一覽"
           }
         }
       }
@@ -29481,6 +31759,40 @@
         }
       }
     },
+    "Online Nodes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online Nodes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンラインノード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온라인 노드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在线节点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在線節點"
+          }
+        }
+      }
+    },
     "Only this key is offered.": {
       "localizations": {
         "en": {
@@ -29953,6 +32265,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 %@ 中開啟"
+          }
+        }
+      }
+    },
+    "Open in Full AI Assistant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Full AI Assistant"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI アシスタント画面で開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 AI 어시스턴트에서 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在完整 AI 助手中打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在完整 AI 助手中開啟"
           }
         }
       }
@@ -30841,6 +33187,40 @@
         }
       }
     },
+    "Output (%lld lines)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output (%lld lines)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出力を表示（%lld 行）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "출력 보기(%lld줄)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看输出（%lld 行）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢視輸出（%lld 行）"
+          }
+        }
+      }
+    },
     "Overview": {
       "localizations": {
         "en": {
@@ -31385,6 +33765,40 @@
         }
       }
     },
+    "Pause Rotation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause Rotation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回転を一時停止"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회전 일시정지"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停旋转"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停旋轉"
+          }
+        }
+      }
+    },
     "Paused": {
       "localizations": {
         "en": {
@@ -31415,6 +33829,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "已暫停"
+          }
+        }
+      }
+    },
+    "Peak %@/s": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peak %@/s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピーク %@/s"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최대 %@/s"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "峰值 %@/s"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "峰值 %@/s"
           }
         }
       }
@@ -31517,6 +33965,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "釘選"
+          }
+        }
+      }
+    },
+    "Pin Window on Top": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin Window on Top"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィンドウを最前面に固定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창 항상 위에 고정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置顶窗口"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置頂視窗"
           }
         }
       }
@@ -31827,6 +34309,40 @@
         }
       }
     },
+    "Pop Out into Floating Window": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pop Out into Floating Window"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "独立したフローティングウィンドウで開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "독립 플로팅 창으로 분리"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "弹出为独立浮动窗口"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彈出為獨立浮動視窗"
+          }
+        }
+      }
+    },
     "Port": {
       "localizations": {
         "en": {
@@ -31993,6 +34509,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "透過它建立的連接埠轉發將停止運作。"
+          }
+        }
+      }
+    },
+    "Prefix server names with a country code like JP, SG, HK, or US to plot them on the globe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prefix server names with a country code like JP, SG, HK, or US to plot them on the globe."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバー名に JP、SG、HK、US などの国・地域コードを含めると地球上に表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 이름에 JP, SG, HK, US 등의 국가/지역 코드를 넣으면 지구본에 표시됩니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在服务器名称中加入 JP、SG、HK、US 等国家或地区代码，即可自动在地球上定位。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在伺服器名稱中加入 JP、SG、HK、US 等國家或地區代碼，即可自動在地球上定位。"
           }
         }
       }
@@ -33765,6 +36315,40 @@
         }
       }
     },
+    "Recognizes 3-letter/IATA codes, English and CJK country or city names, hostnames, and public IPs (skipping private/LAN addresses), with a manual Region picker in Server settings.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognizes 3-letter/IATA codes, English and CJK country or city names, hostnames, and public IPs (skipping private/LAN addresses), with a manual Region picker in Server settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3文字・IATAコード、各国語の地域/都市名、ホスト名、パブリックIP（プライベートIP除外）から国旗を自動検出し、サーバー設定での手動選択にも対応しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3자리/IATA 코드, 다국어 국가·도시명, 호스트명 및 공인 IP(사설 IP 제외)로 국기를 자동 인식하며 서버 설정에서 수동 선택도 지원합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全面识别 3 位代码/IATA、中英文国家与城市名、域名及公网 IP 归属地（自动跳过内网地址），并在服务器编辑窗口提供地区手动选择与一键按 IP 探测。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全面識別 3 位代碼/IATA、中英文國家與城市名、網域及公網 IP 歸屬地（自動跳過內網位址），並在伺服器編輯視窗提供地區手動選擇與一鍵依 IP 偵測。"
+          }
+        }
+      }
+    },
     "Reconnect": {
       "localizations": {
         "en": {
@@ -34071,6 +36655,40 @@
         }
       }
     },
+    "Refined Monitor Curves & Ring Gauges": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refined Monitor Curves & Ring Gauges"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "洗練されたモニター曲線とリングゲージ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "향상된 모니터 곡선 및 링 게이지"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级版监控曲线与环形仪表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升級版監控曲線與環形儀表"
+          }
+        }
+      }
+    },
     "Refresh": {
       "localizations": {
         "en": {
@@ -34135,6 +36753,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新生成"
+          }
+        }
+      }
+    },
+    "Region": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Region"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地域"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지역"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地区"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地區"
+          }
+        }
+      }
+    },
+    "Regions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地域"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지역"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覆盖地区"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覆蓋地區"
           }
         }
       }
@@ -34249,18 +36935,6 @@
             "value": "Reliable Terminal Find Bar"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更可靠的终端查找栏"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更可靠的終端機尋找列"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
@@ -34271,6 +36945,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "더 안정적인 터미널 찾기 막대"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更可靠的终端查找栏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更可靠的終端機尋找列"
           }
         }
       }
@@ -35839,6 +38525,40 @@
         }
       }
     },
+    "Reset Globe View": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Globe View"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地球儀の表示をリセット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지구본 보기 초기화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置地球视角"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重設地球視角"
+          }
+        }
+      }
+    },
     "Reset to 12 pt": {
       "localizations": {
         "en": {
@@ -35869,6 +38589,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "重設為 12 pt"
+          }
+        }
+      }
+    },
+    "Resize, expand, or pop out the terminal AI Copilot into a floating Always-on-Top window with live inline SSH command cards, collapsible output, and a terminal activity banner.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resize, expand, or pop out the terminal AI Copilot into a floating Always-on-Top window with live inline SSH command cards, collapsible output, and a terminal activity banner."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ターミナルAIサイドバーの幅変更・拡大・最前面固定フローティング化に対応し、AIが実行したSSHコマンドと出力をインラインカードとバナーでリアルタイム表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터미널 AI 사이드바의 크기 조절, 확장 및 항상 위 플로팅 창 분리를 지원하며, AI가 실행하는 SSH 명령과 출력을 실시간 인라인 카드와 배너로 보여줍니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终端 AI 侧栏支持拖拽调宽、一键加宽或弹出为可置顶的独立浮动窗口，AI 在 SSH 中执行的每条命令与输出都会以实时内联卡片与终端状态横幅直观呈现。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終端機 AI 側欄支援拖曳調寬、一鍵加寬或彈出為可置頂的獨立浮動視窗，AI 在 SSH 中執行的每條指令與輸出都會以即時內嵌卡片與終端狀態橫幅呈現。"
           }
         }
       }
@@ -35975,6 +38729,40 @@
         }
       }
     },
+    "Restore Side Panel Width": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Side Panel Width"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドパネルの幅を戻す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이드 패널 너비 복원"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还原侧栏宽度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還原側欄寬度"
+          }
+        }
+      }
+    },
     "Result": {
       "localizations": {
         "en": {
@@ -36039,6 +38827,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "繼續"
+          }
+        }
+      }
+    },
+    "Resume Rotation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume Rotation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回転を再開"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회전 재개"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续旋转"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續旋轉"
           }
         }
       }
@@ -36961,6 +39783,40 @@
         }
       }
     },
+    "Running on SSH": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running on SSH"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH で実行中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH에서 실행 중"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在 SSH 上执行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在 SSH 上執行"
+          }
+        }
+      }
+    },
     "Running saved snippet…": {
       "localizations": {
         "en": {
@@ -37420,6 +40276,40 @@
         }
       }
     },
+    "SSH AI Copilot — %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH AI Copilot — %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH AI Copilot — %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH AI Copilot — %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH AI 辅助开发 — %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH AI 輔助開發 — %@"
+          }
+        }
+      }
+    },
     "SSH Agent": {
       "localizations": {
         "en": {
@@ -37484,6 +40374,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "SSH 金鑰"
+          }
+        }
+      }
+    },
+    "SSH Ops": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH Ops"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 작업"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 操作"
           }
         }
       }
@@ -37654,6 +40578,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "SSH 設定路徑 %@ 不是一般檔案。"
+          }
+        }
+      }
+    },
+    "SSH flight route animation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH flight route animation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 接続フライトアニメーション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 연결 비행 경로 애니메이션"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 连接航线动画"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 連線航線動畫"
           }
         }
       }
@@ -39188,6 +42146,40 @@
         }
       }
     },
+    "Selectable Card Styles & Refined Monitor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selectable Card Styles & Refined Monitor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択可能なカードスタイルと洗練されたモニター"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택 가능한 카드 스타일 및 향상된 모니터"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多种首页卡片样式与升级版监控动效"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多種首頁卡片樣式與升級版監控動效"
+          }
+        }
+      }
+    },
     "Selected": {
       "localizations": {
         "en": {
@@ -39460,6 +42452,74 @@
         }
       }
     },
+    "Sent SIGKILL to PID %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent SIGKILL to PID %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PID %lld に SIGKILL を送信しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PID %lld에 SIGKILL 전송됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已向 PID %lld 发送 SIGKILL"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已向 PID %lld 傳送 SIGKILL"
+          }
+        }
+      }
+    },
+    "Sent SIGTERM to PID %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent SIGTERM to PID %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PID %lld に SIGTERM を送信しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PID %lld에 SIGTERM 전송됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已向 PID %lld 发送 SIGTERM"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已向 PID %lld 傳送 SIGTERM"
+          }
+        }
+      }
+    },
     "Separate light and dark themes": {
       "extractionState": "stale",
       "localizations": {
@@ -39575,6 +42635,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "伺服器 :連接埠 → 此 Mac → 目標位址"
+          }
+        }
+      }
+    },
+    "Server Status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server Status"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーステータス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 상태"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器状态"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器狀態"
           }
         }
       }
@@ -40259,6 +43353,40 @@
         }
       }
     },
+    "Show Fleet Overview Dashboard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Fleet Overview Dashboard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概要ダッシュボードを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개요 대시보드 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启首页总览看板"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟首頁總覽看板"
+          }
+        }
+      }
+    },
     "Show Hidden Files": {
       "localizations": {
         "en": {
@@ -40395,6 +43523,40 @@
         }
       }
     },
+    "Show a brief 3D Earth flight animation from your location to the server when connecting to a remote SSH terminal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show a brief 3D Earth flight animation from your location to the server when connecting to a remote SSH terminal."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモート SSH ターミナル接続時に、現在地からサーバーへ向かう 3D 地球フライトアニメーションを表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 SSH 터미널 연결 시 현재 위치에서 서버로 향하는 3D 지구 비행 애니메이션을 표시합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接远程 SSH 终端时，展示从当前位置飞向服务器的 3D 地球航线动画。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線遠端 SSH 終端機時，展示從目前位置飛向伺服器的 3D 地球航線動畫。"
+          }
+        }
+      }
+    },
     "Show a session when it connects": {
       "localizations": {
         "en": {
@@ -40459,6 +43621,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示所有伺服器，或僅顯示單一群組"
+          }
+        }
+      }
+    },
+    "Show fleet overview dashboard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show fleet overview dashboard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム概要ダッシュボードを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 개요 대시보드 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示首页总览看板"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示首頁總覽看板"
           }
         }
       }
@@ -40561,6 +43757,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "在選單列中顯示"
+          }
+        }
+      }
+    },
+    "Show live SSH commands and output inline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show live SSH commands and output inline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH コマンドと出力をインライン表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 명령과 출력을 인라인으로 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内联显示实时 SSH 执行命令与输出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "內嵌顯示即時 SSH 執行指令與輸出"
           }
         }
       }
@@ -40697,6 +43927,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示伺服器備註"
+          }
+        }
+      }
+    },
+    "Show thinking and SSH tool operations inline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show thinking and SSH tool operations inline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "思考プロセスと SSH ツール操作をインライン表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사고 과정과 SSH 도구 작업을 인라인으로 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在对话中直接展开思考与 SSH 工具操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在對話中直接展開思考與 SSH 工具操作"
           }
         }
       }
@@ -41411,6 +44675,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "原始碼"
+          }
+        }
+      }
+    },
+    "Standard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표준"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準"
+          }
+        }
+      }
+    },
+    "Standard Cards (Default)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard Cards (Default)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準カード（デフォルト）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표준 카드(기본)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准卡片（默认）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準卡片（預設）"
           }
         }
       }
@@ -42567,6 +45899,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "切換並重試"
+          }
+        }
+      }
+    },
+    "Switch Home cards between Standard, Telemetry, Compact, and List styles, and enjoy smooth sparkline curves, hover scrubbing, ring gauges, and live process/container indicators.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch Home cards between Standard, Telemetry, Compact, and List styles, and enjoy smooth sparkline curves, hover scrubbing, ring gauges, and live process/container indicators."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームカードを標準・テレメトリ・コンパクト・リストの4種から選択でき、滑らかなスパークラインやホバー検針、リングゲージ、プロセス/コンテナバーを強化しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 카드를 표준, 텔레메트리, 컴팩트, 목록 4가지 스타일로 전환할 수 있으며, 부드러운 스파크라인, 호버 탐색, 링 게이지 및 프로세스/컨테이너 표시가 개선되었습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首页支持在标准、遥测、紧凑、列表四种卡片样式间自由切换；监控页升级平滑曲线、悬停擦洗读数、环形仪表与进程/容器实时状态条。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首頁支援在標準、遙測、精簡、列表四種卡片樣式間自由切換；監控頁升級平滑曲線、懸停檢視讀數、環形儀表與程序/容器即時狀態條。"
           }
         }
       }
@@ -43808,6 +47174,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "停止 Docker Compose 服務並刪除資料卷"
+          }
+        }
+      }
+    },
+    "Telemetry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telemetry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テレメトリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텔레메트리"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趋势仪表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趨勢儀表"
+          }
+        }
+      }
+    },
+    "Telemetry Cards (Live Gauges & Sparkline)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telemetry Cards (Live Gauges & Sparkline)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テレメトリカード（ゲージと波形）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텔레메트리 카드(게이지 및 스파크라인)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趋势仪表卡片（环形仪表与实时波形）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趨勢儀表卡片（環形儀表與即時波形）"
           }
         }
       }
@@ -47570,6 +51004,40 @@
         }
       }
     },
+    "Toggle a live Home dashboard with 4 KPI tiles, a Metal PBR 4K NASA day/night 3D Globe with anchored region badges, a 360° interactive Flat Map, and aggregated Live Network charts.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle a live Home dashboard with 4 KPI tiles, a Metal PBR 4K NASA day/night 3D Globe with anchored region badges, a 360° interactive Flat Map, and aggregated Live Network charts."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4つのKPIカード、日夜対応のMetal PBR 4K NASA 3D地球儀（3D固定バッジ付き）、360°フラットマップ、リアルタイム集計ネットワークグラフを切り替え表示できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4개의 KPI 카드, 3D 고정 배지가 적용된 Metal PBR 4K NASA 주야간 3D 지구본, 360° 평면 지도, 실시간 통합 네트워크 차트를 홈 화면에서 켜고 끌 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可随时开关的首页实时看板：含 4 张核心指标卡片、支持日夜切换与 3D 地理锚点标签的 Metal PBR 4K NASA 地球、360° 无缝缩放平面世界地图及聚合实时网络图表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可隨時開關的首頁即時看板：含 4 張核心指標卡片、支援日夜切換與 3D 地理錨點標籤的 Metal PBR 4K NASA 地球、360° 無縫縮放平面世界地圖及彙整即時網路圖表。"
+          }
+        }
+      }
+    },
     "Tool call denied by user.": {
       "localizations": {
         "en": {
@@ -49117,6 +52585,74 @@
         }
       }
     },
+    "Updated %llds ago": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated %llds ago"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒前に更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld초 전 업데이트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒前更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒前更新"
+          }
+        }
+      }
+    },
+    "Updated just now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated just now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "たった今更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "방금 업데이트됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刚刚更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剛剛更新"
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "en": {
@@ -49249,6 +52785,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在更新伺服器…"
+          }
+        }
+      }
+    },
+    "Upgraded smooth Bezier sparklines with live pulsing endpoints, animated CPU and Memory ring gauges, load health badges, and fluid Summary/Cores and RAM/Swap transitions.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgraded smooth Bezier sparklines with live pulsing endpoints, animated CPU and Memory ring gauges, load health badges, and fluid Summary/Cores and RAM/Swap transitions."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブパルス点付きの滑らかなベジェ曲線、CPU/メモリリングゲージ、負荷ヘルスバッジ、サマリー/コアおよびRAM/Swapのスムーズな切り替えを強化しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 펄스 포인트가 있는 부드러운 베지어 스파크라인, 애니메이션 CPU/메모리 링 게이지, 부하 상태 배지 및 매끄러운 전환 효과를 제공합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级带实时呼吸光点的平滑贝塞尔趋势线、动态 CPU/内存环形仪表、负载健康徽章，以及更流畅的摘要/核心与内存/交换空间切换动画。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升級帶即時呼吸光點的平滑貝茲趨勢線、動態 CPU/記憶體環形儀表、負載健康徽章，以及更流暢的摘要/核心與記憶體/交換空間切換動畫。"
           }
         }
       }
@@ -50358,6 +53928,74 @@
         }
       }
     },
+    "Waiting for telemetry…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for telemetry…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テレメトリ待機中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텔레메트리 대기 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待指标上报…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待指標回報…"
+          }
+        }
+      }
+    },
+    "Waiting…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待上报…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待回報…"
+          }
+        }
+      }
+    },
     "Watch CPU, memory, disk and network usage": {
       "localizations": {
         "en": {
@@ -50723,18 +54361,6 @@
             "value": "What’s New on Every Update"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每次更新的新功能亮点"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每次更新的新功能亮點"
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
@@ -50745,6 +54371,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "업데이트마다 확인하는 새로운 기능"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次更新的新功能亮点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次更新的新功能亮點"
           }
         }
       }
@@ -50916,6 +54554,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在處理…"
+          }
+        }
+      }
+    },
+    "World Overview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "World Overview"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "世界全体"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전 세계 보기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全球全览"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全球總覽"
           }
         }
       }
@@ -51172,6 +54844,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的服务器和身份凭据会保留在此设备上。仍在同步的设备会重新存储它自己的数据，因此也请在那里关闭同步。"
+          }
+        }
+      }
+    },
+    "Zoom In": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom In"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拡大"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확대"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大"
+          }
+        }
+      }
+    },
+    "Zoom Out": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom Out"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "縮小"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "축소"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "縮小"
           }
         }
       }
@@ -56803,6 +60543,74 @@
         }
       }
     },
+    "region": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "region"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地域"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개 지역"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个地区"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個地區"
+          }
+        }
+      }
+    },
+    "regions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "regions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地域"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개 지역"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个地区"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個地區"
+          }
+        }
+      }
+    },
     "s": {
       "localizations": {
         "en": {
@@ -59298,6 +63106,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "垂直边距"
+          }
+        }
+      }
+    },
+    "snippet: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "snippet: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スニペット: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스니펫: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片段：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片段：%@"
           }
         }
       }

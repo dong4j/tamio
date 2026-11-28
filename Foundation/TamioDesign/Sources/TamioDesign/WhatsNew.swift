@@ -79,7 +79,7 @@ public struct WhatsNewRelease: Identifiable, Sendable {
 
 public enum WhatsNewCatalog {
     public static var currentAppVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.3.1"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.0"
     }
 
     public static func releaseNotesURL(for version: String = currentAppVersion) -> URL {
@@ -100,6 +100,66 @@ public enum WhatsNewCatalog {
 
     public static var releases: [WhatsNewRelease] {
         [
+            WhatsNewRelease(
+                version: "0.4.0",
+                releaseNotesURL: releaseNotesURL(for: "0.4.0"),
+                features: [
+                    WhatsNewFeature(
+                        id: "fleet-overview-globe",
+                        symbol: "globe.asia.australia.fill",
+                        tint: .blue,
+                        title: String(localized: "Fleet Overview Dashboard & 4K 3D Globe"),
+                        description: String(localized: "Toggle a live Home dashboard with 4 KPI tiles, a Metal PBR 4K NASA day/night 3D Globe with anchored region badges, a 360° interactive Flat Map, and aggregated Live Network charts."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "detachable-ssh-copilot",
+                        symbol: "macwindow.on.rectangle",
+                        tint: .indigo,
+                        title: String(localized: "Floating SSH AI Copilot & Live Ops Cards"),
+                        description: String(localized: "Resize, expand, or pop out the terminal AI Copilot into a floating Always-on-Top window with live inline SSH command cards, collapsible output, and a terminal activity banner."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "ssh-flight-route",
+                        symbol: "airplane.departure",
+                        tint: .cyan,
+                        title: String(localized: "Cinematic 4K Earth SSH Flight Animation"),
+                        description: String(localized: "Connecting to a remote server opens with the full 4K Earth, dives into your location, and tracks the airplane along a glowing 3D orbital arc to your VPS."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "card-styles-monitor",
+                        symbol: "square.grid.2x2.fill",
+                        tint: .teal,
+                        title: String(localized: "Selectable Card Styles & Refined Monitor"),
+                        description: String(localized: "Switch Home cards between Standard, Telemetry, Compact, and List styles, and enjoy smooth sparkline curves, hover scrubbing, ring gauges, and live process/container indicators."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "refined-monitor-ios",
+                        symbol: "waveform.path.ecg",
+                        tint: .teal,
+                        title: String(localized: "Refined Monitor Curves & Ring Gauges"),
+                        description: String(localized: "Upgraded smooth Bezier sparklines with live pulsing endpoints, animated CPU and Memory ring gauges, load health badges, and fluid Summary/Cores and RAM/Swap transitions."),
+                        platform: .iOS
+                    ),
+                    WhatsNewFeature(
+                        id: "flowdown-ai-perf",
+                        symbol: "sparkles",
+                        tint: .purple,
+                        title: String(localized: "Faster AI Streaming & Smoother Assistant"),
+                        description: String(localized: "Length-adaptive streaming cadence, background Markdown parsing, cached transcripts, live thinking tails, and polished composer micro-interactions across macOS and iOS.")
+                    ),
+                    WhatsNewFeature(
+                        id: "auto-vps-geoip",
+                        symbol: "flag.fill",
+                        tint: .orange,
+                        title: String(localized: "Automatic VPS Region & Country Flags"),
+                        description: String(localized: "Recognizes 3-letter/IATA codes, English and CJK country or city names, hostnames, and public IPs (skipping private/LAN addresses), with a manual Region picker in Server settings.")
+                    ),
+                ]
+            ),
             WhatsNewRelease(
                 version: "0.3.1",
                 releaseNotesURL: releaseNotesURL(for: "0.3.1"),

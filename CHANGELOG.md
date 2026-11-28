@@ -13,6 +13,21 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Added
+- **Resizable, expandable, and detachable floating SSH AI Copilot with inline SSH operation cards on macOS.** Drag the side-panel divider (double-click to reset), toggle the expanded reading width, or pop the copilot out into a standalone resizable floating window with Always-on-Top pinning and one-click dock-back. Remote shell commands executed by AI now render live inline cards showing the `$ command`, target hosts, status pulse, duration, collapsible output, and Insert/Run actions, alongside a non-intrusive live banner over the terminal while AI runs commands on that host.
+- **Selectable Home server card styles on macOS.** Keeps the current 3-column bar card as **Standard** (default) and adds **Telemetry** (live ring gauges and smooth CPU sparkline), **Compact** (high-density grid), and **List** (aligned full-width rows) with an animated style switcher persisted across launches.
+- **Toggleable Home Fleet Overview Dashboard on macOS.** Optional native macOS summary board above the Home server cards featuring 4 compact KPI tiles (Online Nodes, Average CPU, Memory Usage, and Regions), a switchable **3D Globe** (native RealityKit Metal PBR Earth on macOS 15+ with macOS 14 fallback, bundled 4K public-domain NASA Blue Marble day / Black Marble night city lights, topographic relief, Rayleigh atmospheric corona, 3D geodesic arcs, inertia drag-rotation, pinch-to-zoom, and `+/-`/World controls) and **Map** (interactive 4K NASA flat world map with automatic VPS fleet framing, seamless 360° wrapping, in-place zoom down to the complete world, great-circle arcs, and clickable region badges), plus an aggregated Live Network Swift Charts view with hover inspection and click-to-pin. Toggle anytime from the Home bar or Settings › Live Status.
+- **Cinematic 4K NASA 3D Earth airplane flight-route animation on SSH connect (macOS).** Connecting to a remote SSH server opens with the full 4K NASA Earth in a twinkling starfield, dives into your local departure point, and launches an airplane along a true 3D spherical great-circle orbital arc with a GPU-shaded glowing plasma trail, ground track, afterburner sparks, and live GPS coordinates while the 3D Earth rotates continuously underneath to follow the jet until an emerald touchdown pulse at the target VPS (click-to-skip anytime, toggle in Settings › Live Status).
+
+### Fixed
+- **Anchored 3D Globe region badges directly in 3D space and upgraded automatic VPS country flag detection.** Region labels on the macOS RealityKit 3D Globe now mount as native `BillboardComponent` 3D entities welded directly to their geographic coordinates with hardware depth occlusion instead of drifting 2D overlays. Expanded `RDMachine` country flag & region inference to cover 3-letter ISO/IATA codes (`HKG`, `SGP`, `NRT`, `LAX`, `FRA`), full English/CJK country & city names (`Malaysia1`, `Tokyo`, `香港`, `新加坡`), hostnames, groups, and tags, plus non-blocking public-IP geolocation (skipping private/LAN/Tailscale IPs) and a manual **Region** picker with one-click IP detection in New/Edit Server.
+
+### Changed
+- **FlowDown-inspired AI Assistant UI polish and streaming performance optimizations.** Added length-adaptive streaming cadence for both prose and reasoning streams, cached settled transcript entries and Markdown themes, offloaded long streaming Markdown parsing off the main thread, throttled sticky-bottom auto-scrolling, made the macOS conversation history sidebar resizable with smooth transitions and hover quick actions, enabled in-place disclosure with live thinking tails, and added focus/drop micro-animations in the composer.
+- **Refined Server Monitor visuals and telemetry animations.** Upgraded sparklines to smooth curves with gradient fills, live pulsing endpoints, sampling baselines, and macOS hover scrubbing; added live status badges, load health pills, animated CPU/Memory ring gauges, smooth Summary/Cores and RAM/Swap transitions, inline CPU/Memory bars in Processes, and live pulse indicators with per-container busy feedback in Docker Containers.
+
 ## [0.3.1] - 2026-11-28
 
 ### Added

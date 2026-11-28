@@ -25,7 +25,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.3.1"
+    MARKETING_VERSION: "0.4.0"
     # The build number is the version: Sparkle orders updates by it.
     CURRENT_PROJECT_VERSION: $(MARKETING_VERSION)
     DEVELOPMENT_TEAM: NCFNX3LJ83
@@ -39,6 +39,9 @@ targets:
       - Interface
       - Mac
       - Resources/Localizable.xcstrings
+      - path: Resources/Earth
+        buildPhase: resources
+        type: folder
       - path: ../../Resources/EULA
         buildPhase: resources
       - path: ../../Resources/LICENSE
