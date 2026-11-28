@@ -297,10 +297,11 @@ struct TerminalAICopilotSheet: View {
     }
 
     private func captureTerminalSnapshot() -> AssistantAttachment? {
-        let screen = (terminal.readViewportText() ?? terminal.readTranscript())
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let transcript = terminal.readTranscript().trimmingCharacters(in: .whitespacesAndNewlines)
+        let viewport = (terminal.readViewportText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let screen = transcript.isEmpty ? viewport : transcript
         guard !screen.isEmpty else { return nil }
-        let tail = String(screen.suffix(3200))
+        let tail = String(screen.suffix(24_000))
         let redacted = SecretRedactor.redactIfEnabled(tail)
         if redacted.didRedact {
             flashToast(String(localized: "Redacted \(redacted.redactionCount) secret(s) from terminal context"))

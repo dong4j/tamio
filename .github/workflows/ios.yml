@@ -109,6 +109,7 @@ jobs:
       - name: Publish IPA & DMG to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           TAG="${{ steps.package.outputs.tag }}"
@@ -139,7 +140,16 @@ jobs:
             echo "- **macOS**: \`${DMG}\` (ad-hoc signed DMG; right-click → Open on first launch if Gatekeeper prompts)"
           } >> "$NOTES_FILE"
 
-          gh release create "$TAG" "$IPA" "$DMG" \
+          ASSETS=("$IPA" "$DMG")
+          if [[ -n "${SPARKLE_PRIVATE_KEY:-}" ]]; then
+            printf '%s' "$SPARKLE_PRIVATE_KEY" > "$RUNNER_TEMP/sparkle.key"
+            SPARKLE_KEY_FILE="$RUNNER_TEMP/sparkle.key" \
+              bash Workflow/Scripts/appcast.sh "$DMG" "$TAG" > appcast.xml
+            rm -f "$RUNNER_TEMP/sparkle.key"
+            ASSETS+=("appcast.xml")
+          fi
+
+          gh release create "$TAG" "${ASSETS[@]}" \
             --title "Tamio ${TAG}" \
             --notes-file "$NOTES_FILE" \
             --latest

@@ -376,3 +376,80 @@ private final class StubTool: AssistantTool, @unchecked Sendable {
     #expect(full.count == incremental.count)
     #expect(full.map(\.id) == incremental.map(\.id))
 }
+
+@Test func contextBuilder_clipPreservingHeadAndTailKeepsBothEnds() {
+    let head = String(repeating: "H", count: 400)
+    let middle = String(repeating: "M", count: 1200)
+    let tail = String(repeating: "T", count: 400)
+    let clipped = ConversationContextBuilder.clipPreservingHeadAndTail(head + middle + tail, maxChars: 600)
+    #expect(clipped.hasPrefix("HHHH"))
+    #expect(clipped.hasSuffix("TTTT"))
+    #expect(clipped.contains("omitted"))
+    #expect(clipped.count <= 600)
+}
+
+@Test func contextBuilder_compactedBoundarySlicesEarlierMessagesAndInjectsSummary() {
+    let m1 = AssistantChatMessage(role: .user, text: "Old question 1")
+    let m2 = AssistantChatMessage(role: .assistant, text: "Old answer 1")
+    let m3 = AssistantChatMessage(role: .user, text: "Latest follow-up")
+    let prepared = ConversationContextBuilder.build(
+        messages: [m1, m2, m3],
+        baseSystemPrompt: "Base system",
+        tools: [],
+        tokenBudget: 200_000,
+        compactedSummary: "Confirmed nginx runs on web-01.",
+        compactedUpToMessageID: m2.id
+    )
+    #expect(prepared.didCompact)
+    #expect(!prepared.didPrune)
+    #expect(prepared.systemPrompt.contains("Confirmed nginx runs on web-01."))
+    #expect(prepared.turns.count == 1)
+    if case .user(let text, _) = prepared.turns[0] {
+        #expect(text == "Latest follow-up")
+    } else {
+        Issue.record("Expected only post-compaction turn")
+    }
+}
+
+@Test func contextBuilder_progressiveShrinkingRetainsMoreTurnsUnderTightBudget() {
+    var msgs: [AssistantChatMessage] = []
+    let bigOut = String(repeating: "line\n", count: 2_500)
+    for idx in 0 ..< 4 {
+        msgs.append(AssistantChatMessage(role: .user, text: "Run check \(idx)"))
+        msgs.append(AssistantChatMessage(
+            role: .toolCall,
+            text: "Run Command",
+            toolExecution: AssistantToolExecution(
+                callID: "call_\(idx)",
+                toolName: "run_command",
+                argumentsJSON: "{}",
+                output: bigOut,
+                status: .succeeded
+            )
+        ))
+        msgs.append(AssistantChatMessage(role: .assistant, text: "Done \(idx)"))
+    }
+    let prepared = ConversationContextBuilder.build(
+        messages: msgs,
+        baseSystemPrompt: "Base",
+        tools: [],
+        tokenBudget: 10_000
+    )
+    #expect(prepared.estimatedTokens <= 10_000)
+    #expect(!prepared.didPrune)
+    #expect(prepared.turns.count == 16)
+}
+
+@Test func conversationJSON_decodesWithoutCompactionFields() throws {
+    let json = """
+    {
+      "id": "22222222-2222-2222-2222-222222222222",
+      "title": "Prod audit",
+      "messageCount": 3
+    }
+    """
+    let conv = try JSONDecoder().decode(AssistantConversation.self, from: Data(json.utf8))
+    #expect(conv.compactedSummary == nil)
+    #expect(conv.compactedUpToMessageID == nil)
+    #expect(conv.title == "Prod audit")
+}

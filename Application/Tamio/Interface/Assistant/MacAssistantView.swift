@@ -37,6 +37,7 @@ struct MacAssistantView: View {
     @State private var showProvidersSheet = false
     @State private var showSkillsSheet = false
     @State private var showHostScopePopover = false
+    @State private var showContextPopover = false
     @State private var historySearch = ""
     @State private var matchedSearchIDs: Set<UUID>?
     @State private var toastMessage: String?
@@ -423,6 +424,8 @@ struct MacAssistantView: View {
 
             providerAndModelMenu
 
+            contextUsagePill
+
             Spacer()
 
             Button {
@@ -476,6 +479,115 @@ struct MacAssistantView: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, assistant.isReadyToChat ? 6 : 10)
+    }
+
+    private var contextUsagePill: some View {
+        let usage = assistant.estimatedContextUsage(for: activeConversation.id)
+        let ratio = usage.budget > 0 ? Double(usage.usedTokens) / Double(usage.budget) : 0
+        let tint: Color = ratio >= 0.90 ? .orange : (ratio >= 0.75 ? .yellow : .secondary)
+        let bg: Color = ratio >= 0.75 ? tint.opacity(0.14) : Color.primary.opacity(0.05)
+
+        return Button {
+            showContextPopover.toggle()
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: usage.isCompacted ? "arrow.down.right.and.arrow.up.left" : "memorychip")
+                    .font(.system(size: 10.5, weight: .semibold))
+                Text("\(Self.formatCompactTokens(usage.usedTokens)) / \(Self.formatCompactTokens(usage.budget))")
+                    .font(.caption.weight(.medium).monospacedDigit())
+            }
+            .foregroundStyle(tint)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .background(bg, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(String(localized: "Context window usage and memory settings"))
+        .popover(isPresented: $showContextPopover, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Context Window")
+                        .font(.rxBodyStrong)
+                    Spacer()
+                    if usage.isCompacted {
+                        Text("Compacted")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(Color.accentColor.opacity(0.14), in: Capsule())
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    ProgressView(value: min(1.0, max(0.0, ratio)))
+                        .tint(ratio >= 0.90 ? .orange : (ratio >= 0.75 ? .yellow : Color.accentColor))
+                    Text("Estimated \(Self.formatCompactTokens(usage.usedTokens)) tokens of \(Self.formatCompactTokens(usage.budget)) budget")
+                        .font(.caption)
+                        .foregroundStyle(.rxInkSecondary)
+                }
+
+                Divider()
+
+                HStack {
+                    Text("Token Budget")
+                        .font(.subheadline)
+                    Spacer()
+                    Picker("", selection: $assistant.contextTokenBudget) {
+                        Text("64K").tag(64_000)
+                        Text("128K").tag(128_000)
+                        Text("200K").tag(200_000)
+                        Text("400K").tag(400_000)
+                        Text("1M").tag(1_000_000)
+                    }
+                    .labelsHidden()
+                    .frame(width: 96)
+                }
+
+                Toggle("Auto-Compact Long Context", isOn: $assistant.autoCompactContextEnabled)
+                    .font(.subheadline)
+
+                Toggle("Cross-Session Memory", isOn: $assistant.crossSessionMemoryEnabled)
+                    .font(.subheadline)
+
+                Divider()
+
+                HStack(spacing: 8) {
+                    Button {
+                        showContextPopover = false
+                        activeSession.compactContextNow()
+                    } label: {
+                        Label("Compact In-Place", systemImage: "arrow.down.right.and.arrow.up.left")
+                    }
+                    .buttonStyle(.rx)
+                    .disabled(activeSession.isStreaming || activeSession.isCompactingContext || activeSession.messages.count < 10)
+
+                    Spacer()
+
+                    Button {
+                        showContextPopover = false
+                        assistant.compressConversation(activeConversation.id)
+                    } label: {
+                        Text("New Compressed Chat")
+                    }
+                    .buttonStyle(.rx)
+                    .disabled(activeSession.isStreaming || activeSession.messages.isEmpty)
+                }
+            }
+            .padding(14)
+            .frame(width: 320)
+        }
+    }
+
+    private static func formatCompactTokens(_ count: Int) -> String {
+        if count >= 1_000_000 {
+            let m = Double(count) / 1_000_000
+            return m == floor(m) ? "\(Int(m))M" : String(format: "%.1fM", m)
+        }
+        if count >= 1_000 {
+            return "\(Int((Double(count) / 1_000).rounded()))K"
+        }
+        return "\(count)"
     }
 
     private var providerAndModelMenu: some View {
@@ -1344,16 +1456,19 @@ private struct MacAIProviderSettingsSheet: View {
                         Text("Assistant Preferences").font(.rxBodyStrong)
                         Toggle("Show Activity Steps Inline (list thoughts & tool calls in chat)", isOn: $assistant.inlineActivityStepsEnabled)
                             .font(.subheadline)
+                        Toggle("Auto-Compact Long Context (rolling summary when near budget)", isOn: $assistant.autoCompactContextEnabled)
+                            .font(.subheadline)
                         Toggle("Cross-Session Memory (inject recent chat summaries)", isOn: $assistant.crossSessionMemoryEnabled)
                             .font(.subheadline)
                         HStack {
                             Text("Context Token Budget").font(.subheadline)
                             Spacer()
                             Picker("", selection: $assistant.contextTokenBudget) {
-                                Text("32K").tag(32_000)
                                 Text("64K").tag(64_000)
                                 Text("128K").tag(128_000)
                                 Text("200K").tag(200_000)
+                                Text("400K").tag(400_000)
+                                Text("1M").tag(1_000_000)
                             }
                             .labelsHidden()
                             .frame(width: 110)

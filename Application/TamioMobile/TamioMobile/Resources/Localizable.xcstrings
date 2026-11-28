@@ -212,15 +212,32 @@
       }
     },
     "%@ / %@": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
             "value": "%1$@ / %2$@"
           }
         },
         "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ / %2$@"
@@ -293,6 +310,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 副本"
+          }
+        }
+      }
+    },
+    "%@ JSON": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ JSON"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ JSON"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ JSON"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ JSON"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ JSON"
           }
         }
       }
@@ -964,31 +1015,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ wants to: %2$@"
+            "value": "%@ wants to: %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ の実行リクエスト：%2$@"
+            "value": "%@ の実行リクエスト: %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 요청: %2$@"
+            "value": "%@ 요청: %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 请求执行：%2$@"
+            "value": "%@ 请求执行：%@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 請求執行：%2$@"
+            "value": "%@ 請求執行：%@"
           }
         }
       }
@@ -3292,6 +3343,40 @@
         }
       }
     },
+    "1M": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1M"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1M"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1M"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1M"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1M"
+          }
+        }
+      }
+    },
     "22": {
       "localizations": {
         "en": {
@@ -3492,6 +3577,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "3D 地球"
+          }
+        }
+      }
+    },
+    "400K": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "400K"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "400K"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "400K"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "400K"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "400K"
           }
         }
       }
@@ -5747,6 +5866,40 @@
         }
       }
     },
+    "Add or edit servers, generate write-only Ed25519 keys, and manage snippets.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add or edit servers, generate write-only Ed25519 keys, and manage snippets."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーの追加・編集、書き込み専用 Ed25519 鍵生成、スニペット管理。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 추가/편집, 쓰기 전용 Ed25519 키 생성 및 스니펫 관리."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加或编辑服务器、生成只写 Ed25519 密钥并管理代码片段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增或編輯伺服器、產生唯寫 Ed25519 金鑰並管理程式碼片段。"
+          }
+        }
+      }
+    },
     "Add port forward through %@": {
       "extractionState": "stale",
       "localizations": {
@@ -6309,6 +6462,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "代理操作紀錄"
+          }
+        }
+      }
+    },
+    "Agent Prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent Prompt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントプロンプト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 프롬프트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能体提示词"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能體提示詞"
+          }
+        }
+      }
+    },
+    "Agent Skills": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent Skills"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントスキル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 스킬"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能体技能"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能體技能"
           }
         }
       }
@@ -7048,6 +7269,40 @@
         }
       }
     },
+    "Allows installed MCP clients on this Mac to connect over the private Unix socket.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allows installed MCP clients on this Mac to connect over the private Unix socket."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac に導入済みの MCP クライアントが専用 Unix ソケット経由で接続できるようにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에 설치된 MCP 클라이언트가 비공개 Unix 소켓을 통해 Tamio에 연결하도록 허용합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许本机已安装的 MCP 客户端通过私有 Unix 套接字连接到 Tamio。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許本機已安裝的 MCP 用戶端透過私有 Unix Socket 連線到 Tamio。"
+          }
+        }
+      }
+    },
     "Already exists": {
       "extractionState": "stale",
       "localizations": {
@@ -7550,6 +7805,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "应用"
+          }
+        }
+      }
+    },
+    "App Status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Status"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ状態"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 상태"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用状态"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "應用狀態"
           }
         }
       }
@@ -8171,25 +8460,25 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "承認待ち"
+            "value": "要承認"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "승인 대기"
+            "value": "승인 필요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "待审批"
+            "value": "需审批"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "待審批"
+            "value": "需核准"
           }
         }
       }
@@ -8229,6 +8518,40 @@
         }
       }
     },
+    "Approval policy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval policy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認ポリシー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "승인 정책"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "审批策略"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核准原則"
+          }
+        }
+      }
+    },
     "Approval-gated shell commands, background jobs & snippets": {
       "extractionState": "stale",
       "localizations": {
@@ -8260,6 +8583,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "須經核准的 Shell 指令、背景工作與程式碼片段"
+          }
+        }
+      }
+    },
+    "Approval-gated synchronous and background shell execution across one or many servers using Tamio's saved keys.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval-gated synchronous and background shell execution across one or many servers using Tamio's saved keys."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認後に保存済み鍵を使って単一・複数サーバーでシェルコマンドを同期・バックグラウンド実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 승인 후 저장된 키로 하나 또는 여러 서버에서 셸 명령을 동기 또는 백그라운드로 실행합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经用户审批后，使用 Tamio 已保存的凭据在单台或多台服务器上同步或后台执行 Shell 命令。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "經使用者核准後，使用 Tamio 已儲存的憑證在單台或多台伺服器上同步或背景執行 Shell 指令。"
           }
         }
       }
@@ -9280,6 +9637,108 @@
         }
       }
     },
+    "Auto-Compact Context": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Compact Context"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンテキスト自動圧縮"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컨텍스트 자동 압축"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动压缩上下文"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動壓縮上下文"
+          }
+        }
+      }
+    },
+    "Auto-Compact Long Context": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Compact Long Context"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長いコンテキストを自動圧縮"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "긴 컨텍스트 자동 압축"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动压缩长上下文"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動壓縮長上下文"
+          }
+        }
+      }
+    },
+    "Auto-Compact Long Context (rolling summary when near budget)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Compact Long Context (rolling summary when near budget)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長いコンテキストを自動圧縮（上限付近でローリング要約）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "긴 컨텍스트 자동 압축(예산 임박 시 롤링 요약)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动压缩长上下文（接近预算时自动滚动摘要）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動壓縮長上下文（接近預算時自動滾動摘要）"
+          }
+        }
+      }
+    },
     "Auto-Reconnect on Resume": {
       "localizations": {
         "en": {
@@ -9482,6 +9941,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "自動 VPS 地區識別與 IP 一鍵檢測"
+          }
+        }
+      }
+    },
+    "Automatic daily update checks against GitHub Releases with sidebar notices, streaming DMG downloads, SHA-256 verification, and one-click install and relaunch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic daily update checks against GitHub Releases with sidebar notices, streaming DMG downloads, SHA-256 verification, and one-click install and relaunch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases を毎日自動チェックし、サイドバー通知、ストリーミング DMG ダウンロード、SHA-256 検証、ワンクリック更新と再起動に対応しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases를 매일 자동 확인하며, 사이드바 알림, 스트리밍 DMG 다운로드, SHA-256 검증, 원클릭 설치 및 재실행을 지원합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日自动检查 GitHub Releases 更新，支持侧边栏新版本提醒、流式下载 DMG、SHA-256 校验，以及一键替换安装并重启。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日自動檢查 GitHub Releases 更新，支援側邊欄新版本提醒、串流下載 DMG、SHA-256 校驗，以及一鍵替換安裝並重新啟動。"
           }
         }
       }
@@ -12299,6 +12792,108 @@
         }
       }
     },
+    "Checking GitHub Releases for updates…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking GitHub Releases for updates…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases でアップデートを確認中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases에서 업데이트 확인 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查 GitHub Releases 更新…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在檢查 GitHub Releases 更新…"
+          }
+        }
+      }
+    },
+    "Checking GitHub Releases…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking GitHub Releases…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases を確認中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases 확인 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查 GitHub Releases…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在檢查 GitHub Releases…"
+          }
+        }
+      }
+    },
+    "Checking Tamio app status…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking Tamio app status…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio アプリ状態を確認中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 앱 상태 확인 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在获取 Tamio 应用状态…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在取得 Tamio 應用狀態…"
+          }
+        }
+      }
+    },
     "Checking background command…": {
       "extractionState": "stale",
       "localizations": {
@@ -12330,6 +12925,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在查詢背景指令輸出…"
+          }
+        }
+      }
+    },
+    "Checks zxfccmm4/tamio GitHub Releases once a day and shows a notice at the bottom of the sidebar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks zxfccmm4/tamio GitHub Releases once a day and shows a notice at the bottom of the sidebar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 日 1 回 zxfccmm4/tamio の GitHub Releases を確認し、サイドバー下部に通知を表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하루에 한 번 zxfccmm4/tamio GitHub Releases를 확인하고 사이드바 하단에 알림을 표시합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天检查一次 zxfccmm4/tamio 的 GitHub Releases，并在侧边栏左下角显示新版本提醒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天檢查一次 zxfccmm4/tamio 的 GitHub Releases，並在側邊欄左下角顯示新版本提醒。"
           }
         }
       }
@@ -12956,7 +13585,6 @@
       }
     },
     "Claude Code": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -12986,6 +13614,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude Code"
+          }
+        }
+      }
+    },
+    "Claude Code CLI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code CLI"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code CLI"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code CLI"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code CLI"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code CLI"
           }
         }
       }
@@ -13693,6 +14355,40 @@
         }
       }
     },
+    "Close Tamio session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Tamio session"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio セッションを閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 세션 닫기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 Tamio 会话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉 Tamio 工作階段"
+          }
+        }
+      }
+    },
     "Close Terminal": {
       "extractionState": "stale",
       "localizations": {
@@ -13901,6 +14597,40 @@
         }
       }
     },
+    "Closing Tamio session…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closing Tamio session…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio セッションを閉じています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 세션 닫는 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在关闭 Tamio 会话…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在關閉 Tamio 工作階段…"
+          }
+        }
+      }
+    },
     "Cloud": {
       "localizations": {
         "en": {
@@ -14011,6 +14741,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Codex"
+          }
+        }
+      }
+    },
+    "Codex & Shared Agents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex & Shared Agents"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex と共有エージェント"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 및 공용 에이전트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 与通用智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 與通用智能體"
+          }
+        }
+      }
+    },
+    "Codex TOML": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex TOML"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex TOML"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex TOML"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex TOML"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex TOML"
           }
         }
       }
@@ -14250,6 +15048,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "精簡高密度網格"
+          }
+        }
+      }
+    },
+    "Compact In-Place": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact In-Place"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その場で圧縮"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 대화 압축"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原位压缩"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原地壓縮"
+          }
+        }
+      }
+    },
+    "Compacted": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compacted"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圧縮済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "압축됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已压缩"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已壓縮"
+          }
+        }
+      }
+    },
+    "Compacting earlier context…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compacting earlier context…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前のコンテキストを圧縮中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 컨텍스트 압축 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在压缩早期上下文…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在壓縮早期上下文…"
           }
         }
       }
@@ -14817,6 +15717,40 @@
         }
       }
     },
+    "Connect an Agent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect an Agent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントを接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 연결"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接入智能体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接入智能體"
+          }
+        }
+      }
+    },
     "Connect through Relay": {
       "localizations": {
         "en": {
@@ -15127,6 +16061,40 @@
         }
       }
     },
+    "Connection Check Failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection Check Failed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続チェックに失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 확인 실패"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接检查失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線檢查失敗"
+          }
+        }
+      }
+    },
     "Connection Closed": {
       "localizations": {
         "en": {
@@ -15368,6 +16336,74 @@
         }
       }
     },
+    "Context Window": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context Window"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンテキストウィンドウ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컨텍스트 창"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下文窗口"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下文視窗"
+          }
+        }
+      }
+    },
+    "Context window usage and memory settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context window usage and memory settings"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンテキスト使用量とメモリ設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컨텍스트 창 사용량 및 메모리 설정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下文窗口用量与记忆设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下文視窗用量與記憶設定"
+          }
+        }
+      }
+    },
     "Continue": {
       "localizations": {
         "en": {
@@ -15432,6 +16468,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "貢獻者"
+          }
+        }
+      }
+    },
+    "Control Tamio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control Tamio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio を操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 제어"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制 Tamio"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制 Tamio"
           }
         }
       }
@@ -15573,6 +16643,108 @@
         }
       }
     },
+    "Copied %@ config snippet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied %@ config snippet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の設定をコピーしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 설정을 복사했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制 %@ 配置片段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製 %@ 設定片段。"
+          }
+        }
+      }
+    },
+    "Copied Claude Code CLI command.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied Claude Code CLI command."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code CLI コマンドをコピーしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code CLI 명령을 복사했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制 Claude Code CLI 命令。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製 Claude Code CLI 指令。"
+          }
+        }
+      }
+    },
+    "Copied Codex CLI config snippet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied Codex CLI config snippet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex CLI 設定をコピーしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex CLI 설정을 복사했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制 Codex CLI 配置片段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製 Codex CLI 設定片段。"
+          }
+        }
+      }
+    },
     "Copied Image": {
       "localizations": {
         "en": {
@@ -15603,6 +16775,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "已複製圖片"
+          }
+        }
+      }
+    },
+    "Copied agent prompt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied agent prompt."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェント用プロンプトをコピーしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 프롬프트를 복사했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制智能体提示词。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製智能體提示詞。"
+          }
+        }
+      }
+    },
+    "Copied skill install command.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied skill install command."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキル導入コマンドをコピーしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스킬 설치 명령을 복사했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制技能安装命令。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製技能安裝指令。"
+          }
+        }
+      }
+    },
+    "Copied socket path.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied socket path."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ソケットパスをコピーしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소켓 경로를 복사했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制 Socket 路径。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製 Socket 路徑。"
+          }
+        }
+      }
+    },
+    "Copied tamio-mcp path.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied tamio-mcp path."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tamio-mcp のパスをコピーしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tamio-mcp 경로를 복사했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制 tamio-mcp 路径。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製 tamio-mcp 路徑。"
           }
         }
       }
@@ -15727,7 +17035,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "명령어 복사"
+            "value": "명령 복사"
           }
         },
         "zh-Hans": {
@@ -15740,6 +17048,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "複製指令"
+          }
+        }
+      }
+    },
+    "Copy Config": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Config"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定をコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 복사"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制配置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製設定"
           }
         }
       }
@@ -15853,6 +17195,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "複製路徑"
+          }
+        }
+      }
+    },
+    "Copy Prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Prompt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロンプトをコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프롬프트 복사"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制提示词"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製提示詞"
           }
         }
       }
@@ -16024,6 +17400,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "複製為圖片"
+          }
+        }
+      }
+    },
+    "Copy ready-to-use configuration for Claude Code, Codex, Cursor, or any MCP client. Actions require your approval and secrets never leave Tamio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy ready-to-use configuration for Claude Code, Codex, Cursor, or any MCP client. Actions require your approval and secrets never leave Tamio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code・Codex・Cursor 等向けの設定をすぐコピーできます。操作には承認が必要で、秘密情報は Tamio の外に出ません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Cursor 및 모든 MCP 클라이언트용 설정을 바로 복사할 수 있습니다. 작업은 승인이 필요하며 비밀은 Tamio 밖으로 나가지 않습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制可直接用于 Claude Code、Codex、Cursor 或其他 MCP 客户端的配置。所有操作均需你审批，且凭据绝不离开 Tamio。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製可直接用於 Claude Code、Codex、Cursor 或任何 MCP 用戶端的設定。所有操作均需經你核准，且憑證絕不離開 Tamio。"
           }
         }
       }
@@ -16285,6 +17695,40 @@
         }
       }
     },
+    "Could not check for updates: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not check for updates: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートの確認に失敗しました: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트를 확인할 수 없습니다: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查更新失败：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查更新失敗：%@"
+          }
+        }
+      }
+    },
     "Could not connect": {
       "extractionState": "stale",
       "localizations": {
@@ -16525,6 +17969,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法檢查 SSH Include 路徑 %@。"
+          }
+        }
+      }
+    },
+    "Could not mount the downloaded disk image.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not mount the downloaded disk image."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードしたディスクイメージをマウントできませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드한 디스크 이미지를 마운트할 수 없습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法挂载已下载的磁盘镜像。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法掛載已下載的磁碟映像檔。"
           }
         }
       }
@@ -17285,6 +18763,40 @@
         }
       }
     },
+    "Create, start, and stop local, remote, and SOCKS5 tunnels on demand.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create, start, and stop local, remote, and SOCKS5 tunnels on demand."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカル・リモート・SOCKS5 トンネルを必要に応じて作成・開始・停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필요에 따라 로컬, 원격 및 SOCKS5 터널을 생성, 시작 및 중지합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按需创建、启动和停止本地、远程与 SOCKS5 动态代理隧道。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依需求建立、啟動並停止本機、遠端與 SOCKS5 動態代理通道。"
+          }
+        }
+      }
+    },
     "Created %lld servers and updated %lld servers.": {
       "extractionState": "stale",
       "localizations": {
@@ -17522,6 +19034,40 @@
         }
       }
     },
+    "Cross-Mac Agent History": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cross-Mac Agent History"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 間のエージェント履歴"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 간 에이전트 기록"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跨 Mac 智能体操作记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跨 Mac 智能體操作紀錄"
+          }
+        }
+      }
+    },
     "Cross-Session Memory": {
       "localizations": {
         "en": {
@@ -17545,13 +19091,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "跨对话记忆摘要"
+            "value": "跨会话记忆"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "跨對話記憶摘要"
+            "value": "跨工作階段記憶"
           }
         }
       }
@@ -17688,6 +19234,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前裝置"
+          }
+        }
+      }
+    },
+    "Current version: Tamio %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current version: Tamio %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のバージョン: Tamio %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 버전: Tamio %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前版本：Tamio %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前版本：Tamio %@"
           }
         }
       }
@@ -18212,6 +19792,40 @@
         }
       }
     },
+    "Dedicated MCP Sidebar Tab & One-Click Install": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dedicated MCP Sidebar Tab & One-Click Install"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "専用 MCP サイドバータブとワンクリック導入"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전용 MCP 사이드바 탭 및 원클릭 설치"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "侧边栏独立 MCP 标签页与一键安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "側邊欄獨立 MCP 分頁與一鍵安裝"
+          }
+        }
+      }
+    },
     "Default": {
       "localizations": {
         "en": {
@@ -18242,6 +19856,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "預設"
+          }
+        }
+      }
+    },
+    "Default 200K token budget (up to 1M), automatic in-place rolling compaction, head-and-tail tool output preservation, live context usage meter, 24K terminal scrollback capture, and default-on cross-session memory.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default 200K token budget (up to 1M), automatic in-place rolling compaction, head-and-tail tool output preservation, live context usage meter, 24K terminal scrollback capture, and default-on cross-session memory."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既定 200K トークン予算（最大 1M）、自動インプレース圧縮、先頭・末尾を保持するツール出力トリミング、リアルタイム使用量メーター、24K ターミナル履歴取得、既定で有効なセッション横断メモリに対応。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 200K 토큰 예산(최대 1M), 자동 인플레이스 롤링 압축, 앞뒤를 보존하는 도구 출력 정리, 실시간 컨텍스트 사용량 표시, 24K 터미널 스크롤백 캡처, 기본 활성화된 세션 간 메모리를 제공합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认 200K Token 预算（最高支持 1M）、自动原位滚动压缩、保留首尾的工具输出裁剪、实时上下文用量指示器、24K 终端回滚上下文捕获，以及默认开启的跨会话记忆。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預設 200K Token 預算（最高支援 1M）、自動原位滾動壓縮、保留首尾的工具輸出裁剪、即時上下文用量指示器、24K 終端機回捲上下文擷取，以及預設開啟的跨工作階段記憶。"
           }
         }
       }
@@ -19382,6 +21030,40 @@
         }
       }
     },
+    "Destructive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destructive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破壊的操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위험 작업"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高危操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高危操作"
+          }
+        }
+      }
+    },
     "Destructive git operation (%@)": {
       "extractionState": "stale",
       "localizations": {
@@ -19519,6 +21201,40 @@
         }
       }
     },
+    "Detected": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検出済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "감지됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已检测到"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已偵測到"
+          }
+        }
+      }
+    },
     "Developer": {
       "localizations": {
         "en": {
@@ -19583,6 +21299,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "裝置名稱"
+          }
+        }
+      }
+    },
+    "Diagnose Issues": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnose Issues"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題を診断"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제 진단"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断问题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診斷問題"
           }
         }
       }
@@ -20798,6 +22548,40 @@
         }
       }
     },
+    "Download & Install": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download & Install"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードしてインストール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드 및 설치"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载并安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載並安裝"
+          }
+        }
+      }
+    },
     "Download Completed": {
       "localizations": {
         "en": {
@@ -20936,6 +22720,108 @@
         }
       }
     },
+    "Downloaded update failed SHA-256 verification.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded update failed SHA-256 verification."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードした更新が SHA-256 検証に失敗しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드한 업데이트가 SHA-256 검증에 실패했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载的更新包未通过 SHA-256 校验。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載的更新檔未通過 SHA-256 校驗。"
+          }
+        }
+      }
+    },
+    "Downloading %@…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading %@…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をダウンロード中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 다운로드 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载 %@…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下載 %@…"
+          }
+        }
+      }
+    },
+    "Downloading Tamio %@ (%lld%%)…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading Tamio %1$@ (%2$lld%%)…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %1$@ をダウンロード中 (%2$lld%%)…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %1$@ 다운로드 중(%2$lld%%)…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载 Tamio %1$@（%2$lld%%）…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下載 Tamio %1$@（%2$lld%%）…"
+          }
+        }
+      }
+    },
     "Downloading...": {
       "extractionState": "stale",
       "localizations": {
@@ -20967,6 +22853,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在下載…"
+          }
+        }
+      }
+    },
+    "Downloads new disk images in the background so installation is ready immediately.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads new disk images in the background so installation is ready immediately."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいディスクイメージをバックグラウンドでダウンロードし、すぐインストールできるようにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 디스크 이미지를 백그라운드에서 다운로드해 즉시 설치할 수 있도록 준비합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在后台自动下载新版本镜像，以便随时一键安装更新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在背景自動下載新版映像檔，以便隨時一鍵安裝更新。"
           }
         }
       }
@@ -21466,6 +23386,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "更早"
+          }
+        }
+      }
+    },
+    "Earlier context compacted into rolling memory to keep the session running cleanly.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier context compacted into rolling memory to keep the session running cleanly."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前のコンテキストをローリングメモリに圧縮しました。このまま会話を続けられます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 컨텍스트를 롤링 메모리로 압축해 세션을 원활하게 이어갑니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已将早期上下文原位压缩为滚动记忆，当前会话将继续流畅运行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已將早期上下文原地壓縮為滾動記憶，目前工作階段將繼續流暢運作。"
           }
         }
       }
@@ -22992,6 +24946,40 @@
         }
       }
     },
+    "Estimated %@ tokens of %@ budget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated %1$@ tokens of %2$@ budget"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推定 %1$@ / %2$@ トークン使用中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예상 %1$@ / %2$@ 토큰 사용 중"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预计已用 %1$@ Token（预算 %2$@）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預計已用 %1$@ Token（預算 %2$@）"
+          }
+        }
+      }
+    },
     "Every %lld s": {
       "localizations": {
         "en": {
@@ -23161,6 +25149,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始執行"
+          }
+        }
+      }
+    },
+    "Execute parallel shell commands and snippets with approval and secret redaction.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Execute parallel shell commands and snippets with approval and secret redaction."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認付きでシェルコマンドやスニペットを並列実行し機密情報を自動マスク。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "승인 기반으로 셸 명령 및 스니펫을 병렬 실행하고 민감 정보를 자동 마스킹합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经审批后并发执行 Shell 命令与片段，并自动脱敏敏感凭据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "經核准後平行執行 Shell 指令與片段，並自動遮罩敏感憑證。"
           }
         }
       }
@@ -23407,6 +25429,40 @@
         }
       }
     },
+    "Existing config file is not a valid JSON object: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing config file is not a valid JSON object: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既存の設定ファイルが有効な JSON オブジェクトではありません: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기존 구성 파일이 올바른 JSON 객체가 아닙니다: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现有配置文件不是有效的 JSON 对象：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現有設定檔不是有效的 JSON 物件：%@"
+          }
+        }
+      }
+    },
     "Existing: %@ — %@@%@:%@": {
       "extractionState": "stale",
       "localizations": {
@@ -23506,6 +25562,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "放大側欄寬度"
+          }
+        }
+      }
+    },
+    "Expanded AI Context Window & Rolling Memory": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded AI Context Window & Rolling Memory"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拡張された AI コンテキストとローリング記憶"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확장된 AI 컨텍스트 창 및 롤링 메모리"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更大 AI 上下文窗口与滚动记忆"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更大 AI 上下文視窗與滾動記憶"
           }
         }
       }
@@ -23922,6 +26012,40 @@
         }
       }
     },
+    "Expose Tamio's %lld tools over a private local Unix socket (`0600`) for any stdio MCP client without exposing passwords or keys.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expose Tamio's %lld tools over a private local Unix socket (`0600`) for any stdio MCP client without exposing passwords or keys."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルの専用 Unix ソケット（`0600`）経由で任意の stdio MCP クライアントに %lld 個のツールを公開し、鍵やパスワードは一切返しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 로컬 Unix 소켓(`0600`)을 통해 stdio MCP 클라이언트에 Tamio의 도구 %lld개를 노출하며 암호나 키는 절대 반환하지 않습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过本机私有 Unix 套接字（`0600`）向所有 stdio MCP 客户端提供 Tamio 的 %lld 个工具，绝不暴露密码或私钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "透過本機私有 Unix Socket（`0600`）向任何 stdio MCP 用戶端提供 Tamio 的 %lld 個工具，絕不洩漏密碼或私鑰。"
+          }
+        }
+      }
+    },
     "Extract Command Checklist": {
       "extractionState": "stale",
       "localizations": {
@@ -23953,6 +26077,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "擷取指令清單"
+          }
+        }
+      }
+    },
+    "Extracting Tamio.app from disk image…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extracting Tamio.app from disk image…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ディスクイメージから Tamio.app を展開中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "디스크 이미지에서 Tamio.app 추출 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在从磁盘镜像提取 Tamio.app…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在從磁碟映像檔擷取 Tamio.app…"
           }
         }
       }
@@ -24351,6 +26509,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法建立檔案傳輸協定"
+          }
+        }
+      }
+    },
+    "Failed to stage Tamio.app for installation.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to stage Tamio.app for installation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio.app のインストール準備に失敗しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio.app 설치 준비에 실패했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法暂存 Tamio.app 以进行安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法暫存 Tamio.app 以進行安裝。"
           }
         }
       }
@@ -24888,6 +27080,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "篩選檔案"
+          }
+        }
+      }
+    },
+    "Filter servers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter servers"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーを絞り込み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 필터링"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筛选服务器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "篩選伺服器"
           }
         }
       }
@@ -25653,7 +27879,6 @@
       }
     },
     "For: %@\n\n": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -25664,25 +27889,25 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "対象：%@\n\n"
+            "value": "タスク: %@\n\n"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "대상: %@\n\n"
+            "value": "작업: %@\n\n"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用于：%@\n\n"
+            "value": "任务：%@\n\n"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用於：%@\n\n"
+            "value": "任務：%@\n\n"
           }
         }
       }
@@ -28563,6 +30788,40 @@
         }
       }
     },
+    "Identities, Snippets & Port Forwards": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identities, Snippets & Port Forwards"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証情報・スニペット・ポート転送"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인증 정보, 스니펫 및 포트 포워딩"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身份凭据、片段与端口转发"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身分憑證、片段與連接埠轉發"
+          }
+        }
+      }
+    },
     "Identity": {
       "extractionState": "stale",
       "localizations": {
@@ -29735,6 +31994,40 @@
         }
       }
     },
+    "Inspect Fleet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspect Fleet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フリートを検査"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플리트 상태 확인"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看集群状态"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢視叢集狀態"
+          }
+        }
+      }
+    },
     "Inspect Full Activity Trace": {
       "localizations": {
         "en": {
@@ -29978,6 +32271,142 @@
         }
       }
     },
+    "Install": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝"
+          }
+        }
+      }
+    },
+    "Install & Relaunch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install & Relaunch"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストールして再起動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치 및 재실행"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装并重启"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝並重新啟動"
+          }
+        }
+      }
+    },
+    "Install Issue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Issue"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストールの問題"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치 문제"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝失敗"
+          }
+        }
+      }
+    },
+    "Install SKILL.md into ~/.agents/skills/tamio for Codex CLI, Antigravity, and other compatible coding agents.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install SKILL.md into ~/.agents/skills/tamio for Codex CLI, Antigravity, and other compatible coding agents."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SKILL.md を ~/.agents/skills/tamio に導入し、Codex CLI や Antigravity 等の互換エージェントで利用できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex CLI, Antigravity 및 기타 호환 에이전트를 위해 ~/.agents/skills/tamio에 SKILL.md를 설치합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 SKILL.md 安装到 ~/.agents/skills/tamio，供 Codex CLI、Antigravity 及其他兼容编码智能体使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將 SKILL.md 安裝至 ~/.agents/skills/tamio，供 Codex CLI、Antigravity 及其他相容編碼智能體使用。"
+          }
+        }
+      }
+    },
     "Install Skill": {
       "extractionState": "stale",
       "localizations": {
@@ -30013,6 +32442,210 @@
         }
       }
     },
+    "Install Tamio MCP into Claude Code, Codex, Cursor, Windsurf, VS Code, or Gemini CLI with one click.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Tamio MCP into Claude Code, Codex, Cursor, Windsurf, VS Code, or Gemini CLI with one click."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Codex、Cursor、Windsurf、VS Code、Gemini CLI に Tamio MCP をワンクリック導入します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Cursor, Windsurf, VS Code, Gemini CLI에 Tamio MCP를 원클릭으로 설치합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一键将 Tamio MCP 安装到 Claude Code、Codex、Cursor、Windsurf、VS Code 或 Gemini CLI。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一鍵將 Tamio MCP 安裝至 Claude Code、Codex、Cursor、Windsurf、VS Code 或 Gemini CLI。"
+          }
+        }
+      }
+    },
+    "Install the built-in Tamio skill into ~/.claude/skills/tamio so Claude Code reads server history first and manages SSH through Tamio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install the built-in Tamio skill into ~/.claude/skills/tamio so Claude Code reads server history first and manages SSH through Tamio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内蔵 Tamio スキルを ~/.claude/skills/tamio に導入し、履歴確認と Tamio 経由の SSH 操作を行えるようにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내장 Tamio 스킬을 ~/.claude/skills/tamio에 설치해 Claude Code가 서버 기록을 먼저 읽고 Tamio로 SSH를 관리하게 합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将内置 Tamio 技能安装到 ~/.claude/skills/tamio，让 Claude Code 先读取服务器历史并通过 Tamio 管理 SSH。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將內建 Tamio 技能安裝至 ~/.claude/skills/tamio，讓 Claude Code 先讀取伺服器紀錄並透過 Tamio 管理 SSH。"
+          }
+        }
+      }
+    },
+    "Install to Detected (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install to Detected (%lld)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検出済みに一括導入 (%lld)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "감지된 클라이언트에 일괄 설치 (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一键安装到已检测客户端 (%lld)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一鍵安裝至已偵測用戶端 (%lld)"
+          }
+        }
+      }
+    },
+    "Installed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "導入済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安裝"
+          }
+        }
+      }
+    },
+    "Installed Tamio MCP for %@. Restart your client to reload MCP tools.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed Tamio MCP for %@. Restart your client to reload MCP tools."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ に Tamio MCP を導入しました。クライアントを再起動してツールを再読み込みしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에 Tamio MCP를 설치했습니다. 도구를 다시 불러오려면 클라이언트를 재시작하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已为 %@ 安装 Tamio MCP。请重启对应客户端以重新加载工具。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已為 %@ 安裝 Tamio MCP。請重新啟動對應的用戶端以載入工具。"
+          }
+        }
+      }
+    },
+    "Installed Tamio skill in %@/tamio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed Tamio skill in %@/tamio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/tamio に Tamio スキルを導入しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/tamio에 Tamio 스킬을 설치했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已将 Tamio 技能安装到 %@/tamio。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已將 Tamio 技能安裝至 %@/tamio。"
+          }
+        }
+      }
+    },
     "Installed in ~/.claude/skills/tamio.": {
       "extractionState": "stale",
       "localizations": {
@@ -30044,6 +32677,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "已安裝到 ~/.claude/skills/tamio。"
+          }
+        }
+      }
+    },
+    "Interactive local shell": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interactive local shell"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対話型ローカルシェル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화형 로컬 셸"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交互式本地 Shell"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "互動式本機 Shell"
           }
         }
       }
@@ -30360,6 +33027,40 @@
         }
       }
     },
+    "Invalid response from GitHub.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid response from GitHub."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub から無効な応答が返されました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub에서 잘못된 응답이 반환되었습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub 返回了无效响应。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub 傳回了無效回應。"
+          }
+        }
+      }
+    },
     "Inventory pending apt/dnf/yum/apk security updates and check whether any server requires a reboot.": {
       "extractionState": "stale",
       "localizations": {
@@ -30391,6 +33092,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "批次盤點 apt/dnf/yum/apk 待更新套件與核心重啟需求。"
+          }
+        }
+      }
+    },
+    "Inventory, live CPU/memory/disk/network metrics, SSH config export, and adding or editing saved servers.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inventory, live CPU/memory/disk/network metrics, SSH config export, and adding or editing saved servers."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバー一覧、CPU/メモリ/ディスク/通信量、SSH 設定エクスポート、サーバーの追加・編集。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 목록, 실시간 CPU/메모리/디스크/네트워크 지표, SSH 설정 내보내기 및 서버 추가/편집."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器清单、实时 CPU/内存/磁盘/网络指标、导出 SSH 配置以及增删改服务器。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器清單、即時 CPU/記憶體/磁碟/網路指標、匯出 SSH 設定以及新增或編輯伺服器。"
           }
         }
       }
@@ -31861,6 +34596,40 @@
         }
       }
     },
+    "Later": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あとで"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍后"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍後"
+          }
+        }
+      }
+    },
     "Learn More": {
       "localizations": {
         "en": {
@@ -31993,6 +34762,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "引入依長度自適應的串流節流、背景 Markdown 解析、歷史訊息快取、即時思考摘要與更細膩的輸入框微動效，顯著降低長回覆渲染卡頓。"
+          }
+        }
+      }
+    },
+    "Let agents inspect app status, open/close Terminal, SFTP Files, or Monitor tabs, navigate pages, and adjust safe preferences.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let agents inspect app status, open/close Terminal, SFTP Files, or Monitor tabs, navigate pages, and adjust safe preferences."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ状態の確認、ターミナル/ファイル/モニタータブの開閉、画面遷移、安全な設定変更を行います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 상태 확인, 터미널·SFTP 파일·모니터 탭 열기/닫기, 페이지 이동 및 안전한 설정 변경을 수행합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许智能体查询应用状态、打开/关闭终端、SFTP 文件或监控标签页、跳转页面并调整安全偏好设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許智能體查詢應用狀態、開啟/關閉終端機、SFTP 檔案或監控分頁、跳轉頁面並調整安全偏好設定。"
           }
         }
       }
@@ -32290,6 +35093,40 @@
         }
       }
     },
+    "List Groups & Tags": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List Groups & Tags"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループとタグ一覧"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그룹 및 태그 목록"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列出分组与标签"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列出分組與標籤"
+          }
+        }
+      }
+    },
     "List Identities": {
       "extractionState": "stale",
       "localizations": {
@@ -32356,6 +35193,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "列出重點"
+          }
+        }
+      }
+    },
+    "List Open Sessions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List Open Sessions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いているセッション一覧"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열린 세션 목록"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列出已打开会话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列出已開啟工作階段"
           }
         }
       }
@@ -32616,6 +35487,40 @@
         }
       }
     },
+    "Listing open Tamio sessions…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listing open Tamio sessions…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いている Tamio セッションを取得中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열린 Tamio 세션 조회 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在列出已打开的 Tamio 会话…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在列出已開啟的 Tamio 工作階段…"
+          }
+        }
+      }
+    },
     "Listing port forwards…": {
       "extractionState": "stale",
       "localizations": {
@@ -32721,6 +35626,40 @@
         }
       }
     },
+    "Listing server groups and tags…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listing server groups and tags…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーグループとタグを取得中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 그룹 및 태그 조회 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在列出服务器分组与标签…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在列出伺服器分組與標籤…"
+          }
+        }
+      }
+    },
     "Live": {
       "localizations": {
         "en": {
@@ -32785,6 +35724,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "即時動態現已支援在動態島、鎖定畫面與待機模式中保持同步，即時更新 CPU 與記憶體用量，並支援夜間低亮度顯示。"
+          }
+        }
+      }
+    },
+    "Live CPU, memory, disk, load, network traffic, and server inventory.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live CPU, memory, disk, load, network traffic, and server inventory."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアルタイムの CPU、メモリ、ディスク、負荷、通信量、サーバー一覧。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 CPU, 메모리, 디스크, 로드, 네트워크 트래픽 및 서버 목록."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时 CPU、内存、磁盘、负载、网络流量和服务器清单。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時 CPU、記憶體、磁碟、負載、網路流量與伺服器清單。"
           }
         }
       }
@@ -34180,6 +37153,142 @@
         }
       }
     },
+    "MCP JSON-RPC handshake failed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP JSON-RPC handshake failed."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP JSON-RPC ハンドシェイクに失敗しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP JSON-RPC 핸드셰이크에 실패했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP JSON-RPC 握手失败。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP JSON-RPC 交握失敗。"
+          }
+        }
+      }
+    },
+    "MCP Ready": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP Ready"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 準備完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 준비 완료"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 已就绪"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 已就緒"
+          }
+        }
+      }
+    },
+    "MCP Server": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP Server"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP サーバー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 서버"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 服务器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 伺服器"
+          }
+        }
+      }
+    },
+    "MCP Tab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP Tab"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP タブ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 탭"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 标签页"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 分頁"
+          }
+        }
+      }
+    },
     "MCP actions approved on your Mac sync here over iCloud so you can review what AI agents did on your servers.": {
       "localizations": {
         "en": {
@@ -34245,6 +37354,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "MCP 伺服器"
+          }
+        }
+      }
+    },
+    "MCP server is currently turned off.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP server is currently turned off."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP サーバーは現在オフになっています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 서버가 현재 꺼져 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 服务器当前已关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 伺服器目前已關閉。"
+          }
+        }
+      }
+    },
+    "MCP socket active · %lld tools ready": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP socket active · %lld tools ready"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP ソケット稼働中 · %lld ツール準備完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 소켓 활성 · %lld개 도구 준비됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 套接字正常 · %lld 个工具已就绪"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP Socket 正常 · %lld 個工具已就緒"
           }
         }
       }
@@ -34653,6 +37830,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "管理 AI 服務商…"
+          }
+        }
+      }
+    },
+    "Manage Fleet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Fleet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーと鍵を管理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 및 키 관리"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理服务器与密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理伺服器與金鑰"
+          }
+        }
+      }
+    },
+    "Manage SSH key identities (write-only secrets), reusable command snippets, and local/remote/SOCKS5 tunnels.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage SSH key identities (write-only secrets), reusable command snippets, and local/remote/SOCKS5 tunnels."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 鍵（秘密鍵は書き込み専用）、スニペット、ローカル/リモート/SOCKS5 トンネルを管理します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 키(비밀 키 쓰기 전용), 재사용 스니펫 및 로컬/원격/SOCKS5 터널을 관리합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理 SSH 密钥身份（私钥只写不读）、可复用命令片段以及本地/远程/SOCKS5 代理隧道。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理 SSH 金鑰身分（私鑰唯寫不讀）、可重複使用指令片段以及本機/遠端/SOCKS5 代理通道。"
+          }
+        }
+      }
+    },
+    "Manage Tamio Sessions & Preferences Over MCP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Tamio Sessions & Preferences Over MCP"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 経由で Tamio セッションと設定を管理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP를 통한 Tamio 세션 및 설정 관리"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 MCP 管理 Tamio 会话与偏好设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "透過 MCP 管理 Tamio 工作階段與偏好設定"
           }
         }
       }
@@ -36075,6 +39354,108 @@
         }
       }
     },
+    "Native macOS Auto-Updates via GitHub Releases": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Native macOS Auto-Updates via GitHub Releases"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases によるネイティブ macOS 自動アップデート"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Releases 기반 네이티브 macOS 자동 업데이트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基于 GitHub Releases 的原生 macOS 自动更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基於 GitHub Releases 的原生 macOS 自動更新"
+          }
+        }
+      }
+    },
+    "Navigate App": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigate App"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ画面を移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 페이지 이동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳转应用页面"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳轉應用頁面"
+          }
+        }
+      }
+    },
+    "Navigating Tamio…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigating Tamio…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 画面を移動中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 화면 이동 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在跳转 Tamio 页面…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在跳轉 Tamio 頁面…"
+          }
+        }
+      }
+    },
     "Nearby on Local Network": {
       "localizations": {
         "en": {
@@ -36105,6 +39486,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "區域網路附近的裝置"
+          }
+        }
+      }
+    },
+    "Needs Update": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs Update"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新が必要"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트 필요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需更新路径"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需更新路徑"
           }
         }
       }
@@ -36396,6 +39811,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "永不"
+          }
+        }
+      }
+    },
+    "New Compressed Chat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Compressed Chat"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圧縮して新規チャット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "압축된 새 채팅"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩为新对话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "壓縮為新對話"
           }
         }
       }
@@ -37187,6 +40636,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nice"
+          }
+        }
+      }
+    },
+    "Nine new approval-gated MCP tools let AI agents inspect app status and groups, open or close Terminal, Files, and Monitor tabs, navigate pages, and update safe preferences.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine new approval-gated MCP tools let AI agents inspect app status and groups, open or close Terminal, Files, and Monitor tabs, navigate pages, and update safe preferences."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認制の新しい 9 つの MCP ツールにより、アプリ状態やグループ確認、ターミナル・ファイル・モニタータブの開閉、画面遷移、安全な環境設定の更新が可能になりました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "승인 기반의 새 MCP 도구 9종을 통해 AI 에이전트가 앱 상태와 그룹을 조회하고, 터미널·파일·모니터 탭을 열거나 닫고, 페이지를 이동하며 안전한 환경설정을 변경할 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增 9 个受审批保护的 MCP 工具，允许 AI Agent 查询应用状态与服务器分组、打开或关闭终端/文件/监控标签页、跳转页面以及调整安全偏好设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增 9 個受核准保護的 MCP 工具，允許 AI Agent 查詢應用狀態與伺服器分組、開啟或關閉終端機/檔案/監控分頁、跳轉頁面以及調整安全偏好設定。"
           }
         }
       }
@@ -38142,6 +41625,40 @@
         }
       }
     },
+    "No macOS disk image was found in the latest GitHub release.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No macOS disk image was found in the latest GitHub release."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新の GitHub リリースに macOS ディスクイメージが見つかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최신 GitHub 릴리스에서 macOS 디스크 이미지를 찾을 수 없습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新 GitHub Release 中未找到 macOS 磁盘镜像。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新 GitHub Release 中找不到 macOS 磁碟映像檔。"
+          }
+        }
+      }
+    },
     "No matches": {
       "localizations": {
         "en": {
@@ -38379,6 +41896,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "尚無已儲存的身分憑證。"
+          }
+        }
+      }
+    },
+    "No saved servers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved servers"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存されたサーバーはありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장된 서버 없음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无已保存服务器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無已儲存伺服器"
           }
         }
       }
@@ -38894,6 +42445,40 @@
         }
       }
     },
+    "Not Installed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Installed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未導入"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미설치"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安裝"
+          }
+        }
+      }
+    },
     "Not Selected": {
       "extractionState": "stale",
       "localizations": {
@@ -39011,7 +42596,6 @@
       }
     },
     "Not installed: %@": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -39022,13 +42606,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "未インストール：%@"
+            "value": "未導入: %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "설치되지 않음: %@"
+            "value": "미설치: %@"
           }
         },
         "zh-Hans": {
@@ -39313,19 +42897,19 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "끔"
+            "value": "꺼짐"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关闭"
+            "value": "已关闭"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關閉"
+            "value": "已關閉"
           }
         }
       }
@@ -39676,6 +43260,40 @@
         }
       }
     },
+    "One-Click Client Setup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-Click Client Setup"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワンクリック クライアント導入"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원클릭 클라이언트 설치"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一键客户端安装"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一鍵用戶端安裝"
+          }
+        }
+      }
+    },
     "One-tap local and remote SSH tunnel management": {
       "localizations": {
         "en": {
@@ -39844,6 +43462,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "開啟"
+          }
+        }
+      }
+    },
+    "Open %@ in Tamio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %@ in Tamio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio で %@ を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio에서 %@ 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Tamio 中跳转到 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Tamio 中跳轉至 %@"
           }
         }
       }
@@ -40031,6 +43683,74 @@
         }
       }
     },
+    "Open MCP Tab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open MCP Tab"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP タブを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP 탭 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 MCP 标签页"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 MCP 分頁"
+          }
+        }
+      }
+    },
+    "Open MCP directly from the sidebar (⌘6) to install Tamio into Claude Code, Codex, Cursor, Claude Desktop, Windsurf, VS Code, or Gemini CLI in one click, verify live handshakes, and control Tamio sessions, navigation, and settings via MCP.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open MCP directly from the sidebar (⌘6) to install Tamio into Claude Code, Codex, Cursor, Claude Desktop, Windsurf, VS Code, or Gemini CLI in one click, verify live handshakes, and control Tamio sessions, navigation, and settings via MCP."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドバーから直接 MCP（⌘6）を開き、Claude Code、Codex、Cursor、Claude Desktop、Windsurf、VS Code、Gemini CLI へワンクリックで導入。ライブハンドシェイク検証や MCP 経由のセッション・画面・設定制御に対応しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이드바에서 MCP(⌘6)를 바로 열어 Claude Code, Codex, Cursor, Claude Desktop, Windsurf, VS Code, Gemini CLI에 원클릭으로 설치하고, 실시간 핸드셰이크 검증 및 MCP를 통한 세션·화면·설정 제어를 사용할 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从侧边栏直接进入 MCP（⌘6），即可一键将 Tamio 安装到 Claude Code、Codex、Cursor、Claude Desktop、Windsurf、VS Code 或 Gemini CLI，验证实时握手，并通过 MCP 控制会话、导航和设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從側邊欄直接進入 MCP（⌘6），即可一鍵將 Tamio 安裝至 Claude Code、Codex、Cursor、Claude Desktop、Windsurf、VS Code 或 Gemini CLI，驗證即時交握，並透過 MCP 控制工作階段、導覽與設定。"
+          }
+        }
+      }
+    },
     "Open Monitor": {
       "localizations": {
         "en": {
@@ -40065,6 +43785,40 @@
         }
       }
     },
+    "Open Monitor on %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Monitor on %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ のモニターを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 모니터 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 %@ 的监控"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 %@ 的監控"
+          }
+        }
+      }
+    },
     "Open Multiple Terminals…": {
       "localizations": {
         "en": {
@@ -40095,6 +43849,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "批次開啟終端機…"
+          }
+        }
+      }
+    },
+    "Open Releases Page": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Releases Page"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リリースページを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴리스 페이지 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开发布页面"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟發布頁面"
+          }
+        }
+      }
+    },
+    "Open SFTP Files on %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open SFTP Files on %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の SFTP ファイルを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ SFTP 파일 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 %@ 的 SFTP 文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 %@ 的 SFTP 檔案"
           }
         }
       }
@@ -40479,6 +44301,108 @@
         }
       }
     },
+    "Open local Mac terminal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open local Mac terminal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカル Mac ターミナルを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 Mac 터미널 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开本机 Mac 终端"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟本機 Mac 終端機"
+          }
+        }
+      }
+    },
+    "Open on GitHub": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open on GitHub"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub で開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub에서 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 開啟"
+          }
+        }
+      }
+    },
+    "Open or close Terminal, Files, and Monitor tabs, navigate pages, and adjust settings.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open or close Terminal, Files, and Monitor tabs, navigate pages, and adjust settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ターミナル・ファイル・モニタータブの開閉、画面遷移、設定調整。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터미널·파일·모니터 탭 열기/닫기, 페이지 이동 및 설정 조정."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开或关闭终端、文件和监控标签页，跳转页面并调整设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟或關閉終端機、檔案與監控分頁，跳轉頁面並調整設定。"
+          }
+        }
+      }
+    },
     "Open ports, SSH policy & failed logins": {
       "localizations": {
         "en": {
@@ -40509,6 +44433,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "開放連接埠、SSH 策略與失敗登入"
+          }
+        }
+      }
+    },
+    "Open terminal on %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open terminal on %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ のターミナルを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 터미널 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 %@ 的终端"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 %@ 的終端機"
           }
         }
       }
@@ -41049,6 +45007,108 @@
         }
       }
     },
+    "Opening Monitor in Tamio…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening Monitor in Tamio…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio でモニターを開いています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio에서 모니터 여는 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在 Tamio 中打开监控…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在 Tamio 中開啟監控…"
+          }
+        }
+      }
+    },
+    "Opening SFTP Files in Tamio…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening SFTP Files in Tamio…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio で SFTP ファイルを開いています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio에서 SFTP 파일 여는 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在 Tamio 中打开 SFTP 文件…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在 Tamio 中開啟 SFTP 檔案…"
+          }
+        }
+      }
+    },
+    "Opening terminal in Tamio…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening terminal in Tamio…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio でターミナルを開いています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio에서 터미널 여는 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在 Tamio 中打开终端…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在 Tamio 中開啟終端機…"
+          }
+        }
+      }
+    },
     "Opens a Ghostty SSH terminal tab for the chosen server in Tamio.": {
       "localizations": {
         "en": {
@@ -41571,6 +45631,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "其他"
+          }
+        }
+      }
+    },
+    "Other agents: paste the install command or prompt into your agent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other agents: paste the install command or prompt into your agent."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他のエージェント：インストールコマンドまたはプロンプトを貼り付けてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기타 에이전트: 설치 명령어나 프롬프트를 에이전트에 붙여넣으세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他智能体：复制安装命令或提示词粘贴给智能体即可。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他智能體：將安裝指令或提示詞貼給智能體即可。"
           }
         }
       }
@@ -42704,6 +46798,40 @@
         }
       }
     },
+    "Per-Server AI & MCP Access": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per-Server AI & MCP Access"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバー別の AI・MCP アクセス権"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버별 AI 및 MCP 접근 권한"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单台服务器 AI 与 MCP 权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "單台伺服器 AI 與 MCP 權限"
+          }
+        }
+      }
+    },
     "Performance": {
       "extractionState": "stale",
       "localizations": {
@@ -43251,6 +47379,40 @@
         }
       }
     },
+    "Points to %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points to %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の参照先: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 경로: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前指向 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前指向 %@"
+          }
+        }
+      }
+    },
     "Poll Background Command": {
       "extractionState": "stale",
       "localizations": {
@@ -43433,7 +47595,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ポート転送"
+            "value": "ポートフォワード"
           }
         },
         "ko": {
@@ -43668,6 +47830,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "在伺服器名稱中加入 JP、SG、HK、US 等國家或地區代碼，即可自動在地球上定位。"
+          }
+        }
+      }
+    },
+    "Preparing restart…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing restart…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再起動を準備中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재실행 준비 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备重启…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在準備重新啟動…"
           }
         }
       }
@@ -45698,6 +49894,40 @@
         }
       }
     },
+    "Read logs, processes, containers, and cross-Mac agent history.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read logs, processes, containers, and cross-Mac agent history."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログ、プロセス、コンテナ、Mac 間のエージェント履歴を参照。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그, 프로세스, 컨테이너 및 Mac 간 에이전트 기록 조회."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取日志、进程、容器以及跨 Mac 的智能体操作历史。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取日誌、行程、容器以及跨 Mac 的智能體操作紀錄。"
+          }
+        }
+      }
+    },
     "Read the full license terms before continuing": {
       "extractionState": "stale",
       "localizations": {
@@ -45763,7 +49993,6 @@
       }
     },
     "Read-only": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -45828,6 +50057,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "唯讀伺服器清單、即時狀態與活動歷史"
+          }
+        }
+      }
+    },
+    "Read-only tools run immediately. Commands, UI navigation, settings changes, and fleet mutations ask you first. Destructive commands always prompt again even during a 1-hour allowance.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read-only tools run immediately. Commands, UI navigation, settings changes, and fleet mutations ask you first. Destructive commands always prompt again even during a 1-hour allowance."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取り専用ツールは即時実行され、コマンド・画面操作・設定変更・構成変更は事前確認を行います。破壊的コマンドは 1 時間許可中も毎回確認します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽기 전용 도구는 즉시 실행되며 명령, 화면 이동, 설정 변경, 서버 변경은 먼저 승인을 요청합니다. 파괴적인 명령은 1시간 허용 중에도 항상 다시 확인합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只读工具立即执行；命令执行、界面跳转、设置修改与服务器变更均会先征得你的同意。即使在「允许 1 小时」期间，高危破坏性命令仍会再次弹窗确认。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "唯讀工具立即執行；指令執行、介面跳轉、設定修改與伺服器變更均會先徵得你的同意。即使在「允許 1 小時」期間，高危破壞性指令仍會再次確認。"
           }
         }
       }
@@ -45978,6 +50241,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "就緒"
+          }
+        }
+      }
+    },
+    "Ready to connect": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to connect"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続可能"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 준비됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以接入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以接入"
+          }
+        }
+      }
+    },
+    "Ready to install into %@ and relaunch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to install into %@ and relaunch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ にインストールして再起動する準備ができました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에 설치하고 재실행할 준비가 되었습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已就绪，将安装到 %@ 并重新启动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已就緒，將安裝至 %@ 並重新啟動。"
           }
         }
       }
@@ -46935,6 +51266,40 @@
         }
       }
     },
+    "Releases": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Releases"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リリース"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴리스"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发布页"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發布頁"
+          }
+        }
+      }
+    },
     "Reliable Terminal Find Bar": {
       "localizations": {
         "en": {
@@ -47186,6 +51551,40 @@
         }
       }
     },
+    "Remote Commands & Snippets": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Commands & Snippets"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモートコマンドとスニペット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 명령 및 스니펫"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远程命令与代码片段"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遠端指令與程式碼片段"
+          }
+        }
+      }
+    },
     "Remote Device": {
       "localizations": {
         "en": {
@@ -47251,6 +51650,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "遠端轉發 (-R)"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
           }
         }
       }
@@ -47681,6 +52114,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除程式碼片段 %@"
+          }
+        }
+      }
+    },
+    "Removed Tamio MCP from %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed Tamio MCP from %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ から Tamio MCP を削除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 Tamio MCP를 제거했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从 %@ 移除 Tamio MCP。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已從 %@ 移除 Tamio MCP。"
+          }
+        }
+      }
+    },
+    "Removed Tamio skill from %@/tamio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed Tamio skill from %@/tamio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/tamio から Tamio スキルを削除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/tamio에서 Tamio 스킬을 제거했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从 %@/tamio 移除 Tamio 技能。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已從 %@/tamio 移除 Tamio 技能。"
           }
         }
       }
@@ -49594,6 +54095,40 @@
         }
       }
     },
+    "Risk: %@%@\n\n": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risk: %@%@\n\n"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リスク: %@%@\n\n"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위험: %@%@\n\n"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "风险：%@%@\n\n"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "風險：%@%@\n\n"
+          }
+        }
+      }
+    },
     "Run": {
       "localizations": {
         "en": {
@@ -49694,6 +54229,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "批次執行命令"
+          }
+        }
+      }
+    },
+    "Run Commands": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run Commands"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コマンドを実行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "명령 실행"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行指令"
           }
         }
       }
@@ -50253,7 +54822,6 @@
       }
     },
     "Running %@…": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -50387,6 +54955,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在批次執行程式碼片段…"
+          }
+        }
+      }
+    },
+    "Running · %lld tools": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running · %lld tools"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行中 · %lld ツール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 중 · %lld개 도구"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行中 · %lld 个工具"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行中 · %lld 個工具"
           }
         }
       }
@@ -51745,6 +56347,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "更安全的 SFTP、工作階段 sudo 與外部編輯器"
+          }
+        }
+      }
+    },
+    "Safety & Approvals": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety & Approvals"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セキュリティと承認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 및 승인"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全与审批策略"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全與核准原則"
           }
         }
       }
@@ -54216,6 +58852,40 @@
         }
       }
     },
+    "Server off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server off"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバー停止中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 꺼짐"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器未开启"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器未開啟"
+          }
+        }
+      }
+    },
     "Server passwords and SSH private keys are never sent to AI": {
       "localizations": {
         "en": {
@@ -54280,6 +58950,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "伺服器"
+          }
+        }
+      }
+    },
+    "Servers & Live Metrics": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servers & Live Metrics"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーとリアルタイム指標"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 및 실시간 메트릭"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器与实时指标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器與即時指標"
           }
         }
       }
@@ -54492,6 +59196,40 @@
         }
       }
     },
+    "Set All": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set All"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一括設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일괄 설정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部设为"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部設為"
+          }
+        }
+      }
+    },
     "Set as Active Provider": {
       "localizations": {
         "en": {
@@ -54695,6 +59433,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享診斷日誌"
+          }
+        }
+      }
+    },
+    "Shared audit trail synced across your Macs so every agent sees prior changes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared audit trail synced across your Macs so every agent sees prior changes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複数の Mac 間で同期される共有監査ログにより、過去の変更を次のエージェントが確認できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여러 Mac 간에 동기화되는 공유 감사 기록으로 다음 에이전트가 이전 변경 사항을 확인할 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在多台 Mac 间同步的共享审计轨迹，让后续智能体了解之前所做的变更。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在多台 Mac 間同步的共享稽核軌跡，讓後續智能體了解先前的變更。"
           }
         }
       }
@@ -56057,6 +60829,40 @@
         }
       }
     },
+    "Skip This Version": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip This Version"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンをスキップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 버전 건너뛰기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过此版本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略過此版本"
+          }
+        }
+      }
+    },
     "Smaller Text": {
       "localizations": {
         "en": {
@@ -56360,6 +61166,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "輕"
+          }
+        }
+      }
+    },
+    "Software Update": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Software Update"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ソフトウェアアップデート"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소프트웨어 업데이트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软件更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "軟體更新"
           }
         }
       }
@@ -58841,7 +63681,6 @@
       "shouldTranslate": false
     },
     "Tamio %@": {
-      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -58871,6 +63710,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tamio %@"
+          }
+        }
+      }
+    },
+    "Tamio %@ is available.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ is available."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ が利用可能です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ 업데이트 가능."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ 已可更新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ 已可更新。"
+          }
+        }
+      }
+    },
+    "Tamio %@ is ready to install and relaunch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ is ready to install and relaunch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ をインストールして再起動する準備が整いました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@를 설치하고 재실행할 준비가 되었습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ 已准备就绪，可立即安装并重启。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ 已準備就緒，可立即安裝並重新啟動。"
+          }
+        }
+      }
+    },
+    "Tamio %@ is the latest available release.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ is the latest available release."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ は利用可能な最新リリースです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@는 사용 가능한 최신 릴리스입니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ 已是当前最新发布版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio %@ 已是目前最新發布版本。"
           }
         }
       }
@@ -58940,6 +63881,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tamio 內建"
+          }
+        }
+      }
+    },
+    "Tamio Software & Session Control": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio Software & Session Control"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio アプリとセッション制御"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 앱 및 세션 제어"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 软件与会话控制"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 軟體與工作階段控制"
           }
         }
       }
@@ -59251,6 +64226,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tamio — 预览终端"
+          }
+        }
+      }
+    },
+    "Tamio.app was not found inside the downloaded disk image.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio.app was not found inside the downloaded disk image."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードしたディスクイメージ内に Tamio.app が見つかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드한 디스크 이미지에서 Tamio.app을 찾을 수 없습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在已下载的磁盘镜像中未找到 Tamio.app。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在已下載的磁碟映像檔中找不到 Tamio.app。"
           }
         }
       }
@@ -60200,6 +65209,40 @@
       },
       "shouldTranslate": false
     },
+    "Test Connection": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test Connection"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続テスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 테스트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試連線"
+          }
+        }
+      }
+    },
     "Test Connection & Fetch Models": {
       "localizations": {
         "en": {
@@ -60264,6 +65307,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在測試連線…"
+          }
+        }
+      }
+    },
+    "Testing…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테스트 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在测试…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在測試…"
           }
         }
       }
@@ -64182,6 +69259,40 @@
         }
       }
     },
+    "Token Budget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token Budget"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークン予算"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토큰 예산"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token 预算"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token 預算"
+          }
+        }
+      }
+    },
     "Too Large to Edit": {
       "localizations": {
         "en": {
@@ -65284,6 +70395,40 @@
         }
       }
     },
+    "Unexpected bundle identifier in update: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unexpected bundle identifier in update: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートのバンドル ID が不正です: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트의 번들 ID가 올바르지 않습니다: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新包 Bundle ID 异常：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新檔 Bundle ID 異常：%@"
+          }
+        }
+      }
+    },
     "Ungrouped": {
       "localizations": {
         "en": {
@@ -65365,6 +70510,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "單位: %@"
+          }
+        }
+      }
+    },
+    "Unix Socket Path": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unix Socket Path"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unix ソケットパス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unix 소켓 경로"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unix Socket 路径"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unix Socket 路徑"
+          }
+        }
+      }
+    },
+    "Unix socket was not found at %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unix socket was not found at %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ に Unix ソケットが見つかりませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 Unix 소켓을 찾을 수 없습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在 %@ 找到 Unix 套接字。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在 %@ 找到 Unix Socket。"
           }
         }
       }
@@ -66076,6 +71289,40 @@
         }
       }
     },
+    "Up to date (Tamio %@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to date (Tamio %@)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新バージョンです (Tamio %@)。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최신 버전입니다 (Tamio %@)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已是最新版本（Tamio %@）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已是最新版本（Tamio %@）。"
+          }
+        }
+      }
+    },
     "Up to date. Last synced at %@.": {
       "extractionState": "stale",
       "localizations": {
@@ -66107,6 +71354,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "已是最新狀態。上次同步時間：%@。"
+          }
+        }
+      }
+    },
+    "Update App Settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update App Settings"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ設定を更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 설정 업데이트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新应用设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新應用設定"
+          }
+        }
+      }
+    },
+    "Update Path": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update Path"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスを更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "경로 업데이트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新路径"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新路徑"
           }
         }
       }
@@ -66177,6 +71492,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "更新程式碼片段"
+          }
+        }
+      }
+    },
+    "Update Tamio app settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update Tamio app settings"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio アプリ設定を更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 앱 설정 업데이트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 Tamio 应用设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 Tamio 應用設定"
+          }
+        }
+      }
+    },
+    "Update failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update failed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートに失敗しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트 실패"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新失败"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新失敗"
+          }
+        }
+      }
+    },
+    "Updated": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已更新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已更新"
           }
         }
       }
@@ -66280,6 +71697,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "更新"
+          }
+        }
+      }
+    },
+    "Updating Tamio settings…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating Tamio settings…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 設定を更新中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamio 설정 업데이트 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在更新 Tamio 设置…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在更新 Tamio 設定…"
           }
         }
       }
@@ -67492,6 +72943,40 @@
         }
       }
     },
+    "Verifying checksum…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying checksum…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チェックサムを検証中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "체크섬 확인 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在校验 SHA-256…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在校驗 SHA-256…"
+          }
+        }
+      }
+    },
     "Version": {
       "extractionState": "stale",
       "localizations": {
@@ -67679,6 +73164,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "檢視原始內容"
+          }
+        }
+      }
+    },
+    "View Releases on GitHub": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Releases on GitHub"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub でリリースを見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub에서 릴리스 보기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 查看发布记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 檢視發布紀錄"
           }
         }
       }
@@ -69026,6 +74545,40 @@
         }
       }
     },
+    "You’re up to date": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re up to date"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新バージョンです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최신 버전입니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已是最新版本"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已是最新版本"
+          }
+        }
+      }
+    },
     "Zero server-side agent installation required": {
       "localizations": {
         "en": {
@@ -70029,25 +75582,25 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ほか %lld 台"
+            "value": "ほか %lld 件"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "외 %lld대"
+            "value": "외 %lld개"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "等另外 %lld 台"
+            "value": "以及另外 %lld 台"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "等另外 %lld 台"
+            "value": "以及另外 %lld 台"
           }
         }
       }
@@ -78005,6 +83558,40 @@
         }
       }
     },
+    "v%@ → v%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v%1$@ → v%2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v%1$@ → v%2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v%1$@ → v%2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v%1$@ → v%2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "v%1$@ → v%2$@"
+          }
+        }
+      }
+    },
     "vbios %@": {
       "extractionState": "stale",
       "localizations": {
@@ -78288,6 +83875,40 @@
         }
       }
     },
+    "⚠️ Risk: %@%@\n\n": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ Risk: %@%@\n\n"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ リスク: %@%@\n\n"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 위험: %@%@\n\n"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 风险：%@%@\n\n"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 風險：%@%@\n\n"
+          }
+        }
+      }
+    },
     "❯ tamio ~/project": {
       "extractionState": "stale",
       "localizations": {
@@ -78305,6 +83926,111 @@
         }
       },
       "shouldTranslate": false
+    },
+    "Open MCP directly from the sidebar (⌘6) with redesigned equal-height cards and official brand icons for Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, and Gemini CLI — install in one click, verify live handshakes, and control Tamio via MCP.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open MCP directly from the sidebar (⌘6) with redesigned equal-height cards and official brand icons for Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, and Gemini CLI — install in one click, verify live handshakes, and control Tamio via MCP."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接在侧边栏打开 MCP 标签页（⌘6），采用全新等高卡片布局与 Claude Code、Codex CLI、Cursor、Claude Desktop、Windsurf、VS Code、Gemini CLI 官方品牌图标，支持一键安装配置、实时握手校验，并通过 MCP 控制 Tamio 会话与设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接在側邊欄開啟 MCP 分頁（⌘6），採用全新等高卡片版面與 Claude Code、Codex CLI、Cursor、Claude Desktop、Windsurf、VS Code、Gemini CLI 官方品牌圖示，支援一鍵安裝設定、即時握手驗證，並透過 MCP 控制 Tamio 工作階段與設定。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドバーから直接 MCP タブ（⌘6）を開き、等高カードと Claude Code・Codex CLI・Cursor・Claude Desktop・Windsurf・VS Code・Gemini CLI の公式ブランドアイコンでワンクリック導入、ライブハンドシェイク検証、MCP 経由の Tamio 操作が可能です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이드바에서 바로 MCP 탭(⌘6)을 열어 동일 높이 카드와 Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, Gemini CLI 공식 브랜드 아이콘으로 원클릭 설치, 실시간 핸드셰이크 검증, MCP 기반 Tamio 제어를 수행할 수 있습니다."
+          }
+        }
+      }
+    },
+    "SSH Flight Animation Tactile Haptics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH Flight Animation Tactile Haptics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 连接飞行动效触感反馈"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 連線飛行動效觸覺回饋"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 接続フライトアニメーション触覚フィードバック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 연결 비행 애니메이션 햅틱 피드백"
+          }
+        }
+      }
+    },
+    "Synchronized CoreHaptics feedback across whole-earth dive, takeoff, orbital cruise, and touchdown during SSH connection flights — matching chart haptics, intensity preferences, and instant stop on skip.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronized CoreHaptics feedback across whole-earth dive, takeoff, orbital cruise, and touchdown during SSH connection flights — matching chart haptics, intensity preferences, and instant stop on skip."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 SSH 连接 3D 地球飞行动效的全地球俯冲、起飞、轨道巡航与着陆阶段同步触发 CoreHaptics 震动反馈，与图表触感风格及强度偏好一致，跳过时立即停止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 SSH 連線 3D 地球飛行動效的全地球俯衝、起飛、軌道巡航與著陸階段同步觸發 CoreHaptics 震動回饋，與圖表觸感風格及強度偏好一致，略過時立即停止。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 接続の 3D 地球フライト演出における俯瞰アプローチ・離陸・軌道巡航・着陸の各フェーズに CoreHaptics の触覚フィードバックを同期。グラフ触覚や強度設定と統一され、スキップ時は即座に停止します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 연결 3D 지구 비행 애니메이션의 지구 진입, 이륙, 궤도 순항, 착륙 단계에 맞춰 CoreHaptics 진동 피드백을 동기화하며, 차트 햅틱 스타일 및 강도 설정과 연동되고 건너뛰기 시 즉시 중지됩니다."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

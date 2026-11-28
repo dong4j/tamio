@@ -18,6 +18,7 @@
 		14821D2BEB0AF7EE8F14421A /* OpenSSHConfigResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55A715F31337168A65B48A07 /* OpenSSHConfigResolver.swift */; };
 		166F9481B1DF44851EF93F99 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8ECF6EE811C426DAFDCEFA1A /* Sparkle.framework */; };
 		1712F0346228EAD47B28C9F8 /* Mac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864CDE934ED78C564FA994CA /* Mac.swift */; };
+		1727667E63E29F80A202FB53 /* MCPView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D161776584D31E6CD21E730F /* MCPView.swift */; };
 		1D739D0FC4F886FBF900BB47 /* Bench.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6160F6465AF5B5EFF497B1 /* Bench.swift */; };
 		24E5740380D9EAC687D3FC9E /* BatchRunSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0139DAD3C6106A836B899900 /* BatchRunSheet.swift */; };
 		25CDF552B46CD7D4EBC96C45 /* MacProcessesAndContainers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 808348FC62417BEE869E4ED1 /* MacProcessesAndContainers.swift */; };
@@ -62,6 +63,7 @@
 		B7855385DAEB2E20982F2AB8 /* TerminalSnippetPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4556288987001E1EA703A8E5 /* TerminalSnippetPanel.swift */; };
 		B7E46F6E3621804D80A5BE16 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9E4DDA19C6E86B44842578 /* HomeView.swift */; };
 		BD3114CB7B4AEB7FD75D9F78 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F41A429DA891AEEB06DA914 /* SettingsView.swift */; };
+		BEA3E0C7D3082ABA04C9D0C9 /* MCPClientInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = B62ED1B5C6D097D4D97C6908 /* MCPClientInstaller.swift */; };
 		BEB4DE2C2050BCC4316E8C40 /* MacUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 655C0A15AF2F03284F556BC5 /* MacUpdates.swift */; };
 		C5B61FEFE6D29C674F851CDE /* tamio-mcp in Resources */ = {isa = PBXBuildFile; fileRef = 2C0346AB3930E486C971F3E1 /* tamio-mcp */; };
 		C78E22FC07482B9FD7C71BF3 /* Tamio.icon in Resources */ = {isa = PBXBuildFile; fileRef = 2FB6F8223DEF8EF4B924113F /* Tamio.icon */; };
@@ -153,12 +155,14 @@
 		A2AC3C2F5C0CE0FD9D6CBC46 /* Generic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Generic.swift; sourceTree = "<group>"; };
 		AA942DD210F94359B1707B00 /* MacAssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAssistantView.swift; sourceTree = "<group>"; };
 		B344CD32E18AA1E2582965CB /* SSHFlightOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHFlightOverlay.swift; sourceTree = "<group>"; };
+		B62ED1B5C6D097D4D97C6908 /* MCPClientInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPClientInstaller.swift; sourceTree = "<group>"; };
 		BC8A879CE7FC833162344A43 /* HomeOverviewDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeOverviewDashboard.swift; sourceTree = "<group>"; };
 		BC9ACCCD82006879E4BFB703 /* MonitorPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorPage.swift; sourceTree = "<group>"; };
 		BD5F05A6A10CA869F43251F4 /* ServersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServersView.swift; sourceTree = "<group>"; };
 		C465A43736C58AD6B51CEC59 /* TerminalManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalManager.swift; sourceTree = "<group>"; };
 		C5E47E52FE28B8CC57EBE198 /* ExternalEditorLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalEditorLauncher.swift; sourceTree = "<group>"; };
 		D04861C651FF022994A33251 /* TamioShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TamioShortcuts.swift; sourceTree = "<group>"; };
+		D161776584D31E6CD21E730F /* MCPView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPView.swift; sourceTree = "<group>"; };
 		D9D95A164114CD21CB58BAC1 /* AgentBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentBridge.swift; sourceTree = "<group>"; };
 		D9EEF0A9C4110C84CABB1CFD /* MachineStatusView */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MachineStatusView; path = ../../Foundation/MachineStatusView; sourceTree = SOURCE_ROOT; };
 		DEAB5056B28A3AFF05957C93 /* TerminalPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalPage.swift; sourceTree = "<group>"; };
@@ -200,6 +204,8 @@
 			children = (
 				D9D95A164114CD21CB58BAC1 /* AgentBridge.swift */,
 				3D77332CA29BD257A4BA5AD0 /* AgentSettings.swift */,
+				B62ED1B5C6D097D4D97C6908 /* MCPClientInstaller.swift */,
+				D161776584D31E6CD21E730F /* MCPView.swift */,
 			);
 			path = Agents;
 			sourceTree = "<group>";
@@ -628,6 +634,8 @@
 				5CC0E455EAF7D63DFD25002B /* HomeOverviewDashboard.swift in Sources */,
 				B7E46F6E3621804D80A5BE16 /* HomeView.swift in Sources */,
 				8A07521B9F79187B9B9B0F83 /* IdentitiesView.swift in Sources */,
+				BEA3E0C7D3082ABA04C9D0C9 /* MCPClientInstaller.swift in Sources */,
+				1727667E63E29F80A202FB53 /* MCPView.swift in Sources */,
 				1712F0346228EAD47B28C9F8 /* Mac.swift in Sources */,
 				35CDF942D717AAAD7FCCFC9A /* MacAssistantView.swift in Sources */,
 				0A1F4D25A45E91BA6FFFE0EF /* MacBackupTransfer.swift in Sources */,
@@ -784,7 +792,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.4.1;
+				MARKETING_VERSION = 0.4.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -844,7 +852,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.4.1;
+				MARKETING_VERSION = 0.4.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

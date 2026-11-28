@@ -164,6 +164,27 @@ enum AgentTools {
              schema(["host": describe(string, "Id, name or address; every server when left out"), "limit": describe(integer, "50 by default")]), readOnly: true),
         tool("log_activity", "Record what you did on servers by other means than Tamio (your own ssh, scp, a deploy), so the user and later agents see it. Never include secrets.",
              schema(["hosts": describe(strings, "Server ids, names or addresses"), "summary": describe(string, "One line: what you did"), "details": describe(string, "What changed and why"), "commands": describe(strings, "The commands you ran")], required: ["hosts", "summary"]), readOnly: false),
+        tool("get_app_status", "Tamio app status: version, MCP running state, fleet/identity/snippet/port-forward counts, open sessions, and safe non-secret app preferences.", schema([:]), readOnly: true),
+        tool("list_groups", "Server groups and tags with visible server counts.", schema([:]), readOnly: true),
+        tool("list_sessions", "Open terminal, SFTP files, and live monitor sessions in Tamio.", schema([:]), readOnly: true),
+        tool("open_terminal", "Open a terminal tab in Tamio for a saved server, or a local Mac terminal (local: true), optionally running an initial command.",
+             schema(["host": describe(string, "Id, name or address of the server (omit when local is true)"), "local": describe(boolean, "Open a local macOS shell instead of an SSH server"), "initial_command": describe(string, "Optional command to run once connected")]), readOnly: false),
+        tool("open_files", "Open the dual-pane SFTP Files tab in Tamio for a saved server.",
+             schema(["host": describe(string, "Id, name or address of the server")], required: ["host"]), readOnly: false),
+        tool("open_monitor", "Open the live Monitor tab in Tamio for a saved server.",
+             schema(["host": describe(string, "Id, name or address of the server")], required: ["host"]), readOnly: false),
+        tool("close_session", "Close an open terminal, files, or monitor session in Tamio by its session_id from list_sessions.",
+             schema(["session_id": describe(string, "Session UUID from list_sessions")], required: ["session_id"]), readOnly: false),
+        tool("navigate_app", "Bring Tamio forward and open a sidebar page (home, assistant, mcp, servers, identities, snippets, port_forward, settings).",
+             schema(["destination": ["type": "string", "enum": ["home", "assistant", "mcp", "servers", "identities", "snippets", "port_forward", "settings"]]], required: ["destination"]), readOnly: false),
+        tool("update_app_settings", "Update safe non-secret Tamio app preferences (monitor_interval, live_status_enabled, open_interface_automatically, show_hidden_files, redact_secrets).",
+             schema([
+                 "monitor_interval": describe(integer, "Live status refresh interval in seconds (3–60)"),
+                 "live_status_enabled": describe(boolean, "Enable background live status polling on server cards"),
+                 "open_interface_automatically": describe(boolean, "Switch to a terminal tab automatically when opening"),
+                 "show_hidden_files": describe(boolean, "Show dotfiles in SFTP panes"),
+                 "redact_secrets": describe(boolean, "Scrub tokens/keys from terminal context and command output before AI"),
+             ]), readOnly: false),
     ]
 
     // MARK: - Calls
@@ -534,6 +555,136 @@ enum AgentTools {
             )
             server.log.add(entry, task: a["task"]?.string)
             return ["recorded": .string(entry.id.uuidString)]
+
+        case "get_app_status":
+            let base = server.environment?.appStatus() ?? [:]
+            var obj: [String: JSONValue] = [
+                "version": .string(AgentServer.appVersion),
+                "mcpRunning": .bool(AgentSocket.shared.isRunning),
+                "visibleServers": .number(Double(server.visibleMachines.count)),
+                "identities": .number(Double(store.identityGroup.shared.count)),
+                "snippets": .number(Double(store.snippetGroup.snippets.count)),
+                "portForwards": .number(Double(store.portForwardGroup.forwards.count)),
+            ]
+            if case let .object(extra) = base {
+                for (k, v) in extra { obj[k] = v }
+            }
+            return .object(obj)
+
+        case "list_groups":
+            let machines = server.visibleMachines
+            let groupCounts: [JSONValue] = Dictionary(grouping: machines.filter { !$0.group.isEmpty }, by: \.group)
+                .sorted { $0.key < $1.key }
+                .map { .object(["name": .string($0.key), "count": .number(Double($0.value.count))]) }
+            var tagCounts: [String: Int] = [:]
+            for m in machines {
+                for t in m.tags where !t.isEmpty {
+                    tagCounts[t, default: 0] += 1
+                }
+            }
+            let tags: [JSONValue] = tagCounts.keys.sorted().map {
+                .object(["name": .string($0), "count": .number(Double(tagCounts[$0] ?? 0))])
+            }
+            return ["groups": .array(groupCounts), "tags": .array(tags)]
+
+        case "list_sessions":
+            return server.environment?.listSessions() ?? ["sessions": []]
+
+        case "open_terminal":
+            let isLocal = a["local"]?.bool ?? false
+            let initialCmd = a["initial_command"]?.string
+            if isLocal {
+                try await server.requireApproval(AgentRequest(
+                    client: client,
+                    tool: name,
+                    title: String(localized: "Open local Mac terminal"),
+                    detail: initialCmd ?? String(localized: "Interactive local shell"),
+                    hosts: []
+                ))
+                return server.environment?.openTerminal(machine: nil, initialCommand: initialCmd) ?? ["opened": false]
+            }
+            let machine = try server.machine(named: a["host"]?.string ?? "")
+            try server.requireFullAccess(for: [machine])
+            try await server.requireApproval(AgentRequest(
+                client: client,
+                tool: name,
+                title: String(localized: "Open terminal on \(machine.name)"),
+                detail: initialCmd ?? "\(machine.remoteAddress):\(machine.remotePort)",
+                hosts: [machine.name],
+                hostIDs: [machine.id.uuidString]
+            ))
+            return server.environment?.openTerminal(machine: machine.id, initialCommand: initialCmd) ?? ["opened": false]
+
+        case "open_files":
+            let machine = try server.machine(named: a["host"]?.string ?? "")
+            try server.requireFullAccess(for: [machine])
+            try await server.requireApproval(AgentRequest(
+                client: client,
+                tool: name,
+                title: String(localized: "Open SFTP Files on \(machine.name)"),
+                detail: "\(machine.remoteAddress):\(machine.remotePort)",
+                hosts: [machine.name],
+                hostIDs: [machine.id.uuidString]
+            ))
+            return server.environment?.openFiles(machine: machine.id) ?? ["opened": false]
+
+        case "open_monitor":
+            let machine = try server.machine(named: a["host"]?.string ?? "")
+            try await server.requireApproval(AgentRequest(
+                client: client,
+                tool: name,
+                title: String(localized: "Open Monitor on \(machine.name)"),
+                detail: "\(machine.remoteAddress):\(machine.remotePort)",
+                hosts: [machine.name],
+                hostIDs: [machine.id.uuidString]
+            ))
+            return server.environment?.openMonitor(machine: machine.id) ?? ["opened": false]
+
+        case "close_session":
+            guard let sessionID = a["session_id"]?.string, !sessionID.isEmpty else {
+                throw AgentToolError("session_id is needed. list_sessions shows open sessions.")
+            }
+            try await server.requireApproval(AgentRequest(
+                client: client,
+                tool: name,
+                title: String(localized: "Close Tamio session"),
+                detail: sessionID,
+                hosts: []
+            ))
+            return server.environment?.closeSession(id: sessionID) ?? ["closed": false]
+
+        case "navigate_app":
+            guard let dest = a["destination"]?.string, !dest.isEmpty else {
+                throw AgentToolError("destination is needed.")
+            }
+            try await server.requireApproval(AgentRequest(
+                client: client,
+                tool: name,
+                title: String(localized: "Open \(dest) in Tamio"),
+                detail: dest,
+                hosts: []
+            ))
+            return server.environment?.navigate(to: dest) ?? ["navigated": false]
+
+        case "update_app_settings":
+            let summary = [
+                a["monitor_interval"]?.int.map { "monitor_interval = \($0)s" },
+                a["live_status_enabled"]?.bool.map { "live_status_enabled = \($0)" },
+                a["open_interface_automatically"]?.bool.map { "open_interface_automatically = \($0)" },
+                a["show_hidden_files"]?.bool.map { "show_hidden_files = \($0)" },
+                a["redact_secrets"]?.bool.map { "redact_secrets = \($0)" },
+            ].compactMap { $0 }.joined(separator: "\n")
+            guard !summary.isEmpty else {
+                throw AgentToolError("Provide at least one setting to update.")
+            }
+            try await server.requireApproval(AgentRequest(
+                client: client,
+                tool: name,
+                title: String(localized: "Update Tamio app settings"),
+                detail: summary,
+                hosts: []
+            ))
+            return server.environment?.updateAppSettings(a) ?? ["updated": false]
 
         default:
             throw AgentToolError("No tool named \(name).")

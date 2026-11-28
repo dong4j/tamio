@@ -728,6 +728,7 @@ struct MobileSSHFlightOverlayView: View {
     @State private var kinematics: FlightKinematics
     @State private var startDate: Date?
     @State private var dismissScheduled = false
+    @State private var dismissTask: Task<Void, Never>?
 
     init(flight: SSHFlightCoordinator.Flight, onDismiss: @escaping () -> Void) {
         self.flight = flight
@@ -764,8 +765,7 @@ struct MobileSSHFlightOverlayView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            HapticsPreference.impact()
-            onDismiss()
+            dismissFlight(withTapHaptic: true)
         }
         .onAppear {
             if reduceMotion {
@@ -773,6 +773,11 @@ struct MobileSSHFlightOverlayView: View {
                 return
             }
             beginFlightLifecycle()
+        }
+        .onDisappear {
+            dismissTask?.cancel()
+            dismissTask = nil
+            HapticsPreference.stopSSHFlight()
         }
     }
 
@@ -1140,8 +1145,7 @@ struct MobileSSHFlightOverlayView: View {
 
     private var skipButton: some View {
         Button {
-            HapticsPreference.impact()
-            onDismiss()
+            dismissFlight(withTapHaptic: true)
         } label: {
             Text(String(localized: "Skip"))
                 .font(.caption2.weight(.semibold))
@@ -1167,10 +1171,26 @@ struct MobileSSHFlightOverlayView: View {
         guard !dismissScheduled else { return }
         dismissScheduled = true
         startDate = Date()
+        HapticsPreference.playSSHFlight(
+            diveDuration: FlightKinematics.wholeEarthDuration,
+            flightDuration: kinematics.flightDuration
+        )
         let total = kinematics.totalDuration
-        Task { @MainActor in
+        dismissTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(total))
+            guard !Task.isCancelled else { return }
+            HapticsPreference.stopSSHFlight()
             onDismiss()
         }
+    }
+
+    private func dismissFlight(withTapHaptic: Bool) {
+        dismissTask?.cancel()
+        dismissTask = nil
+        HapticsPreference.stopSSHFlight()
+        if withTapHaptic {
+            HapticsPreference.impact()
+        }
+        onDismiss()
     }
 }

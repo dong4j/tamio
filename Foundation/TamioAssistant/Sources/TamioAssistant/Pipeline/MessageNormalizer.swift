@@ -20,43 +20,120 @@ public nonisolated enum ConversationContextBuilder {
         public let systemPrompt: String
         public let turns: [LLMConversationTurn]
         public let didPrune: Bool
+        public let didCompact: Bool
         public let estimatedTokens: Int
+        public let tokenBudget: Int
+    }
+
+    /// Keeps both the head (headers/context) and tail (error lines/exit status)
+    /// when clipping long command outputs or logs.
+    public static func clipPreservingHeadAndTail(_ text: String, maxChars: Int, headRatio: Double = 0.4) -> String {
+        guard maxChars > 40, text.count > maxChars else {
+            return text.count > maxChars ? String(text.prefix(maxChars)) : text
+        }
+        let omittedEstimate = 44
+        let budget = max(20, maxChars - omittedEstimate)
+        let clampedRatio = min(0.8, max(0.2, headRatio))
+        let headCount = max(10, Int(Double(budget) * clampedRatio))
+        let tailCount = max(10, budget - headCount)
+        let omitted = max(0, text.count - headCount - tailCount)
+        let head = String(text.prefix(headCount))
+        let tail = String(text.suffix(tailCount))
+        return "\(head)\n… [omitted \(omitted) chars from middle] …\n\(tail)"
     }
 
     public static func build(
         messages: [AssistantChatMessage],
         baseSystemPrompt: String,
         tools: [LLMToolSchema],
-        tokenBudget: Int
+        tokenBudget: Int,
+        compactedSummary: String? = nil,
+        compactedUpToMessageID: UUID? = nil
     ) -> PreparedContext {
-        let recentCutoff = max(0, messages.count - 8)
-        let rawTurns = buildGroupedTurns(from: messages, recentCutoff: recentCutoff)
-        let normalizedTurns = normalizeTurns(rawTurns)
+        let effectiveBudget = max(4_000, tokenBudget)
 
+        var activeMessages = messages
+        var effectiveSystemPrompt = baseSystemPrompt
+        var didCompact = false
+
+        if let summary = compactedSummary?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !summary.isEmpty,
+           let boundaryID = compactedUpToMessageID,
+           let boundaryIndex = messages.firstIndex(where: { $0.id == boundaryID })
+        {
+            let afterIndex = messages.index(after: boundaryIndex)
+            if afterIndex < messages.endIndex {
+                activeMessages = Array(messages[afterIndex...])
+                effectiveSystemPrompt += "\n\n[Compacted earlier conversation summary]\n\(summary)"
+                didCompact = true
+            }
+        }
+
+        let recentWindow = 24
+        let recentCutoff = max(0, activeMessages.count - recentWindow)
         let toolsTokens = tools.reduce(0) { acc, tool in
             acc + estimateTokens(tool.name) + estimateTokens(tool.description) + (tool.inputSchemaJSON.count / 4)
         }
-        let systemTokens = estimateTokens(baseSystemPrompt)
-        let effectiveBudget = max(4_000, tokenBudget)
 
-        func totalTokens(for candidate: [LLMConversationTurn]) -> Int {
-            systemTokens + toolsTokens + candidate.reduce(0) { $0 + estimateTurnTokens($1) }
+        func systemTokens(for prompt: String) -> Int {
+            estimateTokens(prompt)
         }
 
-        let initialTotal = totalTokens(for: normalizedTurns)
-        guard initialTotal > effectiveBudget, normalizedTurns.count > 1 else {
+        func totalTokens(system: String, turns: [LLMConversationTurn]) -> Int {
+            systemTokens(for: system) + toolsTokens + turns.reduce(0) { $0 + estimateTurnTokens($1) }
+        }
+
+        // Progressive 3-tier tool-output sizing: keep full recent outputs when budget allows,
+        // and compact older/large tool outputs before evicting any conversation turns.
+        let tier0RecentCap = min(64_000, max(28_000, effectiveBudget / 4))
+        let tiers: [(recentCap: Int, olderCap: Int)] = [
+            (tier0RecentCap, 10_000),
+            (24_000, 3_000),
+            (12_000, 1_500),
+            (6_000, 800),
+        ]
+
+        var normalizedTurns: [LLMConversationTurn] = []
+        var currentTotal = 0
+
+        for tier in tiers {
+            let raw = buildGroupedTurns(
+                from: activeMessages,
+                recentCutoff: recentCutoff,
+                recentToolCap: tier.recentCap,
+                olderToolCap: tier.olderCap
+            )
+            let normalized = normalizeTurns(raw)
+            let total = totalTokens(system: effectiveSystemPrompt, turns: normalized)
+            normalizedTurns = normalized
+            currentTotal = total
+            if total <= effectiveBudget {
+                return PreparedContext(
+                    systemPrompt: effectiveSystemPrompt,
+                    turns: normalized,
+                    didPrune: false,
+                    didCompact: didCompact,
+                    estimatedTokens: total,
+                    tokenBudget: effectiveBudget
+                )
+            }
+        }
+
+        guard normalizedTurns.count > 1 else {
             return PreparedContext(
-                systemPrompt: baseSystemPrompt,
+                systemPrompt: effectiveSystemPrompt,
                 turns: normalizedTurns,
                 didPrune: false,
-                estimatedTokens: initialTotal
+                didCompact: didCompact,
+                estimatedTokens: currentTotal,
+                tokenBudget: effectiveBudget
             )
         }
 
-        // Phase 1: Evict earliest turns front-to-back, never evicting the latest turn.
+        // Tier 3: Evict earliest turns front-to-back, never evicting the latest turn.
         let upperBound = normalizedTurns.count - 1
         var evictEnd = 0
-        var current = initialTotal
+        var current = currentTotal
 
         while evictEnd < upperBound, current > effectiveBudget {
             current -= estimateTurnTokens(normalizedTurns[evictEnd])
@@ -75,17 +152,19 @@ public nonisolated enum ConversationContextBuilder {
 
         guard evictEnd > 0 else {
             return PreparedContext(
-                systemPrompt: baseSystemPrompt,
+                systemPrompt: effectiveSystemPrompt,
                 turns: normalizedTurns,
                 didPrune: false,
-                estimatedTokens: initialTotal
+                didCompact: didCompact,
+                estimatedTokens: currentTotal,
+                tokenBudget: effectiveBudget
             )
         }
 
-        // Phase 2: Compact extractive digest of evicted turns (capped at 10% of budget).
+        // Build a structured extractive digest of evicted turns (capped at 20% of budget).
         let evicted = Array(normalizedTurns[..<evictEnd])
         let remaining = Array(normalizedTurns[evictEnd...])
-        let summaryBudget = max(300, effectiveBudget / 10)
+        let summaryBudget = max(400, effectiveBudget / 5)
         var summaryLines: [String] = []
         var summaryTokens = 0
 
@@ -93,17 +172,17 @@ public nonisolated enum ConversationContextBuilder {
             let line: String
             switch turn {
             case .user(let text, _):
-                line = "user: \(firstLine(text, limit: 140))"
+                line = "user: \(condensedPreview(text, limit: 240))"
             case .assistant(let text, _, let calls):
                 if !text.isEmpty {
-                    line = "assistant: \(firstLine(text, limit: 160))"
+                    line = "assistant: \(condensedPreview(text, limit: 260))"
                 } else if !calls.isEmpty {
                     line = "tool_calls: \(calls.map(\.name).joined(separator: ", "))"
                 } else {
                     continue
                 }
             case .toolResult(_, let name, let content):
-                line = "tool(\(name)): \(firstLine(content, limit: 120))"
+                line = "tool(\(name)): \(condensedPreview(content, limit: 200))"
             }
             let cost = estimateTokens(line)
             guard summaryTokens + cost <= summaryBudget else { break }
@@ -111,7 +190,7 @@ public nonisolated enum ConversationContextBuilder {
             summaryTokens += cost
         }
 
-        var updatedSystemPrompt = baseSystemPrompt
+        var updatedSystemPrompt = effectiveSystemPrompt
         if !summaryLines.isEmpty {
             let digest = """
             [Earlier conversation turns condensed due to context limit]
@@ -127,14 +206,21 @@ public nonisolated enum ConversationContextBuilder {
             systemPrompt: updatedSystemPrompt,
             turns: remaining,
             didPrune: true,
-            estimatedTokens: current
+            didCompact: didCompact,
+            estimatedTokens: current,
+            tokenBudget: effectiveBudget
         )
     }
 
     /// Converts stored messages into wire turns while grouping parallel tool calls
     /// that share a `turnGroupID` (and any immediately preceding assistant prelude
     /// with the same `turnGroupID`) into a single `.assistant` turn + `.toolResult` sequence.
-    static func buildGroupedTurns(from messages: [AssistantChatMessage], recentCutoff: Int) -> [LLMConversationTurn] {
+    static func buildGroupedTurns(
+        from messages: [AssistantChatMessage],
+        recentCutoff: Int,
+        recentToolCap: Int = 28_000,
+        olderToolCap: Int = 10_000
+    ) -> [LLMConversationTurn] {
         var turns: [LLMConversationTurn] = []
         var index = 0
 
@@ -181,7 +267,8 @@ public nonisolated enum ConversationContextBuilder {
                     {
                         let argsJSON = exec.displayArgumentsJSON.isEmpty ? "{}" : exec.displayArgumentsJSON
                         groupedCalls.append(LLMToolCall(id: exec.callID, name: exec.toolName, argumentsJSON: argsJSON))
-                        groupedResults.append((exec.callID, exec.toolName, formattedToolOutput(exec, isRecent: cursor >= recentCutoff)))
+                        let cap = cursor >= recentCutoff ? recentToolCap : olderToolCap
+                        groupedResults.append((exec.callID, exec.toolName, formattedToolOutput(exec, maxChars: cap)))
                         cursor += 1
                     }
                     if !groupedCalls.isEmpty {
@@ -219,7 +306,8 @@ public nonisolated enum ConversationContextBuilder {
                     {
                         let argsJSON = nextExec.displayArgumentsJSON.isEmpty ? "{}" : nextExec.displayArgumentsJSON
                         groupedCalls.append(LLMToolCall(id: nextExec.callID, name: nextExec.toolName, argumentsJSON: argsJSON))
-                        groupedResults.append((nextExec.callID, nextExec.toolName, formattedToolOutput(nextExec, isRecent: cursor >= recentCutoff)))
+                        let cap = cursor >= recentCutoff ? recentToolCap : olderToolCap
+                        groupedResults.append((nextExec.callID, nextExec.toolName, formattedToolOutput(nextExec, maxChars: cap)))
                         cursor += 1
                     }
                     turns.append(.assistant(text: "", reasoning: "", toolCalls: groupedCalls))
@@ -237,10 +325,11 @@ public nonisolated enum ConversationContextBuilder {
                     argumentsJSON: exec.displayArgumentsJSON.isEmpty ? "{}" : exec.displayArgumentsJSON
                 )
                 turns.append(.assistant(text: "", reasoning: "", toolCalls: [call]))
+                let cap = index >= recentCutoff ? recentToolCap : olderToolCap
                 turns.append(.toolResult(
                     toolCallId: exec.callID,
                     name: exec.toolName,
-                    content: formattedToolOutput(exec, isRecent: index >= recentCutoff)
+                    content: formattedToolOutput(exec, maxChars: cap)
                 ))
                 index += 1
 
@@ -302,8 +391,8 @@ public nonisolated enum ConversationContextBuilder {
         return result
     }
 
-    private static func formattedToolOutput(_ exec: AssistantToolExecution, isRecent: Bool) -> String {
-        let cap = isRecent ? 16_000 : 2_000
+    private static func formattedToolOutput(_ exec: AssistantToolExecution, maxChars: Int) -> String {
+        let cap = max(200, maxChars)
         let raw = exec.output.trimmingCharacters(in: .whitespacesAndNewlines)
         if raw.isEmpty {
             switch exec.status {
@@ -318,22 +407,46 @@ public nonisolated enum ConversationContextBuilder {
             }
         }
         if raw.count > cap {
-            return String(raw.prefix(cap)) + "\n… [earlier tool output condensed]"
+            return clipPreservingHeadAndTail(raw, maxChars: cap)
         }
         return raw
     }
 
     /// Compact conversation history digest for on-device Apple Intelligence (4096-token window).
-    public static func buildOnDeviceHistoryDigest(from messages: [AssistantChatMessage], maxChars: Int = 1_800) -> String {
-        let relevant = messages.filter { ($0.role == .user || $0.role == .assistant) && !$0.trimmedText.isEmpty && !$0.isPlaceholderText }.suffix(8)
+    public static func buildOnDeviceHistoryDigest(from messages: [AssistantChatMessage], maxChars: Int = 2_400) -> String {
+        let relevant = messages.filter {
+            switch $0.role {
+            case .user, .assistant:
+                return !$0.trimmedText.isEmpty && !$0.isPlaceholderText
+            case .toolCall:
+                return $0.toolExecution != nil
+            case .notice, .error:
+                return false
+            }
+        }.suffix(12)
         guard !relevant.isEmpty else { return "" }
         var lines: [String] = []
         var used = 0
         for msg in relevant.reversed() {
-            let prefix = msg.role == .user ? "User: " : "Assistant: "
-            let text = msg.trimmedText
-            let clipped = text.count > 360 ? String(text.prefix(360)) + "…" : text
-            let entry = prefix + clipped.replacingOccurrences(of: "\n", with: " ")
+            let entry: String
+            switch msg.role {
+            case .user:
+                let text = msg.trimmedText.replacingOccurrences(of: "\n", with: " ")
+                let clipped = text.count > 360 ? String(text.prefix(360)) + "…" : text
+                entry = "User: \(clipped)"
+            case .assistant:
+                let text = msg.trimmedText.replacingOccurrences(of: "\n", with: " ")
+                let clipped = text.count > 360 ? String(text.prefix(360)) + "…" : text
+                entry = "Assistant: \(clipped)"
+            case .toolCall:
+                guard let exec = msg.toolExecution else { continue }
+                let hosts = exec.targetHosts.isEmpty ? "" : "[\(exec.targetHosts.joined(separator: ","))]"
+                let out = exec.output.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " ")
+                let shortOut = out.count > 160 ? String(out.prefix(160)) + "…" : out
+                entry = "Tool(\(exec.toolName)\(hosts), \(exec.status.rawValue)): \(shortOut)"
+            case .notice, .error:
+                continue
+            }
             if used + entry.count > maxChars { break }
             lines.insert(entry, at: 0)
             used += entry.count
@@ -369,11 +482,14 @@ public nonisolated enum ConversationContextBuilder {
         }
     }
 
-    private static func firstLine(_ text: String, limit: Int) -> String {
-        let line = text.components(separatedBy: .newlines)
+    private static func condensedPreview(_ text: String, limit: Int) -> String {
+        let compact = text
+            .components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }
-            .first(where: { !$0.isEmpty }) ?? ""
-        return line.count > limit ? String(line.prefix(limit)) + "…" : line
+            .filter { !$0.isEmpty }
+            .prefix(3)
+            .joined(separator: " | ")
+        return compact.count > limit ? String(compact.prefix(limit)) + "…" : compact
     }
 
     /// Exports a conversation cleanly as a shareable Markdown transcript.

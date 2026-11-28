@@ -12,7 +12,7 @@ traffic.
 
 ## Set up (once)
 
-Tamio must be running with **Settings › MCP › MCP server** on (it is by default).
+Tamio must be running with **MCP › MCP server** on (it is by default; open the **MCP** tab in Tamio's sidebar for one-click client installation, tool catalog, access rules, and live connection test).
 
 - Claude Code: `claude mcp add tamio -- /Applications/Tamio.app/Contents/Resources/tamio-mcp`
 - Codex (`~/.codex/config.toml`):
@@ -72,6 +72,9 @@ Tamio must be running with **Settings › MCP › MCP server** on (it is by defa
 | `list_port_forwards` / `add_port_forward` / `start_port_forward` / `stop_port_forward` / `remove_port_forward` | Tunnels through a server |
 | `get_activity` | What agents did on a server, newest first, from every Mac; a task's steps are under it |
 | `log_activity` | Record what you did on servers by other means |
+| `get_app_status` / `list_groups` / `list_sessions` | Inspect Tamio version, counts, groups/tags, preferences, and open terminal/files/monitor sessions |
+| `open_terminal` / `open_files` / `open_monitor` / `close_session` | Open or close terminal, dual-pane SFTP Files, or live Monitor tabs inside Tamio |
+| `navigate_app` / `update_app_settings` | Bring Tamio to a sidebar page (`home`, `assistant`, `mcp`, `servers`, `identities`, `snippets`, `port_forward`, `settings`) or update safe non-secret preferences |
 
 ## Example: update every production server
 

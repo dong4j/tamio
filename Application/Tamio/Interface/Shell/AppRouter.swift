@@ -14,6 +14,7 @@ import SwiftUI
 enum Route: Hashable {
     case home
     case assistant
+    case mcp
     case servers
     case identities
     case snippets

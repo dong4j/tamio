@@ -18,6 +18,12 @@ struct AgentServerSettings: View {
 
     var body: some View {
         RXDividedStack {
+            RXFormRow("MCP Tab", description: "Install Tamio MCP into Claude Code, Codex, Cursor, Windsurf, VS Code, or Gemini CLI with one click.") {
+                Button("Open MCP Tab") {
+                    AppRouter.shared.route = .mcp
+                }
+                .buttonStyle(.rxPrimary)
+            }
             SwitchRow(
                 "MCP server",
                 description: "Agents (Claude Code, Codex, any MCP client) can list your servers and their live status, and, when you approve, run commands and manage servers, keys, snippets and port forwards. They never get passwords or private keys.",

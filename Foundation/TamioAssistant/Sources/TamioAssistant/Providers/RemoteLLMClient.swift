@@ -458,9 +458,10 @@ public nonisolated struct RemoteLLMClient: Sendable {
         }
         flushToolResults()
 
+        let defaultMaxTokens = (model.lowercased().contains("3-5") || model.lowercased().contains("3.5")) ? 8192 : 16384
         var payload: [String: Any] = [
             "model": model,
-            "max_tokens": maxTokens ?? 8192,
+            "max_tokens": maxTokens ?? defaultMaxTokens,
             "system": systemPrompt,
             "messages": wireMessages,
             "stream": true,

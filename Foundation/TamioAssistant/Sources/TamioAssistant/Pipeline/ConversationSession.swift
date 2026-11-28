@@ -157,6 +157,8 @@ public final class ConversationSession {
     public private(set) var isStreaming = false
     public private(set) var activeToolStatus: String?
     public private(set) var didPruneContext = false
+    public private(set) var lastEstimatedTokens: Int = 0
+    public private(set) var isCompactingContext = false
     public private(set) var canContinueAfterToolLimit = false
     /// Set when the model in read-only Ask mode requests switching to Agent mode.
     public private(set) var pendingAgentModeReason: String?
@@ -166,7 +168,7 @@ public final class ConversationSession {
     /// Stable message ID for the live streaming assistant prose row.
     public let liveStreamMessageID = UUID()
 
-    public static let maxRemoteToolRounds = 48
+    public static let maxRemoteToolRounds = 64
     private static let clientName = "Tamio AI"
 
     private weak var manager: ServerAssistant?
@@ -304,6 +306,7 @@ public final class ConversationSession {
         if userIdx + 1 < messages.count {
             messages.removeSubrange((userIdx + 1)...)
         }
+        invalidateCompactionIfBoundaryRemoved()
         onDeviceSessionBox = nil
         persistMessages()
         startInference()
@@ -346,6 +349,7 @@ public final class ConversationSession {
         if index + 1 < messages.count {
             messages.removeSubrange((index + 1)...)
         }
+        invalidateCompactionIfBoundaryRemoved()
         onDeviceSessionBox = nil
         persistMessages()
         startInference()
@@ -360,6 +364,7 @@ public final class ConversationSession {
         else { return nil }
         let extracted = (messages[index].text, messages[index].attachments)
         messages.removeSubrange(index...)
+        invalidateCompactionIfBoundaryRemoved()
         onDeviceSessionBox = nil
         persistMessages()
         return extracted
@@ -368,6 +373,7 @@ public final class ConversationSession {
     public func deleteMessage(_ id: UUID) {
         guard !isStreaming else { return }
         messages.removeAll { $0.id == id }
+        invalidateCompactionIfBoundaryRemoved()
         onDeviceSessionBox = nil
         persistMessages()
     }
@@ -376,8 +382,16 @@ public final class ConversationSession {
     public func deleteMessageAndAfter(_ id: UUID) {
         guard !isStreaming, let index = messages.firstIndex(where: { $0.id == id }) else { return }
         messages.removeSubrange(index...)
+        invalidateCompactionIfBoundaryRemoved()
         onDeviceSessionBox = nil
         persistMessages()
+    }
+
+    private func invalidateCompactionIfBoundaryRemoved() {
+        guard let boundaryID = manager?.conversation(id: conversationID)?.compactedUpToMessageID else { return }
+        if !messages.contains(where: { $0.id == boundaryID }) {
+            manager?.clearCompactedSummary(for: conversationID)
+        }
     }
 
     /// FlowDown `RewriteAction`: streams a rewritten version into the message in place,
@@ -521,9 +535,7 @@ public final class ConversationSession {
             await AssistantTaskContext.$conversationID.withValue(cid) {
                 guard let self else { return }
                 do {
-                    let clipped = sourceTranscript.count > 48_000
-                        ? String(sourceTranscript.suffix(48_000))
-                        : sourceTranscript
+                    let clipped = ConversationContextBuilder.clipPreservingHeadAndTail(sourceTranscript, maxChars: 160_000, headRatio: 0.35)
                     let turn = try await self.streamWithBalancedEmitter(
                         config: config,
                         apiKey: apiKey,
@@ -600,6 +612,7 @@ public final class ConversationSession {
         // FlowDown `ModelToolSet`: freeze offered tools at the start of the turn.
         let toolSet = manager.makeToolSet(for: conversationID)
         let budget = manager.contextTokenBudget
+        var hasAutoCompactedThisTurn = false
 
         do {
             for round in 0 ..< Self.maxRemoteToolRounds {
@@ -610,13 +623,36 @@ public final class ConversationSession {
                 thinkingStartInstant = nil
 
                 let baseSystem = manager.buildInstructions(for: conversationID, compactForOnDevice: false)
-                let prepared = ConversationContextBuilder.build(
+                var convMeta = manager.conversation(id: conversationID)
+                var prepared = ConversationContextBuilder.build(
                     messages: messages,
                     baseSystemPrompt: baseSystem,
                     tools: toolSet.schemas,
-                    tokenBudget: budget
+                    tokenBudget: budget,
+                    compactedSummary: convMeta?.compactedSummary,
+                    compactedUpToMessageID: convMeta?.compactedUpToMessageID
                 )
+
+                if !hasAutoCompactedThisTurn,
+                   manager.autoCompactContextEnabled,
+                   prepared.estimatedTokens >= Int(Double(budget) * 0.80) || prepared.didPrune
+                {
+                    hasAutoCompactedThisTurn = true
+                    if await compactHistoryInPlace(config: config, apiKey: apiKey, announceNotice: true) {
+                        convMeta = manager.conversation(id: conversationID)
+                        prepared = ConversationContextBuilder.build(
+                            messages: messages,
+                            baseSystemPrompt: baseSystem,
+                            tools: toolSet.schemas,
+                            tokenBudget: budget,
+                            compactedSummary: convMeta?.compactedSummary,
+                            compactedUpToMessageID: convMeta?.compactedUpToMessageID
+                        )
+                    }
+                }
+
                 didPruneContext = prepared.didPrune
+                lastEstimatedTokens = prepared.estimatedTokens
 
                 let turn = try await streamCompletionWithRetry(
                     config: config,
@@ -688,11 +724,14 @@ public final class ConversationSession {
                     streamThinkingDuration = 0
                     thinkingStartInstant = nil
                     let wrapBase = manager.buildInstructions(for: conversationID, compactForOnDevice: false)
+                    let wrapMeta = manager.conversation(id: conversationID)
                     let wrapPrepared = ConversationContextBuilder.build(
                         messages: messages,
                         baseSystemPrompt: wrapBase,
                         tools: [],
-                        tokenBudget: budget
+                        tokenBudget: budget,
+                        compactedSummary: wrapMeta?.compactedSummary,
+                        compactedUpToMessageID: wrapMeta?.compactedUpToMessageID
                     )
                     if let summaryTurn = try? await streamCompletionWithRetry(
                         config: config,
@@ -1203,25 +1242,49 @@ public final class ConversationSession {
         if manager.crossSessionMemoryEnabled {
             let userCount = messages.filter { $0.role == .user }.count
             let delta = messages.count - conv.summaryMessageCount
-            if userCount >= 3, delta >= 2 {
+            if userCount >= 2, delta >= 2 {
                 let digest = messages
-                    .filter { ($0.role == .user || $0.role == .assistant) && !$0.trimmedText.isEmpty && !$0.isPlaceholderText }
-                    .suffix(12)
-                    .map { "\($0.role == .user ? "User" : "Assistant"): \(String($0.trimmedText.prefix(320)))" }
+                    .filter {
+                        switch $0.role {
+                        case .user, .assistant:
+                            return !$0.trimmedText.isEmpty && !$0.isPlaceholderText
+                        case .toolCall:
+                            return $0.toolExecution != nil
+                        case .notice, .error:
+                            return false
+                        }
+                    }
+                    .suffix(20)
+                    .map { msg -> String in
+                        switch msg.role {
+                        case .user:
+                            return "User: \(String(msg.trimmedText.prefix(500)))"
+                        case .assistant:
+                            return "Assistant: \(String(msg.trimmedText.prefix(600)))"
+                        case .toolCall:
+                            guard let exec = msg.toolExecution else { return "" }
+                            let hosts = exec.targetHosts.isEmpty ? "" : " (\(exec.targetHosts.joined(separator: ", ")))"
+                            let out = exec.output.trimmingCharacters(in: .whitespacesAndNewlines)
+                            return "Tool \(exec.toolName)\(hosts) [\(exec.status.rawValue)]: \(String(out.prefix(240)))"
+                        case .notice, .error:
+                            return ""
+                        }
+                    }
+                    .filter { !$0.isEmpty }
                     .joined(separator: "\n")
                 let msgCount = messages.count
                 let cid = conversationID
 
                 Task.detached(priority: .utility) { [remoteClient] in
                     let sys = """
-                    Summarize this SSH server operations conversation in 1–2 concise sentences (preserve key server names, findings, and changes). Plain text only.
+                    Summarize this SSH server operations conversation in 2–4 crisp bullet points (preserve key hostnames, IPs, findings, root causes, and completed/pending changes). Plain text only.
                     """
                     guard let summary = try? await remoteClient.completeText(
                         config: config,
                         apiKey: apiKey,
                         systemPrompt: sys,
-                        userPrompt: String(digest.prefix(3600)),
-                        maxTokens: 160
+                        userPrompt: String(digest.prefix(10_000)),
+                        maxTokens: 320
                     ), !summary.isEmpty else { return }
 
                     await MainActor.run {
@@ -1230,6 +1293,153 @@ public final class ConversationSession {
                 }
             }
         }
+    }
+
+    // MARK: - In-Place Rolling Context Compaction
+
+    public func compactContextNow() {
+        guard !isStreaming, !isCompactingContext, let manager else { return }
+        guard case .custom(let providerId) = manager.effectiveSelection(for: conversationID),
+              let config = manager.resolvedProviderConfig(for: conversationID, providerId: providerId)
+        else { return }
+        let apiKey = manager.providerStore.apiKey(for: config.id)
+        activeTask?.cancel()
+        activeTask = Task { [weak self] in
+            guard let self else { return }
+            _ = await self.compactHistoryInPlace(config: config, apiKey: apiKey, announceNotice: true)
+            self.activeTask = nil
+        }
+    }
+
+    @discardableResult
+    private func compactHistoryInPlace(
+        config: AIProviderConfig,
+        apiKey: String?,
+        announceNotice: Bool
+    ) async -> Bool {
+        guard let manager else { return false }
+        let conv = manager.conversation(id: conversationID)
+        let startIndex: Int = {
+            if let boundaryID = conv?.compactedUpToMessageID,
+               let idx = messages.firstIndex(where: { $0.id == boundaryID })
+            {
+                return messages.index(after: idx)
+            }
+            return 0
+        }()
+
+        // Keep at least the latest 6 messages raw so active reasoning and recent tool outputs stay intact.
+        let rawTailCount = 6
+        let availableAfterBoundary = messages.count - startIndex
+        guard availableAfterBoundary >= 10 else { return false }
+
+        var boundaryIndex = messages.count - rawTailCount - 1
+        // Never split a turnGroupID or separate a .toolCall from its assistant prelude.
+        while boundaryIndex > startIndex {
+            let nextIdx = boundaryIndex + 1
+            if nextIdx < messages.count {
+                let currentGroup = messages[boundaryIndex].turnGroupID
+                let nextGroup = messages[nextIdx].turnGroupID
+                if let g1 = currentGroup, g1 == nextGroup {
+                    boundaryIndex -= 1
+                    continue
+                }
+                if messages[nextIdx].role == .toolCall {
+                    boundaryIndex -= 1
+                    continue
+                }
+            }
+            break
+        }
+        guard boundaryIndex > startIndex else { return false }
+
+        let boundaryMessageID = messages[boundaryIndex].id
+        let sliceToCompact = Array(messages[startIndex ... boundaryIndex])
+        let transcriptText = Self.formatMessagesForCompaction(sliceToCompact)
+        guard !transcriptText.isEmpty else { return false }
+
+        let priorSummary = conv?.compactedSummary?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        var combinedInput = ""
+        if !priorSummary.isEmpty {
+            combinedInput += "[Existing Earlier Summary]\n\(priorSummary)\n\n"
+        }
+        combinedInput += "[New Turns to Merge]\n\(transcriptText)"
+        let clippedInput = ConversationContextBuilder.clipPreservingHeadAndTail(combinedInput, maxChars: 120_000, headRatio: 0.4)
+
+        isCompactingContext = true
+        let previousStatus = activeToolStatus
+        activeToolStatus = String(localized: "Compacting earlier context…")
+        defer {
+            isCompactingContext = false
+            activeToolStatus = previousStatus
+        }
+
+        let sys = """
+        You are maintaining a rolling operational memory for an ongoing SSH fleet session.
+        Merge the existing summary (if any) and new turns into one crisp, factual Markdown brief:
+        - Preserve exact hostnames, IPs, groups, file paths, service names, error codes, and config values.
+        - List verified findings, commands executed and their outcomes, and pending next steps.
+        - Drop repetitive logs and pleasantries. Match the conversation language.
+        """
+
+        guard let compacted = try? await remoteClient.completeText(
+            config: config,
+            apiKey: apiKey,
+            systemPrompt: sys,
+            userPrompt: clippedInput,
+            maxTokens: 1_536
+        ) else {
+            return false
+        }
+
+        let trimmedSummary = compacted.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedSummary.isEmpty else { return false }
+
+        manager.saveCompactedSummary(trimmedSummary, upToMessageID: boundaryMessageID, for: conversationID)
+        didPruneContext = false
+        if announceNotice {
+            appendMessage(
+                AssistantChatMessage(
+                    role: .notice,
+                    text: String(localized: "Earlier context compacted into rolling memory to keep the session running cleanly.")
+                )
+            )
+        }
+        return true
+    }
+
+    private static func formatMessagesForCompaction(_ slice: [AssistantChatMessage]) -> String {
+        var lines: [String] = []
+        for msg in slice {
+            switch msg.role {
+            case .user:
+                if !msg.trimmedText.isEmpty {
+                    lines.append("User: \(msg.trimmedText)")
+                }
+                for att in msg.attachments where att.kind != .image {
+                    let preview = ConversationContextBuilder.clipPreservingHeadAndTail(att.textContent, maxChars: 1_200)
+                    if !preview.isEmpty {
+                        lines.append("[Attachment \(att.name)]:\n\(preview)")
+                    }
+                }
+            case .assistant:
+                if !msg.trimmedText.isEmpty, !msg.isPlaceholderText {
+                    lines.append("Assistant: \(msg.trimmedText)")
+                }
+            case .toolCall:
+                if let exec = msg.toolExecution {
+                    let hosts = exec.targetHosts.isEmpty ? "" : " on [\(exec.targetHosts.joined(separator: ", "))]"
+                    let out = ConversationContextBuilder.clipPreservingHeadAndTail(
+                        exec.output.trimmingCharacters(in: .whitespacesAndNewlines),
+                        maxChars: 2_000
+                    )
+                    lines.append("Tool \(exec.toolName)\(hosts) (\(exec.status.rawValue)): \(out)")
+                }
+            case .notice, .error:
+                break
+            }
+        }
+        return lines.joined(separator: "\n\n")
     }
 
     // MARK: - Helpers

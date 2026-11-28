@@ -14,6 +14,7 @@ import SwiftUI
 struct MainView: View {
     @EnvironmentObject var store: TamioStore
     @ObservedObject var router = AppRouter.shared
+    @ObservedObject private var updateCenter = UpdateCenter.shared
 
     @State private var openLicenseAgreement = false
     @Environment(\.openWindow) private var openWindow
@@ -97,6 +98,12 @@ struct MainView: View {
                     WhatsNewStore.markSeen()
                 }) {
                     MacWhatsNewSheet(showsCloseButton: false)
+                }
+        )
+        .background(
+            Color.clear
+                .sheet(isPresented: $updateCenter.isPresentingSheet) {
+                    MacUpdateSheet()
                 }
         )
         .onChange(of: openLicenseAgreement) { isShowing in
@@ -186,6 +193,8 @@ struct MainView: View {
             HomeView()
         case .assistant:
             MacAssistantView()
+        case .mcp:
+            MCPView()
         case .servers:
             ServersView()
         case .identities:

@@ -558,10 +558,11 @@ struct MacTerminalAIPanel: View {
     }
 
     private func captureTerminalSnapshot() -> AssistantAttachment? {
-        let screen = (context.termInterface.readViewportText() ?? context.termInterface.readTranscript())
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let transcript = context.termInterface.readTranscript().trimmingCharacters(in: .whitespacesAndNewlines)
+        let viewport = (context.termInterface.readViewportText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let screen = transcript.isEmpty ? viewport : transcript
         guard !screen.isEmpty else { return nil }
-        let tail = String(screen.suffix(3200))
+        let tail = String(screen.suffix(24_000))
         let redacted = SecretRedactor.redactIfEnabled(tail)
         let lineCount = redacted.text.components(separatedBy: .newlines).count
         let subtitle = redacted.didRedact

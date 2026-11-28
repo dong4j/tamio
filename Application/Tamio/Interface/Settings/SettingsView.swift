@@ -388,35 +388,61 @@ private struct AboutSettings: View {
     }
 }
 
-/// Sparkle's switches, read from and written to the updater itself.
+/// Native GitHub Releases updater preferences.
 private struct UpdateSettings: View {
     @ObservedObject private var center = UpdateCenter.shared
-    @State private var checks = Mac.automaticallyChecksForUpdates ?? false
-    @State private var downloads = Mac.automaticallyDownloadsUpdates ?? false
-    @State private var lastCheck = Mac.lastUpdateCheck
+
+    private var statusDescription: LocalizedStringKey {
+        switch center.state {
+        case .checking:
+            return "Checking GitHub Releases…"
+        case let .available(release):
+            return "Tamio \(release.version) is available."
+        case let .downloading(release, progress, _, _):
+            let pct = Int((progress * 100).rounded())
+            return "Downloading Tamio \(release.version) (\(pct)%)…"
+        case let .installing(_, step):
+            return LocalizedStringKey(step)
+        case let .readyToRelaunch(release, _):
+            return "Tamio \(release.version) is ready to install and relaunch."
+        case .upToDate:
+            return "Up to date (Tamio \(UpdateCenter.currentVersion))."
+        case let .failed(message):
+            return LocalizedStringKey(message)
+        case .idle:
+            if let version = center.available {
+                return "Tamio \(version) is available."
+            }
+            if let last = center.lastUpdateCheck {
+                return "Last checked \(RXFormat.relative(last))."
+            }
+            return "Not checked yet."
+        }
+    }
 
     var body: some View {
         RXDividedStack {
-            if center.isSupported {
-                SwitchRow("Check for updates automatically", description: "Once a day. A new version shows at the bottom of the sidebar.", isOn: Binding(
-                    get: { checks },
-                    set: { checks = $0; Mac.automaticallyChecksForUpdates = $0 }
-                ))
-                SwitchRow("Download updates automatically", description: "Ready to install when you quit Tamio.", isOn: Binding(
-                    get: { downloads },
-                    set: { downloads = $0; Mac.automaticallyDownloadsUpdates = $0 }
-                ))
-                .disabled(!checks)
-                RXFormRow("Check now", description: lastCheck.map { "Last checked \(RXFormat.relative($0))." } ?? "Not checked yet.") {
-                    Button("Check for Updates…") {
-                        center.checkNow()
-                        lastCheck = Date()
+            SwitchRow(
+                "Check for updates automatically",
+                description: "Checks zxfccmm4/tamio GitHub Releases once a day and shows a notice at the bottom of the sidebar.",
+                isOn: $center.automaticallyChecksForUpdates
+            )
+            SwitchRow(
+                "Download updates automatically",
+                description: "Downloads new disk images in the background so installation is ready immediately.",
+                isOn: $center.automaticallyDownloadsUpdates
+            )
+            .disabled(!center.automaticallyChecksForUpdates)
+            RXFormRow("Check now", description: statusDescription) {
+                HStack(spacing: RX.Space.s2) {
+                    Link(destination: UpdateCenter.releasesPageURL) {
+                        Label("Releases", rx: "arrow.up.right.square")
                     }
                     .buttonStyle(.rx)
-                }
-            } else {
-                RXFormRow("Updates", description: "This copy of Tamio does not update itself; the release from GitHub does.") {
-                    EmptyView()
+                    Button("Check for Updates…") {
+                        center.checkNow()
+                    }
+                    .buttonStyle(.rxPrimary)
                 }
             }
         }

@@ -78,6 +78,9 @@ final class AgentServerTests: XCTestCase {
             ("list_snippets", [:]),
             ("list_port_forwards", [:]),
             ("get_activity", [:]),
+            ("get_app_status", [:]),
+            ("list_groups", [:]),
+            ("list_sessions", [:]),
         ]
         for (tool, arguments) in reads {
             assertNoSecret(await call("tools/call", ["name": .string(tool), "arguments": arguments]))
@@ -289,5 +292,16 @@ final class AgentServerTests: XCTestCase {
             XCTAssertEqual(env.asked.count, 1)
             XCTAssertEqual(env.asked.first?.risk?.level, .destructive)
         }
+    }
+
+    func testAppStatusAndListGroupsToolsReturnValidPayload() async {
+        let statusReply = await call("tools/call", ["name": "get_app_status", "arguments": [:]])
+        XCTAssertTrue(statusReply.contains("mcpRunning"))
+        XCTAssertTrue(statusReply.contains("visibleServers"))
+        assertNoSecret(statusReply)
+
+        let groupsReply = await call("tools/call", ["name": "list_groups", "arguments": [:]])
+        XCTAssertTrue(groupsReply.contains("Agent Tests"))
+        assertNoSecret(groupsReply)
     }
 }

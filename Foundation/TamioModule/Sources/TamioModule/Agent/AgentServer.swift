@@ -24,6 +24,26 @@ public protocol AgentEnvironment: AnyObject {
     func isForwarding(_ forward: RDPortForward.ID) -> Bool
     func startForward(_ forward: RDPortForward.ID)
     func stopForward(_ forward: RDPortForward.ID)
+    /// App & session management hooks supplied by the host application.
+    func appStatus() -> JSONValue
+    func listSessions() -> JSONValue
+    func openTerminal(machine: RDMachine.ID?, initialCommand: String?) -> JSONValue
+    func openFiles(machine: RDMachine.ID) -> JSONValue
+    func openMonitor(machine: RDMachine.ID) -> JSONValue
+    func closeSession(id: String) -> JSONValue
+    func navigate(to destination: String) -> JSONValue
+    func updateAppSettings(_ settings: JSONValue) -> JSONValue
+}
+
+public extension AgentEnvironment {
+    func appStatus() -> JSONValue { ["supported": false] }
+    func listSessions() -> JSONValue { ["supported": false, "sessions": []] }
+    func openTerminal(machine _: RDMachine.ID?, initialCommand _: String?) -> JSONValue { ["supported": false] }
+    func openFiles(machine _: RDMachine.ID) -> JSONValue { ["supported": false] }
+    func openMonitor(machine _: RDMachine.ID) -> JSONValue { ["supported": false] }
+    func closeSession(id _: String) -> JSONValue { ["supported": false] }
+    func navigate(to _: String) -> JSONValue { ["supported": false] }
+    func updateAppSettings(_: JSONValue) -> JSONValue { ["supported": false] }
 }
 
 /// One action an agent wants to take, as the approval shows it.
@@ -113,16 +133,18 @@ public final class AgentServer {
                 Tamio holds the user's SSH servers. Use list_hosts to see authorized servers (each shows its \
                 agentAccess: "full" or "observe"; disabled servers are hidden), get_metrics for live load, \
                 run_command for short shell commands, or start_command + poll_command + stop_command for \
-                long-running jobs (builds, upgrades, log tails) so you never time out. The user approves \
-                changes and commands, and Tamio signs in with its own saved credentials and redacts secrets \
-                from command output by default. Passwords and private keys can be set but are never returned. \
-                Prefer generate: true in add_identity and give the user the public key. Before working on a \
-                server, call get_activity for it to see what earlier agents did, on any of the user's Macs. \
-                Give every call that changes something a task: a short name for the goal it serves ("Install \
-                nginx"), the same for every step toward that goal, so the steps are kept as one entry in the \
-                server's history. Whenever you change a server by any other means (your own ssh, scp, a deploy \
-                tool), call log_activity for it with what you did and the commands you ran, and the same task, \
-                so the next agent knows.
+                long-running jobs (builds, upgrades, log tails) so you never time out. You can also inspect \
+                and manage Tamio itself via get_app_status, list_groups, list_sessions, open_terminal, \
+                open_files, open_monitor, close_session, navigate_app, and update_app_settings. The user \
+                approves changes, commands, and UI actions, and Tamio signs in with its own saved credentials \
+                and redacts secrets from command output by default. Passwords and private keys can be set but \
+                are never returned. Prefer generate: true in add_identity and give the user the public key. \
+                Before working on a server, call get_activity for it to see what earlier agents did, on any of \
+                the user's Macs. Give every call that changes something a task: a short name for the goal it \
+                serves ("Install nginx"), the same for every step toward that goal, so the steps are kept as \
+                one entry in the server's history. Whenever you change a server by any other means (your own \
+                ssh, scp, a deploy tool), call log_activity for it with what you did and the commands you ran, \
+                and the same task, so the next agent knows.
                 """,
             ])
         case "notifications/initialized", "notifications/cancelled":

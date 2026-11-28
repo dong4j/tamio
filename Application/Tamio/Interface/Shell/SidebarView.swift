@@ -20,6 +20,7 @@ struct SidebarView: View {
     @ObservedObject var terminals = TerminalManager.shared
     @ObservedObject var monitors = MonitorCenter.shared
     @ObservedObject var transfers = FileTransferManager.shared
+    @ObservedObject var agentBridge = AgentBridge.shared
 
     /// A place (Home, Servers…) or a server with open sessions. Selecting a
     /// server shows the tool it showed last; the toolbar switcher changes tools.
@@ -62,6 +63,18 @@ struct SidebarView: View {
             VStack(alignment: .leading, spacing: 0) {
                 place(.home, "Home", icon: .home)
                 place(.assistant, "Assistant", icon: .assistant)
+                SidebarRow(isSelected: selection.wrappedValue == .place(.mcp)) {
+                    selection.wrappedValue = .place(.mcp)
+                } label: {
+                    HStack(spacing: 0) {
+                        SidebarLabel("MCP", icon: .mcp)
+                        Circle()
+                            .fill(agentBridge.isRunning ? Color.rxSuccess : Color.rxInkTertiary)
+                            .frame(width: 6, height: 6)
+                            .padding(.trailing, 10)
+                    }
+                }
+                .accessibilityLabel(Text("MCP"))
 
                 SidebarHeader("Manage")
                 place(.servers, "Servers", icon: .servers, badge: store.machineGroup.count)
@@ -229,6 +242,7 @@ extension View {
 enum SidebarIcon: String {
     case home = "house"
     case assistant = "sparkles"
+    case mcp = "link"
     case servers = "server.rack"
     case identities = "key"
     case snippets = "chevron.left.forwardslash.chevron.right"

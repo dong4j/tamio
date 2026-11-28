@@ -306,6 +306,13 @@ public struct AssistantTranscriptView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
+            Button(String(localized: "Compact In-Place")) {
+                session.compactContextNow()
+            }
+            .font(.caption2.weight(.semibold))
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.accentColor)
+            .disabled(session.isStreaming || session.isCompactingContext)
             Button(String(localized: "Compress")) {
                 assistant.compressConversation(session.conversationID)
             }

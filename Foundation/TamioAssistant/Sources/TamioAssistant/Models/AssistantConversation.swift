@@ -64,6 +64,10 @@ public nonisolated struct AssistantConversation: Identifiable, Codable, Equatabl
     public var draftText: String
     public var summary: String?
     public var summaryMessageCount: Int
+    /// Rolling LLM summary of earlier turns compacted in place within this conversation.
+    public var compactedSummary: String?
+    /// Last message ID covered by `compactedSummary`; wire turns start after this message.
+    public var compactedUpToMessageID: UUID?
     public var interactionMode: AssistantInteractionMode?
     /// Per-conversation override for enabling tools (nil = follow global default `true`).
     public var toolsEnabled: Bool?
@@ -93,6 +97,8 @@ public nonisolated struct AssistantConversation: Identifiable, Codable, Equatabl
         draftText: String = "",
         summary: String? = nil,
         summaryMessageCount: Int = 0,
+        compactedSummary: String? = nil,
+        compactedUpToMessageID: UUID? = nil,
         interactionMode: AssistantInteractionMode? = nil,
         toolsEnabled: Bool? = nil
     ) {
@@ -112,6 +118,8 @@ public nonisolated struct AssistantConversation: Identifiable, Codable, Equatabl
         self.draftText = draftText
         self.summary = summary
         self.summaryMessageCount = summaryMessageCount
+        self.compactedSummary = compactedSummary
+        self.compactedUpToMessageID = compactedUpToMessageID
         self.interactionMode = interactionMode
         self.toolsEnabled = toolsEnabled
     }
@@ -120,6 +128,7 @@ public nonisolated struct AssistantConversation: Identifiable, Codable, Equatabl
         case id, title, icon, shouldAutoRename, isPinned, createdAt, updatedAt
         case lastMessagePreview, messageCount, providerSelection, modelOverride
         case targetScope, pinnedSkillIDs, draftText, summary, summaryMessageCount
+        case compactedSummary, compactedUpToMessageID
         case interactionMode, toolsEnabled
     }
 
@@ -141,6 +150,8 @@ public nonisolated struct AssistantConversation: Identifiable, Codable, Equatabl
         draftText = try c.decodeIfPresent(String.self, forKey: .draftText) ?? ""
         summary = try c.decodeIfPresent(String.self, forKey: .summary)
         summaryMessageCount = try c.decodeIfPresent(Int.self, forKey: .summaryMessageCount) ?? 0
+        compactedSummary = try c.decodeIfPresent(String.self, forKey: .compactedSummary)
+        compactedUpToMessageID = try c.decodeIfPresent(UUID.self, forKey: .compactedUpToMessageID)
         interactionMode = try c.decodeIfPresent(AssistantInteractionMode.self, forKey: .interactionMode)
         toolsEnabled = try c.decodeIfPresent(Bool.self, forKey: .toolsEnabled)
     }

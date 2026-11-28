@@ -18,7 +18,11 @@ import TamioModule
 public final class ServerAssistant {
     public static let shared = ServerAssistant()
 
+    public static let defaultContextTokenBudget = 200_000
+    public static let contextTokenBudgetPresets = [64_000, 128_000, 200_000, 400_000, 1_000_000]
+
     private static let crossSessionMemoryKey = "sb.moe.tamio.ai.crossSessionMemory"
+    private static let autoCompactContextKey = "sb.moe.tamio.ai.autoCompactContext"
     private static let contextBudgetKey = "sb.moe.tamio.ai.contextTokenBudget"
     private static let inlineActivityStepsKey = "sb.moe.tamio.ai.inlineActivitySteps"
     private static let enabledToolGroupsKey = "sb.moe.tamio.ai.enabledToolGroups"
@@ -33,6 +37,10 @@ public final class ServerAssistant {
 
     public var crossSessionMemoryEnabled: Bool {
         didSet { UserDefaults.standard.set(crossSessionMemoryEnabled, forKey: Self.crossSessionMemoryKey) }
+    }
+
+    public var autoCompactContextEnabled: Bool {
+        didSet { UserDefaults.standard.set(autoCompactContextEnabled, forKey: Self.autoCompactContextKey) }
     }
 
     public var contextTokenBudget: Int {
@@ -79,9 +87,10 @@ public final class ServerAssistant {
         self.remoteClient = remoteClient
         self.builtInMCPTools = TamioMCPBuiltinTool.allBuiltInMCPTools()
 
-        self.crossSessionMemoryEnabled = UserDefaults.standard.bool(forKey: Self.crossSessionMemoryKey)
+        self.crossSessionMemoryEnabled = UserDefaults.standard.object(forKey: Self.crossSessionMemoryKey) as? Bool ?? true
+        self.autoCompactContextEnabled = UserDefaults.standard.object(forKey: Self.autoCompactContextKey) as? Bool ?? true
         let savedBudget = UserDefaults.standard.integer(forKey: Self.contextBudgetKey)
-        self.contextTokenBudget = savedBudget > 0 ? savedBudget : 64_000
+        self.contextTokenBudget = savedBudget > 0 ? savedBudget : Self.defaultContextTokenBudget
         self.inlineActivityStepsEnabled = UserDefaults.standard.bool(forKey: Self.inlineActivityStepsKey)
 
         if let rawGroups = UserDefaults.standard.stringArray(forKey: Self.enabledToolGroupsKey) {
@@ -596,6 +605,38 @@ public final class ServerAssistant {
         }
     }
 
+    public func saveCompactedSummary(_ summary: String, upToMessageID: UUID, for id: UUID) {
+        guard conversations.contains(where: { $0.id == id }) else { return }
+        updateMetadata(id) { item in
+            item.compactedSummary = summary
+            item.compactedUpToMessageID = upToMessageID
+        }
+    }
+
+    public func clearCompactedSummary(for id: UUID) {
+        guard conversations.contains(where: { $0.id == id }) else { return }
+        updateMetadata(id) { item in
+            item.compactedSummary = nil
+            item.compactedUpToMessageID = nil
+        }
+    }
+
+    public func estimatedContextUsage(for conversationID: UUID) -> (usedTokens: Int, budget: Int, isCompacted: Bool, didPrune: Bool) {
+        let conv = conversation(id: conversationID)
+        let sess = session(for: conversationID)
+        let base = buildInstructions(for: conversationID, compactForOnDevice: false)
+        let tools = makeToolSet(for: conversationID).schemas
+        let prepared = ConversationContextBuilder.build(
+            messages: sess.messages,
+            baseSystemPrompt: base,
+            tools: tools,
+            tokenBudget: contextTokenBudget,
+            compactedSummary: conv?.compactedSummary,
+            compactedUpToMessageID: conv?.compactedUpToMessageID
+        )
+        return (prepared.estimatedTokens, contextTokenBudget, prepared.didCompact, prepared.didPrune)
+    }
+
     func updateMetadata(_ id: UUID, touchUpdatedAt: Bool = false, _ mutate: (inout AssistantConversation) -> Void) {
         guard let idx = conversations.firstIndex(where: { $0.id == id }) else { return }
         mutate(&conversations[idx])
@@ -698,6 +739,39 @@ public final class ServerAssistant {
         8. If the user declines an approval card, acknowledge it calmly and do not retry the declined action without being asked.
         """
 
+        if !compactForOnDevice {
+            let visibleScoped = scoped.filter { $0.agentAccess != .disabled }
+            if !visibleScoped.isEmpty {
+                let inventoryLines = visibleScoped.prefix(16).map { machine -> String in
+                    let groupPart = machine.group.isEmpty ? "" : " · group:\(machine.group)"
+                    let tagsPart = machine.tags.isEmpty ? "" : " · tags:\(machine.tags.joined(separator: ","))"
+                    let accessPart = machine.agentAccess == .observe ? " · access:observe-only" : ""
+                    let noteRaw = machine.comment.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " ")
+                    let notePart = noteRaw.isEmpty ? "" : " · note:\(noteRaw.count > 80 ? String(noteRaw.prefix(80)) + "…" : noteRaw)"
+                    let identity = TamioStore.shared.associatedIdentity(for: machine)
+                    let user = machine.loginUsername(with: identity)
+                    return "- \(machine.name) (\(user)@\(machine.remoteAddress):\(machine.remotePort)\(groupPart)\(tagsPart)\(accessPart)\(notePart))"
+                }
+                let overflowNote = visibleScoped.count > 16 ? "\n(+ \(visibleScoped.count - 16) more servers; call list_hosts for the full list)" : ""
+                prompt += "\n\n[Scoped Server Inventory]\n" + inventoryLines.joined(separator: "\n") + overflowNote
+
+                let scopedIDs = Set(visibleScoped.map { $0.id.uuidString })
+                let recentActivity = AgentServer.shared.log.entries
+                    .filter { entry in entry.hosts.contains(where: { scopedIDs.contains($0) }) }
+                    .suffix(5)
+                if !recentActivity.isEmpty {
+                    let df = DateFormatter()
+                    df.dateFormat = "MM-dd HH:mm"
+                    let activityLines = recentActivity.reversed().map { entry in
+                        let hosts = entry.hostNames.prefix(3).joined(separator: ", ")
+                        let task = entry.task.map { " [\($0)]" } ?? ""
+                        return "- [\(df.string(from: entry.date))] \(entry.client)\(task) on \(hosts): \(entry.summary) → \(entry.outcome)"
+                    }
+                    prompt += "\n\n[Recent Server Activity]\n" + activityLines.joined(separator: "\n")
+                }
+            }
+        }
+
         if enabledToolGroups.contains(.skills) && conv.effectiveToolsEnabled {
             let skillFragment = skillStore.buildSystemPromptFragment(
                 pinnedSkillIDs: conv.pinnedSkillIDs,
@@ -709,7 +783,7 @@ public final class ServerAssistant {
         }
 
         if crossSessionMemoryEnabled, !compactForOnDevice {
-            let recent = recentMemorySummaries(excluding: conversationID)
+            let recent = recentMemorySummaries(excluding: conversationID, activeScope: scope, scopedMachines: scoped)
             if !recent.isEmpty {
                 prompt += "\n\n" + recent
             }
@@ -717,11 +791,34 @@ public final class ServerAssistant {
         return prompt
     }
 
-    private func recentMemorySummaries(excluding currentID: UUID) -> String {
-        let items = conversations
-            .filter { $0.id != currentID && !($0.summary ?? "").isEmpty }
-            .prefix(8)
-        guard !items.isEmpty else { return "" }
+    private func recentMemorySummaries(
+        excluding currentID: UUID,
+        activeScope: AssistantTargetScope,
+        scopedMachines: [RDMachine]
+    ) -> String {
+        let scopedIDs = Set(scopedMachines.map(\.id))
+        let candidates = conversations.filter { $0.id != currentID && !($0.summary ?? "").isEmpty }
+        guard !candidates.isEmpty else { return "" }
+
+        func overlapsScope(_ other: AssistantTargetScope) -> Bool {
+            switch (activeScope, other) {
+            case (.all, _), (_, .all):
+                return true
+            case (.group(let g1), .group(let g2)):
+                return g1 == g2
+            case (.hosts(let h1), .hosts(let h2)):
+                return !h1.isDisjoint(with: h2)
+            case (.group, .hosts(let h)):
+                return !scopedIDs.isDisjoint(with: h)
+            case (.hosts(let h), .group):
+                return !scopedIDs.isDisjoint(with: h)
+            }
+        }
+
+        let prioritized = candidates.filter { overlapsScope($0.targetScope) }
+        let remaining = candidates.filter { !overlapsScope($0.targetScope) }
+        let items = (prioritized + remaining).prefix(12)
+
         let df = DateFormatter()
         df.dateFormat = "MMM d"
         var lines = ["Recent server ops conversation summaries (background context only):"]

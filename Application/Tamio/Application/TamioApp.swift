@@ -80,7 +80,10 @@ struct TamioCommands: Commands {
                 AppRouter.shared.presentWhatsNew = true
             }
             if UpdateCenter.shared.isSupported {
-                Button("Check for Updates…") { UpdateCenter.shared.checkNow() }
+                Button("Check for Updates…") {
+                    MainWindow.show()
+                    UpdateCenter.shared.checkNow()
+                }
             }
         }
         CommandGroup(replacing: .appSettings) {
@@ -142,6 +145,11 @@ struct TamioCommands: Commands {
                 AppRouter.shared.route = .portForward
             }
             .keyboardShortcut("5", modifiers: .command)
+            Button("MCP") {
+                MainWindow.show()
+                AppRouter.shared.route = .mcp
+            }
+            .keyboardShortcut("6", modifiers: .command)
             Divider()
         }
         CommandGroup(before: .windowList) {
@@ -267,6 +275,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Set once the user agreed to quit, so the quit that follows goes through.
     @MainActor private var quitConfirmed = false
+
+    @MainActor func prepareForUpdaterRestart() {
+        quitConfirmed = true
+    }
 
     /// Asked when the app is about to quit. With terminals open, the answer
     /// is no for now, and the question goes to the user.

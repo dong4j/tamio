@@ -306,12 +306,21 @@ struct SettingView: View {
                     get: { ServerAssistant.shared.contextTokenBudget },
                     set: { ServerAssistant.shared.contextTokenBudget = $0 }
                 )) {
-                    Text("16K").tag(16_000)
                     Text("32K").tag(32_000)
                     Text("64K").tag(64_000)
                     Text("128K").tag(128_000)
+                    Text("200K").tag(200_000)
+                    Text("400K").tag(400_000)
+                    Text("1M").tag(1_000_000)
                 } label: {
                     settingLabel("Context Budget", icon: "memorychip.fill", tint: .indigo)
+                }
+
+                Toggle(isOn: Binding(
+                    get: { ServerAssistant.shared.autoCompactContextEnabled },
+                    set: { ServerAssistant.shared.autoCompactContextEnabled = $0 }
+                )) {
+                    settingLabel("Auto-Compact Context", icon: "arrow.down.right.and.arrow.up.left", tint: .blue)
                 }
 
                 Toggle(isOn: Binding(
@@ -562,6 +571,26 @@ enum HapticsPreference {
 
     @MainActor private static var revealEngine: CHHapticEngine?
     @MainActor private static var revealFallbackTask: Task<Void, Never>?
+    @MainActor private static var flightPlayer: CHHapticPatternPlayer?
+    @MainActor private static var flightFallbackTask: Task<Void, Never>?
+
+    @MainActor
+    private static func preparedHapticEngine() throws -> CHHapticEngine? {
+        if revealEngine == nil {
+            let engine = try CHHapticEngine()
+            engine.isAutoShutdownEnabled = true
+            engine.resetHandler = {
+                Task { @MainActor in
+                    revealEngine = nil
+                    flightPlayer = nil
+                }
+            }
+            revealEngine = engine
+        }
+        guard let engine = revealEngine else { return nil }
+        try engine.start()
+        return engine
+    }
 
     /// Plays a smooth, rhythmic tactile sweep synchronized with the chart
     /// cards' staggered entrance and left-to-right line-draw animation (0.08s–0.78s).
@@ -575,16 +604,7 @@ enum HapticsPreference {
 
         if CHHapticEngine.capabilitiesForHardware().supportsHaptics {
             do {
-                if revealEngine == nil {
-                    let engine = try CHHapticEngine()
-                    engine.isAutoShutdownEnabled = true
-                    engine.resetHandler = {
-                        Task { @MainActor in revealEngine = nil }
-                    }
-                    revealEngine = engine
-                }
-                guard let engine = revealEngine else { return }
-                try engine.start()
+                guard let engine = try preparedHapticEngine() else { return }
 
                 var events: [CHHapticEvent] = []
                 // Subtle continuous sweep texture underneath the curve draw-in
@@ -652,6 +672,152 @@ enum HapticsPreference {
                 generator.impactOccurred(intensity: level.intensityValue * (0.35 + 0.55 * progress))
                 try? await Task.sleep(for: .milliseconds(110))
             }
+        }
+    }
+
+    @MainActor
+    static func stopSSHFlight() {
+        flightFallbackTask?.cancel()
+        flightFallbackTask = nil
+        try? flightPlayer?.stop(atTime: CHHapticTimeImmediate)
+        flightPlayer = nil
+    }
+
+    /// Plays a tactile progression synchronized with the SSH earth-flight overlay
+    /// (whole-earth dive, takeoff, great-circle cruise sweep, and touchdown),
+    /// matching `playChartReveal()`'s CoreHaptics style and user haptics settings.
+    @MainActor
+    static func playSSHFlight(diveDuration: TimeInterval, flightDuration: TimeInterval) {
+        stopSSHFlight()
+        guard isEnabled, !UIAccessibility.isReduceMotionEnabled else { return }
+
+        let level = intensity
+        let scale = Float(level.intensityValue)
+        let dive = max(0.0, diveDuration)
+        let cruise = max(0.4, flightDuration)
+
+        if CHHapticEngine.capabilitiesForHardware().supportsHaptics {
+            do {
+                guard let engine = try preparedHapticEngine() else { return }
+
+                var events: [CHHapticEvent] = []
+
+                // Whole-earth dive: subtle continuous zoom rumble before takeoff
+                if dive > 0.14 {
+                    events.append(
+                        CHHapticEvent(
+                            eventType: .hapticContinuous,
+                            parameters: [
+                                CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.18 * scale),
+                                CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.25),
+                            ],
+                            relativeTime: 0.06,
+                            duration: max(0.1, dive - 0.08)
+                        )
+                    )
+                }
+
+                // Takeoff transient
+                events.append(
+                    CHHapticEvent(
+                        eventType: .hapticTransient,
+                        parameters: [
+                            CHHapticEventParameter(parameterID: .hapticIntensity, value: min(1, 0.48 * scale)),
+                            CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.55),
+                        ],
+                        relativeTime: dive
+                    )
+                )
+
+                // Great-circle cruise: continuous sweep texture underneath arc traversal
+                events.append(
+                    CHHapticEvent(
+                        eventType: .hapticContinuous,
+                        parameters: [
+                            CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.24 * scale),
+                            CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.35),
+                        ],
+                        relativeTime: dive + 0.04,
+                        duration: max(0.2, cruise - 0.08)
+                    )
+                )
+
+                // Rhythmic ascending micro-ticks along the orbital arc
+                let steps = max(8, min(16, Int((cruise / 0.11).rounded())))
+                let tickStart = dive + 0.08
+                let tickSpan = max(0.16, cruise - 0.16)
+                for i in 0 ..< steps {
+                    let progress = Float(i) / Float(steps - 1)
+                    let time = tickStart + Double(progress) * tickSpan
+                    let tickIntensity = (0.26 + 0.34 * progress) * scale
+                    let tickSharpness = 0.35 + 0.35 * progress
+                    events.append(
+                        CHHapticEvent(
+                            eventType: .hapticTransient,
+                            parameters: [
+                                CHHapticEventParameter(parameterID: .hapticIntensity, value: min(1, tickIntensity)),
+                                CHHapticEventParameter(parameterID: .hapticSharpness, value: min(1, tickSharpness)),
+                            ],
+                            relativeTime: time
+                        )
+                    )
+                }
+
+                // Crisp touchdown tap + subtle confirmation echo
+                let touchdown = dive + cruise
+                events.append(
+                    CHHapticEvent(
+                        eventType: .hapticTransient,
+                        parameters: [
+                            CHHapticEventParameter(parameterID: .hapticIntensity, value: min(1, 0.78 * scale)),
+                            CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.68),
+                        ],
+                        relativeTime: touchdown
+                    )
+                )
+                events.append(
+                    CHHapticEvent(
+                        eventType: .hapticTransient,
+                        parameters: [
+                            CHHapticEventParameter(parameterID: .hapticIntensity, value: min(1, 0.42 * scale)),
+                            CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.52),
+                        ],
+                        relativeTime: touchdown + 0.075
+                    )
+                )
+
+                let pattern = try CHHapticPattern(events: events, parameters: [])
+                let player = try engine.makePlayer(with: pattern)
+                flightPlayer = player
+                try player.start(atTime: CHHapticTimeImmediate)
+                return
+            } catch {
+                // Fall back to timed UIImpactFeedbackGenerator pulses below.
+            }
+        }
+
+        // Fallback for devices/simulators without CoreHaptics hardware.
+        flightFallbackTask = Task { @MainActor in
+            let generator = UIImpactFeedbackGenerator(style: level.feedbackStyle)
+            generator.prepare()
+
+            if dive > 0 {
+                try? await Task.sleep(for: .seconds(dive))
+            }
+            if Task.isCancelled { return }
+            generator.impactOccurred(intensity: level.intensityValue * 0.55)
+
+            let pulses = max(6, min(12, Int((cruise / 0.16).rounded())))
+            let interval = cruise / Double(pulses)
+            for i in 0 ..< pulses {
+                try? await Task.sleep(for: .seconds(interval))
+                if Task.isCancelled { return }
+                let progress = CGFloat(i) / CGFloat(max(1, pulses - 1))
+                generator.impactOccurred(intensity: level.intensityValue * (0.32 + 0.48 * progress))
+            }
+
+            if Task.isCancelled { return }
+            generator.impactOccurred(intensity: level.intensityValue * 0.92)
         }
     }
 }

@@ -93,7 +93,7 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
 
     public static func group(for name: String, readOnly: Bool) -> AssistantToolGroup {
         switch name {
-        case "list_hosts", "get_host", "get_metrics", "export_ssh_config", "get_activity":
+        case "list_hosts", "get_host", "get_metrics", "export_ssh_config", "get_activity", "get_app_status", "list_groups", "list_sessions":
             .observation
         case "run_command", "start_command", "poll_command", "stop_command", "run_snippet":
             .remoteShell
@@ -104,7 +104,7 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
 
     public static func icon(for name: String) -> String {
         switch name {
-        case "list_hosts", "get_host": "server.rack"
+        case "list_hosts", "get_host", "list_groups": "server.rack"
         case "get_metrics": "gauge.with.dots.needle.67percent"
         case "export_ssh_config": "doc.text"
         case "run_command", "start_command", "poll_command", "stop_command": "terminal.fill"
@@ -115,6 +115,11 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
         case "list_port_forwards", "add_port_forward", "start_port_forward", "stop_port_forward", "remove_port_forward":
             "arrow.left.arrow.right"
         case "get_activity", "log_activity": "clock.arrow.circlepath"
+        case "get_app_status", "update_app_settings": "gearshape"
+        case "list_sessions", "open_terminal", "close_session": "macwindow"
+        case "open_files": "folder"
+        case "open_monitor": "waveform.path.ecg"
+        case "navigate_app": "arrow.up.right.square"
         case "load_skill": "wand.and.stars"
         default: "wrench.and.screwdriver"
         }
@@ -165,6 +170,15 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
         case "remove_port_forward": String(localized: "Remove Port Forward")
         case "get_activity": String(localized: "Agent History")
         case "log_activity": String(localized: "Log Activity")
+        case "get_app_status": String(localized: "App Status")
+        case "list_groups": String(localized: "List Groups & Tags")
+        case "list_sessions": String(localized: "List Open Sessions")
+        case "open_terminal": String(localized: "Open Terminal")
+        case "open_files": String(localized: "Open Files")
+        case "open_monitor": String(localized: "Open Monitor")
+        case "close_session": String(localized: "Close Session")
+        case "navigate_app": String(localized: "Navigate App")
+        case "update_app_settings": String(localized: "Update App Settings")
         case "load_skill": String(localized: "Load Ops Skill")
         case "request_agent_mode": String(localized: "Switch to Agent Mode")
         default: name
@@ -196,6 +210,15 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
             String(localized: "Updating port forward…")
         case "get_activity": String(localized: "Reading agent history…")
         case "log_activity": String(localized: "Recording activity…")
+        case "get_app_status": String(localized: "Checking Tamio app status…")
+        case "list_groups": String(localized: "Listing server groups and tags…")
+        case "list_sessions": String(localized: "Listing open Tamio sessions…")
+        case "open_terminal": String(localized: "Opening terminal in Tamio…")
+        case "open_files": String(localized: "Opening SFTP Files in Tamio…")
+        case "open_monitor": String(localized: "Opening Monitor in Tamio…")
+        case "close_session": String(localized: "Closing Tamio session…")
+        case "navigate_app": String(localized: "Navigating Tamio…")
+        case "update_app_settings": String(localized: "Updating Tamio settings…")
         case "load_skill": String(localized: "Loading operations skill…")
         default: String(localized: "Running \(name)…")
         }

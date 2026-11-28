@@ -309,7 +309,7 @@ public struct UnifiedComposerView: View {
 // MARK: - Attachment Loader Helper
 
 public enum AssistantAttachmentLoader {
-    public static let maxTextBytes = 128 * 1024
+    public static let maxTextBytes = 512 * 1024
     public static let maxImageBytes = 8 * 1024 * 1024
 
     public static func load(from url: URL) -> AssistantAttachment? {
@@ -339,7 +339,7 @@ public enum AssistantAttachmentLoader {
         guard let text = String(data: sliced, encoding: .utf8) ?? String(data: sliced, encoding: .isoLatin1) else {
             return nil
         }
-        let suffix = data.count > maxTextBytes ? "\n… [truncated at 128 KB]" : ""
+        let suffix = data.count > maxTextBytes ? "\n… [truncated at 512 KB]" : ""
         return AssistantAttachment(
             kind: .textFile,
             name: url.lastPathComponent,
