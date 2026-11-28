@@ -37,7 +37,7 @@ jobs:
     env:
       IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check the tag against the app's version
         if: env.IS_TAG == 'true'
@@ -137,13 +137,13 @@ jobs:
 
       - name: Keep the build logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-logs
           path: DerivedData/Release/*.log
 
       - name: Keep the products
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Tamio
           path: DerivedData/Release/Tamio-*.dmg
