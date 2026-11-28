@@ -2,13 +2,17 @@
 //  MacTerminalAIPanel.swift
 //  Tamio (macOS)
 //
-//  Side panel beside a macOS SSH terminal powered by `TamioAssistantUI`:
+//  Side panel & detachable floating window beside a macOS SSH terminal powered
+//  by `TamioAssistantUI`:
 //  - Scopes AI context to the active SSH server
-//  - Attaches redacted terminal screen snapshots as first-class attachments
+//  - Displays inline SSH operation cards (`$ command`, target hosts, live
+//    running pulse, collapsible output) so every SSH action taken by AI is
+//    immediately visible without leaving the terminal
+//  - Supports live width resizing, one-click expand/restore, and popping out
+//    into a standalone resizable floating NSPanel (with Always-on-Top pin &
+//    Dock Back controls)
 //  - Uses `Lakr233/MarkdownView` with native Insert / Run in SSH / Save Snippet
 //    buttons inside every shell code block header
-//  - Morphs the composer in place into `ToolApprovalCardView` when commands wait
-//    for approval
 //
 
 import AppKit
@@ -19,20 +23,175 @@ import TamioDesign
 import TamioModule
 import TamioTerminal
 
+// MARK: - Standalone Floating Window Controller
+
+@MainActor
+final class MacTerminalAIFloatingController: NSObject, ObservableObject, NSWindowDelegate {
+    static let shared = MacTerminalAIFloatingController()
+
+    @Published private(set) var activeContextID: UUID?
+    @Published var isAlwaysOnTop: Bool = true {
+        didSet {
+            panel?.level = isAlwaysOnTop ? .floating : .normal
+            panel?.isFloatingPanel = isAlwaysOnTop
+        }
+    }
+
+    private var panel: NSPanel?
+    private var dockBackHandler: (() -> Void)?
+
+    func isPoppedOut(for contextID: UUID) -> Bool {
+        activeContextID == contextID && panel?.isVisible == true
+    }
+
+    func popOut(context: TerminalManager.Context, onDockBack: @escaping () -> Void) {
+        dockBackHandler = onDockBack
+        activeContextID = context.id
+
+        let rootView = MacTerminalAIPanel(
+            context: context,
+            presentation: .floating,
+            isExpanded: false,
+            availableWidth: 720,
+            onToggleExpand: nil,
+            onPopOut: nil,
+            onDockBack: { [weak self] in self?.dockBack() },
+            close: { [weak self] in self?.closeFloatingWindow(redock: false) }
+        )
+        .environmentObject(TamioStore.shared)
+
+        if let existing = panel {
+            existing.title = String(localized: "SSH AI Copilot — \(context.displayName)")
+            if let hosting = existing.contentView?.subviews.compactMap({ $0 as? NSHostingView<AnyView> }).first {
+                hosting.rootView = AnyView(rootView)
+            } else {
+                installContent(rootView, in: existing)
+            }
+            existing.level = isAlwaysOnTop ? .floating : .normal
+            existing.isFloatingPanel = isAlwaysOnTop
+            existing.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        let initialRect = defaultFrame()
+        let style: NSWindow.StyleMask = [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView]
+        let newPanel = NSPanel(
+            contentRect: initialRect,
+            styleMask: style,
+            backing: .buffered,
+            defer: false
+        )
+        newPanel.title = String(localized: "SSH AI Copilot — \(context.displayName)")
+        newPanel.titleVisibility = .hidden
+        newPanel.titlebarAppearsTransparent = true
+        newPanel.isMovableByWindowBackground = true
+        newPanel.isReleasedWhenClosed = false
+        newPanel.hidesOnDeactivate = false
+        newPanel.isFloatingPanel = isAlwaysOnTop
+        newPanel.level = isAlwaysOnTop ? .floating : .normal
+        newPanel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        newPanel.minSize = NSSize(width: 440, height: 500)
+        newPanel.backgroundColor = .clear
+        newPanel.isOpaque = false
+        newPanel.delegate = self
+        newPanel.setFrameAutosaveName("sb.moe.tamio.sshAIFloatingPanel")
+
+        installContent(rootView, in: newPanel)
+        panel = newPanel
+        newPanel.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func focusFloatingWindow() {
+        guard let panel, panel.isVisible else { return }
+        if panel.isMiniaturized { panel.deminiaturize(nil) }
+        panel.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func dockBack() {
+        let handler = dockBackHandler
+        closeFloatingWindow(redock: true)
+        handler?()
+    }
+
+    func closeFloatingWindow(redock: Bool) {
+        if !redock {
+            dockBackHandler = nil
+        }
+        panel?.orderOut(nil)
+        activeContextID = nil
+    }
+
+    func windowWillClose(_: Notification) {
+        activeContextID = nil
+        dockBackHandler = nil
+    }
+
+    private func installContent<V: View>(_ view: V, in target: NSPanel) {
+        let container = NSView(frame: target.contentRect(forFrameRect: target.frame))
+        container.autoresizingMask = [.width, .height]
+
+        let backdrop = Mac.makeBackdrop(frame: container.bounds)
+        container.addSubview(backdrop)
+
+        let hosting = NSHostingView(rootView: AnyView(view))
+        hosting.frame = container.bounds
+        hosting.autoresizingMask = [.width, .height]
+        container.addSubview(hosting)
+
+        target.contentView = container
+    }
+
+    private func defaultFrame() -> NSRect {
+        let size = NSSize(width: 680, height: 740)
+        if let mainFrame = Mac.mainWindow?.frame, let screen = Mac.mainWindow?.screen ?? NSScreen.main {
+            let visible = screen.visibleFrame
+            let preferredX = min(visible.maxX - size.width - 20, max(visible.minX + 20, mainFrame.maxX - size.width + 40))
+            let preferredY = min(visible.maxY - size.height - 20, max(visible.minY + 20, mainFrame.midY - size.height / 2))
+            return NSRect(origin: NSPoint(x: preferredX, y: preferredY), size: size)
+        }
+        return NSRect(x: 240, y: 140, width: size.width, height: size.height)
+    }
+}
+
+// MARK: - Panel View
+
 struct MacTerminalAIPanel: View {
-    static let width: CGFloat = 360
+    enum Presentation {
+        case docked
+        case floating
+    }
+
+    static let defaultWidth: CGFloat = 380
+    static let minWidth: CGFloat = 330
+    static let widthStorageKey = "sb.moe.tamio.terminalAIPanelWidth"
 
     @ObservedObject var context: TerminalManager.Context
+    var presentation: Presentation = .docked
+    var isExpanded: Bool = false
+    var availableWidth: CGFloat = defaultWidth
+    var onToggleExpand: (() -> Void)? = nil
+    var onPopOut: (() -> Void)? = nil
+    var onDockBack: (() -> Void)? = nil
     let close: () -> Void
 
     @State private var assistant = ServerAssistant.shared
     @State private var bridge = AssistantAgentBridge.shared
+    @ObservedObject private var floatingController = MacTerminalAIFloatingController.shared
+    @AppStorage("sb.moe.tamio.terminalAIShowSSHOps") private var showSSHOperations = true
     @State private var inputText = ""
     @State private var pendingAttachments: [AssistantAttachment] = []
     @State private var autoAttachScreenContext = true
     @State private var toastMessage: String?
+    @State private var livePulse = false
 
     private var session: ConversationSession { assistant.activeSession }
+
+    private var isCompactLayout: Bool {
+        presentation == .docked && !isExpanded && availableWidth < 500
+    }
 
     private var hasContent: Bool {
         session.messages.contains(where: \.hasVisibleContent)
@@ -42,89 +201,34 @@ struct MacTerminalAIPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Panel header
-            HStack(spacing: 8) {
-                Image(systemName: "sparkles")
-                    .foregroundStyle(Color.accentColor)
-                Text("SSH AI Copilot")
-                    .font(.rxBodyStrong)
-                Spacer()
-                Button {
-                    let scope: AssistantTargetScope = (context.remoteType == .machine && context.machine.isNotPlaceholder())
-                        ? .hosts([context.machine.id])
-                        : .all
-                    assistant.createNewConversation(targetScope: scope)
-                } label: {
-                    Image(systemName: "square.and.pencil")
-                        .font(.system(size: 12))
-                }
-                .buttonStyle(.plain)
-                .help("New Conversation")
-
-                Button(action: close) {
-                    Label("Close", rx: "xmark")
-                }
-                .buttonStyle(.rx(.plain, size: .small, iconOnly: true))
-                .help("Close AI Panel")
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            panelHeader
 
             Hairline()
 
             if !assistant.isReadyToChat {
-                VStack(spacing: 10) {
-                    Spacer()
-                    Image(systemName: "sparkles")
-                        .font(.title2)
-                        .foregroundStyle(Color.accentColor)
-                    Text("Configure an AI Provider")
-                        .font(.rxBodyStrong)
-                    Text("Open Assistant in the sidebar to configure Apple Intelligence or a remote AI provider.")
-                        .font(.caption)
-                        .foregroundStyle(.rxInkSecondary)
-                        .multilineTextAlignment(.center)
-                    Button("Open Assistant") {
-                        AppRouter.shared.route = .assistant
-                    }
-                    .buttonStyle(.rxPrimary)
-                    Spacer()
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                configureProviderState
             } else {
-                // Terminal screen attachment toggle
-                HStack(spacing: 6) {
-                    Toggle("Auto-attach terminal screen", isOn: $autoAttachScreenContext)
-                        .toggleStyle(.checkbox)
-                        .font(.caption)
-                        .foregroundStyle(.rxInkSecondary)
-                    Spacer()
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
+                subControlBar
 
                 Hairline()
 
+                if let activeOp = session.activeSSHOperation {
+                    liveSSHOperationStrip(activeOp)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                    Hairline()
+                }
+
                 if !hasContent {
-                    VStack(alignment: .leading, spacing: 8) {
-                        quickButton("Explain current screen & errors", "stethoscope",
-                                    String(localized: "Analyze the current SSH terminal screen output, explain any errors or warnings, and give me the exact fix commands."))
-                        quickButton("Check services & ports", "network",
-                                    String(localized: "Give me a concise shell command to inspect listening ports and failed systemd services on this server."))
-                        quickButton("Check disk & memory", "internaldrive",
-                                    String(localized: "Help me inspect disk usage, large log directories, and top memory processes on this server."))
-                        Spacer()
-                    }
-                    .padding(12)
+                    emptyQuickActions
                 } else {
                     AssistantTranscriptView(
                         assistant: assistant,
                         session: session,
-                        compact: true,
-                        maxReadingWidth: nil,
-                        horizontalPadding: 12,
-                        bottomPadding: 12,
+                        compact: isCompactLayout,
+                        maxReadingWidth: presentation == .floating ? 820 : (isExpanded ? 760 : nil),
+                        horizontalPadding: isCompactLayout ? 12 : 18,
+                        bottomPadding: isCompactLayout ? 12 : 16,
+                        defaultExpandSSHOperations: showSSHOperations,
                         codeActions: AssistantMarkdownCodeActions(
                             onInsertShellCommand: { cmd in
                                 context.termInterface.sendInputText(cmd)
@@ -151,7 +255,7 @@ struct MacTerminalAIPanel: View {
                     text: $inputText,
                     attachments: $pendingAttachments,
                     placeholder: String(localized: "Ask AI or generate command…"),
-                    compact: true,
+                    compact: isCompactLayout,
                     onAttachTerminalSnapshot: {
                         if let snap = captureTerminalSnapshot() {
                             pendingAttachments.append(snap)
@@ -163,9 +267,11 @@ struct MacTerminalAIPanel: View {
                         sendPrompt(text, explicitAttachments: attachments)
                     }
                 )
-                .padding(10)
+                .frame(maxWidth: presentation == .floating ? 820 : .infinity)
+                .padding(isCompactLayout ? 10 : 14)
             }
         }
+        .animation(.spring(response: 0.28, dampingFraction: 0.86), value: session.activeSSHOperation?.id)
         .overlay(alignment: .top) {
             if let toastMessage {
                 Text(toastMessage)
@@ -174,18 +280,24 @@ struct MacTerminalAIPanel: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Color.accentColor, in: Capsule())
-                    .padding(.top, 46)
+                    .padding(.top, presentation == .floating ? 52 : 46)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
-                .fill(Color.rxSurface.opacity(0.75))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
-                .strokeBorder(Color.rxHairline, lineWidth: 0.5)
-        )
+        .background {
+            if presentation == .docked {
+                RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
+                    .fill(Color.rxSurface.opacity(0.78))
+            } else {
+                Color.rxWindow.opacity(0.68)
+            }
+        }
+        .overlay {
+            if presentation == .docked {
+                RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
+                    .strokeBorder(Color.rxHairline, lineWidth: 0.5)
+            }
+        }
         .onAppear {
             bridge.install()
             bridge.inlineApprovalActive = true
@@ -193,6 +305,234 @@ struct MacTerminalAIPanel: View {
                 assistant.targetScope = .hosts([context.machine.id])
             }
         }
+    }
+
+    // MARK: - Header & Controls
+
+    private var panelHeader: some View {
+        HStack(spacing: 8) {
+            if presentation == .floating {
+                // Leave breathing room for macOS traffic light buttons in transparent titlebar.
+                Color.clear.frame(width: 58, height: 1)
+            }
+
+            Image(systemName: "sparkles")
+                .foregroundStyle(Color.accentColor)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("SSH AI Copilot")
+                    .font(.rxBodyStrong)
+                if presentation == .floating || isExpanded {
+                    Text(context.displayName)
+                        .font(.caption2)
+                        .foregroundStyle(.rxInkSecondary)
+                }
+            }
+
+            Spacer(minLength: 4)
+
+            if presentation == .floating {
+                headerIconButton(
+                    floatingController.isAlwaysOnTop ? "pin.fill" : "pin",
+                    active: floatingController.isAlwaysOnTop,
+                    help: floatingController.isAlwaysOnTop
+                        ? String(localized: "Always on Top (On)")
+                        : String(localized: "Pin Window on Top")
+                ) {
+                    floatingController.isAlwaysOnTop.toggle()
+                }
+
+                if let onDockBack {
+                    headerIconButton("sidebar.trailing", help: String(localized: "Dock Back to Terminal")) {
+                        onDockBack()
+                    }
+                }
+            } else {
+                if let onToggleExpand {
+                    headerIconButton(
+                        isExpanded
+                            ? "arrow.down.right.and.arrow.up.left"
+                            : "arrow.up.left.and.arrow.down.right",
+                        active: isExpanded,
+                        help: isExpanded
+                            ? String(localized: "Restore Side Panel Width")
+                            : String(localized: "Expand Side Panel")
+                    ) {
+                        onToggleExpand()
+                    }
+                }
+
+                if let onPopOut {
+                    headerIconButton(
+                        "macwindow.on.rectangle",
+                        help: String(localized: "Pop Out into Floating Window")
+                    ) {
+                        onPopOut()
+                    }
+                }
+            }
+
+            headerIconButton("arrow.up.forward.app", help: String(localized: "Open in Full AI Assistant")) {
+                if presentation == .floating {
+                    close()
+                }
+                AppRouter.shared.route = .assistant
+            }
+
+            headerIconButton("square.and.pencil", help: String(localized: "New Conversation")) {
+                let scope: AssistantTargetScope = (context.remoteType == .machine && context.machine.isNotPlaceholder())
+                    ? .hosts([context.machine.id])
+                    : .all
+                assistant.createNewConversation(targetScope: scope)
+            }
+
+            if presentation == .docked {
+                Button(action: close) {
+                    Label("Close", rx: "xmark")
+                }
+                .buttonStyle(.rx(.plain, size: .small, iconOnly: true))
+                .help(String(localized: "Close AI Panel"))
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, presentation == .floating ? 12 : 10)
+        .padding(.bottom, 10)
+    }
+
+    private func headerIconButton(
+        _ systemImage: String,
+        active: Bool = false,
+        help: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(active ? Color.accentColor : Color.secondary)
+                .frame(width: 24, height: 22)
+                .background(
+                    active ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.05),
+                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                )
+        }
+        .buttonStyle(.plain)
+        .help(help)
+    }
+
+    private var subControlBar: some View {
+        HStack(spacing: 10) {
+            Toggle("Auto-attach terminal screen", isOn: $autoAttachScreenContext)
+                .toggleStyle(.checkbox)
+                .font(.caption)
+                .foregroundStyle(.rxInkSecondary)
+
+            Spacer(minLength: 4)
+
+            Button {
+                withAnimation(.spring(response: 0.26, dampingFraction: 0.85)) {
+                    showSSHOperations.toggle()
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "terminal")
+                        .font(.system(size: 10, weight: .semibold))
+                    Text(String(localized: "SSH Ops"))
+                        .font(.caption2.weight(.semibold))
+                }
+                .foregroundStyle(showSSHOperations ? Color.accentColor : Color.secondary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3.5)
+                .background(
+                    showSSHOperations ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.05),
+                    in: Capsule()
+                )
+            }
+            .buttonStyle(.plain)
+            .help(String(localized: "Show live SSH commands and output inline"))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+    }
+
+    private func liveSSHOperationStrip(_ op: AssistantActivitySummary.SSHOperation) -> some View {
+        HStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(Color.accentColor.opacity(0.28))
+                    .frame(width: 14, height: 14)
+                    .scaleEffect(livePulse ? 1.35 : 0.85)
+                    .opacity(livePulse ? 0.15 : 0.85)
+                    .onAppear {
+                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
+                            livePulse = true
+                        }
+                    }
+                    .onDisappear { livePulse = false }
+                Circle()
+                    .fill(Color.accentColor)
+                    .frame(width: 7, height: 7)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    Text(String(localized: "Running on SSH"))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                    if let firstHost = op.hosts.first {
+                        Text(firstHost)
+                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if let cmd = op.command, !cmd.isEmpty {
+                    Text("$ \(cmd)")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.rxInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.accentColor.opacity(0.08))
+    }
+
+    private var configureProviderState: some View {
+        VStack(spacing: 10) {
+            Spacer()
+            Image(systemName: "sparkles")
+                .font(.title2)
+                .foregroundStyle(Color.accentColor)
+            Text("Configure an AI Provider")
+                .font(.rxBodyStrong)
+            Text("Open Assistant in the sidebar to configure Apple Intelligence or a remote AI provider.")
+                .font(.caption)
+                .foregroundStyle(.rxInkSecondary)
+                .multilineTextAlignment(.center)
+            Button("Open Assistant") {
+                if presentation == .floating { close() }
+                AppRouter.shared.route = .assistant
+            }
+            .buttonStyle(.rxPrimary)
+            Spacer()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var emptyQuickActions: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            quickButton("Explain current screen & errors", "stethoscope",
+                        String(localized: "Analyze the current SSH terminal screen output, explain any errors or warnings, and give me the exact fix commands."))
+            quickButton("Check services & ports", "network",
+                        String(localized: "Give me a concise shell command to inspect listening ports and failed systemd services on this server."))
+            quickButton("Check disk & memory", "internaldrive",
+                        String(localized: "Help me inspect disk usage, large log directories, and top memory processes on this server."))
+            Spacer()
+        }
+        .padding(12)
     }
 
     private func quickButton(_ title: LocalizedStringKey, _ icon: String, _ prompt: String) -> some View {
@@ -266,5 +606,77 @@ struct MacTerminalAIPanel: View {
                 if toastMessage == message { toastMessage = nil }
             }
         }
+    }
+}
+
+// MARK: - Resizable Panel Divider
+
+struct MacPanelResizeHandle: View {
+    @Binding var width: Double
+    let minWidth: CGFloat
+    let maxWidth: CGFloat
+    let defaultWidth: CGFloat
+    var onDragBegan: (() -> Void)? = nil
+
+    @State private var isHovered = false
+    @State private var isDragging = false
+    @State private var cursorPushed = false
+    @State private var dragStartWidth: CGFloat?
+
+    private func syncCursor() {
+        let shouldShow = isHovered || isDragging
+        if shouldShow && !cursorPushed {
+            NSCursor.resizeLeftRight.push()
+            cursorPushed = true
+        } else if !shouldShow && cursorPushed {
+            NSCursor.pop()
+            cursorPushed = false
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Color.clear
+            Capsule()
+                .fill(isDragging ? Color.accentColor : (isHovered ? Color.primary.opacity(0.32) : Color.primary.opacity(0.10)))
+                .frame(width: isDragging || isHovered ? 3.5 : 2, height: isDragging || isHovered ? 48 : 28)
+                .animation(.easeOut(duration: 0.14), value: isHovered || isDragging)
+        }
+        .frame(width: 10)
+        .contentShape(Rectangle())
+        .onHover { hovering in
+            isHovered = hovering
+            syncCursor()
+        }
+        .onDisappear {
+            isHovered = false
+            isDragging = false
+            syncCursor()
+        }
+        .onTapGesture(count: 2) {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                width = Double(defaultWidth)
+            }
+        }
+        .gesture(
+            DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { value in
+                    if dragStartWidth == nil {
+                        dragStartWidth = CGFloat(width)
+                        isDragging = true
+                        syncCursor()
+                        onDragBegan?()
+                    }
+                    let base = dragStartWidth ?? CGFloat(width)
+                    let proposed = base - value.translation.width
+                    width = Double(min(maxWidth, max(minWidth, proposed)))
+                }
+                .onEnded { _ in
+                    dragStartWidth = nil
+                    isDragging = false
+                    syncCursor()
+                }
+        )
+        .help(String(localized: "Drag to resize · Double-click to reset"))
     }
 }

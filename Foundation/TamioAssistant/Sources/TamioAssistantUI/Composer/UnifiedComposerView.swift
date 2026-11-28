@@ -222,9 +222,41 @@ public struct UnifiedComposerView: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(approvalBorderColor, lineWidth: (hasApproval || isDropTargeted) ? 1.2 : 0.75)
+                    .strokeBorder(
+                        hasApproval
+                            ? approvalBorderColor
+                            : (isDropTargeted
+                                ? Color.accentColor
+                                : (isFocused ? Color.accentColor.opacity(0.45) : approvalBorderColor)),
+                        lineWidth: (hasApproval || isDropTargeted) ? 1.4 : (isFocused ? 1.0 : 0.75)
+                    )
             )
-            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.25 : 0.05), radius: 10, y: 2)
+            .overlay {
+                if isDropTargeted {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(Color.accentColor.opacity(0.08))
+                        .overlay {
+                            Label(String(localized: "Drop files or images to attach"), systemImage: "paperclip.badge.ellipsis")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.accentColor)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(.regularMaterial, in: Capsule())
+                        }
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
+            }
+            .shadow(
+                color: isFocused
+                    ? Color.accentColor.opacity(colorScheme == .dark ? 0.16 : 0.10)
+                    : Color.black.opacity(colorScheme == .dark ? 0.25 : 0.05),
+                radius: isFocused ? 14 : 10,
+                y: 2
+            )
+            .scaleEffect(isDropTargeted ? 1.01 : 1.0)
+            .animation(.spring(response: 0.24, dampingFraction: 0.82), value: isFocused)
+            .animation(.spring(response: 0.24, dampingFraction: 0.8), value: isDropTargeted)
         #endif
     }
 

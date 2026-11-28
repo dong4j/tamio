@@ -4,8 +4,9 @@
 //
 
 import MachineStatus
-import TamioModule
 import SwiftUI
+import TamioDesign
+import TamioModule
 
 /// The monitor's card grid. Two columns when there is room (Load, Processor,
 /// Memory, Disks on the left; Receive and Transmit, Network, Graphics on the right),
@@ -74,6 +75,9 @@ public struct MonitorFacts: View {
             .init("Uptime", value: RXFormat.duration(system.uptimeSec)),
             .init("Address", value: session.machine.remoteAddress, monospaced: true, redacted: redactAddress),
         ])
+        .padding(.horizontal, RX.Space.s4)
+        .padding(.vertical, RX.Space.s3)
+        .background(RXCardBackground(radius: RX.Radius.lg))
     }
 }
 
@@ -81,6 +85,9 @@ public struct MonitorFacts: View {
 public struct MonitorPlaceholder: View {
     @ObservedObject var session: MonitorSession
     let retry: (() -> Void)?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var wavePulse = false
 
     public init(session: MonitorSession, retry: (() -> Void)? = nil) {
         self.session = session
@@ -102,14 +109,35 @@ public struct MonitorPlaceholder: View {
                 EmptyStateView("Monitor closed", systemImage: "waveform.path.ecg")
             default:
                 VStack(spacing: RX.Space.s3) {
-                    ProgressView()
-                        .rxSpinner()
+                    ZStack {
+                        if !reduceMotion {
+                            Circle()
+                                .stroke(Color.rxAccent.opacity(0.35), lineWidth: 2)
+                                .frame(width: 48, height: 48)
+                                .scaleEffect(wavePulse ? 1.45 : 0.85)
+                                .opacity(wavePulse ? 0 : 0.85)
+                                .onAppear {
+                                    withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
+                                        wavePulse = true
+                                    }
+                                }
+                                .onDisappear { wavePulse = false }
+                        }
+                        Image(systemName: "waveform.path.ecg")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(.rxAccent)
+                            .frame(width: 44, height: 44)
+                            .background(Color.rxAccent.opacity(0.14), in: Circle())
+                    }
                     Text("Connecting…")
-                        .font(.rxBody)
+                        .font(.rxBodyStrong)
+                        .foregroundStyle(.rxInk)
+                    Text("Establishing SSH telemetry stream…")
+                        .font(.rxHelp)
                         .foregroundStyle(.rxInkSecondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(RX.Space.s6)
+                .padding(.vertical, 48)
             }
         }
         .rxCard()

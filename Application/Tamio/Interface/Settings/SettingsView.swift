@@ -269,6 +269,8 @@ private struct HostKeysRow: View {
 private struct MonitorSettings: View {
     @EnvironmentObject var store: TamioStore
     @ObservedObject private var live = LiveStatusCenter.shared
+    @AppStorage(HomeOverviewDashboard.enabledKey) private var showOverviewDashboard = true
+    @AppStorage(SSHFlightCoordinator.enabledKey) private var showSSHFlightAnimation = true
     private let intervals = [3, 5, 10, 15, 30, 60]
 
     var body: some View {
@@ -277,6 +279,16 @@ private struct MonitorSettings: View {
                 "Live server status",
                 description: "Every server with a password or key shows its load, CPU, memory, disk and traffic, over a connection of its own.",
                 isOn: $live.isEnabled
+            )
+            SwitchRow(
+                "Show fleet overview dashboard",
+                description: "Display a live summary dashboard with node counts, average CPU and memory, an interactive 3D region globe, and aggregated network traffic above the Home server cards.",
+                isOn: $showOverviewDashboard
+            )
+            SwitchRow(
+                "SSH flight route animation",
+                description: "Show a brief 3D Earth flight animation from your location to the server when connecting to a remote SSH terminal.",
+                isOn: $showSSHFlightAnimation
             )
             SwitchRow(
                 "Show server notes",

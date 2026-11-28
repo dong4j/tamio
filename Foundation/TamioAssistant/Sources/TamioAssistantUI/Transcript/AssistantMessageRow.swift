@@ -118,7 +118,7 @@ public struct UserMessageRow: View {
                             onRetry()
                         }
                     }
-                    .transition(.opacity)
+                    .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .trailing)))
                 }
                 #endif
             }
@@ -341,7 +341,7 @@ public struct AIMessageRow: View {
             #if os(macOS)
             if isHovered {
                 HStack(spacing: 4) {
-                    actionIcon(copied ? "checkmark" : "doc.on.doc", help: String(localized: "Copy")) {
+                    actionIcon(copied ? "checkmark" : "doc.on.doc", tint: copied ? .green : .secondary, help: String(localized: "Copy")) {
                         copyMarkdown()
                     }
                     if canMutate {
@@ -373,20 +373,22 @@ public struct AIMessageRow: View {
                         onViewRaw()
                     }
                 }
-                .transition(.opacity)
+                .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .leading)))
             }
             #endif
 
             Spacer(minLength: 0)
         }
         .frame(minHeight: 18)
+        .animation(.snappy(duration: 0.18), value: isHovered)
     }
 
-    private func actionIcon(_ systemImage: String, help: String, action: @escaping () -> Void) -> some View {
+    private func actionIcon(_ systemImage: String, tint: Color = .secondary, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(tint)
+                .contentTransition(.symbolEffect(.replace))
                 .frame(width: 24, height: 22)
                 .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
@@ -396,10 +398,10 @@ public struct AIMessageRow: View {
 
     private func copyMarkdown() {
         AssistantPasteboard.copy(message.trimmedText)
-        copied = true
+        withAnimation(.snappy(duration: 0.18)) { copied = true }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.5))
-            copied = false
+            withAnimation(.snappy(duration: 0.18)) { copied = false }
         }
     }
 }

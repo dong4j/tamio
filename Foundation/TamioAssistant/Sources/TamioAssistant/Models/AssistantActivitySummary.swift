@@ -49,6 +49,113 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
         }
     }
 
+    public struct SSHOperation: Identifiable, Equatable, Hashable, Sendable {
+        public let id: String
+        public let toolName: String
+        public let title: String
+        public let reason: String?
+        public let command: String?
+        public let sudo: Bool
+        public let hosts: [String]
+        public let status: AssistantToolExecutionStatus
+        public let durationMs: Int
+        public let output: String
+        public let isError: Bool
+
+        public init(
+            id: String,
+            toolName: String,
+            title: String,
+            reason: String?,
+            command: String?,
+            sudo: Bool,
+            hosts: [String],
+            status: AssistantToolExecutionStatus,
+            durationMs: Int,
+            output: String,
+            isError: Bool
+        ) {
+            self.id = id
+            self.toolName = toolName
+            self.title = title
+            self.reason = reason
+            self.command = command
+            self.sudo = sudo
+            self.hosts = hosts
+            self.status = status
+            self.durationMs = durationMs
+            self.output = output
+            self.isError = isError
+        }
+
+        public var isShellCommand: Bool {
+            Self.shellToolNames.contains(toolName)
+        }
+
+        public var outputLines: [String] {
+            let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return [] }
+            return trimmed.components(separatedBy: .newlines)
+        }
+
+        public static let shellToolNames: Set<String> = [
+            "run_command",
+            "start_command",
+            "poll_command",
+            "stop_command",
+            "run_snippet",
+        ]
+
+        public static func from(id: String, title: String, execution: AssistantToolExecution) -> SSHOperation {
+            let trimmedArgs = execution.displayArgumentsJSON.trimmingCharacters(in: .whitespacesAndNewlines)
+            let decoded = trimmedArgs.isEmpty
+                ? nil
+                : (try? JSONSerialization.jsonObject(with: Data(trimmedArgs.utf8), options: [.fragmentsAllowed])) as? [String: Any]
+
+            let command: String? = {
+                if let cmd = decoded?["command"] as? String, !cmd.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    return cmd.trimmingCharacters(in: .whitespacesAndNewlines)
+                }
+                if let snippet = decoded?["snippet"] as? String, !snippet.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    return String(localized: "snippet: \(snippet)")
+                }
+                if let jobID = decoded?["job_id"] as? String, !jobID.isEmpty {
+                    return "\(execution.toolName) \(jobID)"
+                }
+                return nil
+            }()
+
+            let sudo = (decoded?["sudo"] as? Bool) ?? false
+
+            let hosts: [String] = {
+                if !execution.targetHosts.isEmpty { return execution.targetHosts }
+                if let host = decoded?["host"] as? String, !host.isEmpty { return [host] }
+                if let list = decoded?["hosts"] as? [String], !list.isEmpty { return list }
+                if let targets = decoded?["targets"] as? [String: Any] {
+                    if let list = targets["hosts"] as? [String], !list.isEmpty { return list }
+                    if let group = targets["group"] as? String, !group.isEmpty { return ["#\(group)"] }
+                    if let tag = targets["tag"] as? String, !tag.isEmpty { return ["@\(tag)"] }
+                    if (targets["all"] as? Bool) == true { return [String(localized: "All Hosts")] }
+                }
+                return []
+            }()
+
+            return SSHOperation(
+                id: id,
+                toolName: execution.toolName,
+                title: title,
+                reason: execution.reason?.trimmingCharacters(in: .whitespacesAndNewlines),
+                command: command,
+                sudo: sudo,
+                hosts: hosts,
+                status: execution.status,
+                durationMs: execution.durationMs,
+                output: execution.output,
+                isError: execution.isError
+            )
+        }
+    }
+
     public struct InlineStep: Identifiable, Hashable, Sendable {
         public enum Kind: Hashable, Sendable {
             case thought
@@ -58,11 +165,13 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
         public let id: String
         public let kind: Kind
         public let text: String
+        public let operation: SSHOperation?
 
-        public init(id: String, kind: Kind, text: String) {
+        public init(id: String, kind: Kind, text: String, operation: SSHOperation? = nil) {
             self.id = id
             self.kind = kind
             self.text = text
+            self.operation = operation
         }
     }
 
@@ -145,9 +254,35 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
         return nil
     }
 
-    public var inlineSteps: [InlineStep] {
-        guard showsSteps else { return [] }
-        return steps.map { step in
+    /// Flattened trailing preview of the latest active thought (FlowDown ThinkingTile tail).
+    public var liveReasoningTail: String? {
+        guard isRunning else { return nil }
+        for step in steps.reversed() {
+            if case .thought(_, let text, _) = step {
+                let flattened = Self.singleLine(text)
+                guard !flattened.isEmpty else { continue }
+                if flattened.count > 96 {
+                    return "…" + String(flattened.suffix(96))
+                }
+                return flattened
+            }
+        }
+        return nil
+    }
+
+    /// All SSH/remote shell operations recorded in this activity summary.
+    public var sshOperations: [SSHOperation] {
+        steps.compactMap { step in
+            guard case .tool(let id, let title, let exec) = step else { return nil }
+            let op = SSHOperation.from(id: id, title: title, execution: exec)
+            return op.isShellCommand ? op : nil
+        }
+    }
+
+    /// Structured steps suitable for inline disclosure or SSH operation cards,
+    /// regardless of whether global `showsSteps` is enabled.
+    public var allInlineSteps: [InlineStep] {
+        steps.map { step in
             switch step {
             case .thought(let id, let text, _):
                 return InlineStep(id: id, kind: .thought, text: text)
@@ -158,13 +293,20 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
                 } else {
                     label = Self.singleLine(title)
                 }
+                let operation = SSHOperation.from(id: id, title: title, execution: exec)
                 return InlineStep(
                     id: id,
-                    kind: .call(status: exec.status, durationMs: exec.durationMs, hosts: exec.targetHosts),
-                    text: label
+                    kind: .call(status: exec.status, durationMs: exec.durationMs, hosts: operation.hosts),
+                    text: label,
+                    operation: operation
                 )
             }
         }
+    }
+
+    public var inlineSteps: [InlineStep] {
+        guard showsSteps else { return [] }
+        return allInlineSteps
     }
 
     public var title: String {
@@ -205,24 +347,37 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
 // MARK: - Transcript Entry Builder
 
 public nonisolated enum AssistantTranscriptBuilder {
-    /// Builds display entries from persisted messages plus live streaming state.
-    public static func buildEntries(
-        messages: [AssistantChatMessage],
-        isStreaming: Bool,
-        streamText: String,
-        streamReasoning: String,
-        streamThinkingDuration: TimeInterval,
-        activeToolStatus: String?,
-        showsInlineSteps: Bool,
-        streamingMessageID: UUID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
-    ) -> [AssistantTranscriptEntry] {
-        var entries: [AssistantTranscriptEntry] = []
-        var latestDay: Date?
+    public nonisolated struct SettledSnapshot: Sendable {
+        public let entries: [AssistantTranscriptEntry]
+        public let trailingSummary: AssistantActivitySummary?
+        public let latestDay: Date?
+    }
 
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm"
-        let dayKeyFormatter = DateFormatter()
-        dayKeyFormatter.dateFormat = "yyyy-MM-dd"
+    private static func formatDayKey(_ date: Date) -> String {
+        let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", comps.year ?? 0, comps.month ?? 0, comps.day ?? 0)
+    }
+
+    private static func formatDateTitle(_ date: Date) -> String {
+        let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        return String(
+            format: "%04d-%02d-%02d %02d:%02d",
+            comps.year ?? 0,
+            comps.month ?? 0,
+            comps.day ?? 0,
+            comps.hour ?? 0,
+            comps.minute ?? 0
+        )
+    }
+
+    /// Projects persisted messages once so streaming ticks can reuse the settled prefix in O(1).
+    public static func buildSettled(
+        messages: [AssistantChatMessage],
+        showsInlineSteps: Bool
+    ) -> SettledSnapshot {
+        var entries: [AssistantTranscriptEntry] = []
+        entries.reserveCapacity(messages.count + 4)
+        var latestDay: Date?
 
         func addDateSeparatorIfNeeded(_ date: Date) {
             if let latestDay, Calendar.current.isDate(date, inSameDayAs: latestDay) {
@@ -230,8 +385,8 @@ public nonisolated enum AssistantTranscriptBuilder {
             }
             latestDay = date
             entries.append(.dateSeparator(
-                id: dayKeyFormatter.string(from: date),
-                title: dateFormatter.string(from: date)
+                id: formatDayKey(date),
+                title: formatDateTitle(date)
             ))
         }
 
@@ -314,7 +469,57 @@ public nonisolated enum AssistantTranscriptBuilder {
             }
         }
 
-        // Fold live streaming reasoning / prose / activity reporting
+        return SettledSnapshot(entries: entries, trailingSummary: currentSummary, latestDay: latestDay)
+    }
+
+    /// Appends live streaming entries onto a cached `SettledSnapshot`.
+    public static func appendLive(
+        to settled: SettledSnapshot,
+        isStreaming: Bool,
+        streamText: String,
+        streamReasoning: String,
+        streamThinkingDuration: TimeInterval,
+        activeToolStatus: String?,
+        showsInlineSteps: Bool,
+        streamingMessageID: UUID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    ) -> [AssistantTranscriptEntry] {
+        var entries = settled.entries
+        var currentSummary = settled.trailingSummary
+        var latestDay = settled.latestDay
+
+        func addDateSeparatorIfNeeded(_ date: Date) {
+            if let latestDay, Calendar.current.isDate(date, inSameDayAs: latestDay) {
+                return
+            }
+            latestDay = date
+            entries.append(.dateSeparator(
+                id: formatDayKey(date),
+                title: formatDateTitle(date)
+            ))
+        }
+
+        func fold(step: AssistantActivitySummary.Step, at date: Date, anchorID: String, thinkingDuration: TimeInterval = 0) {
+            if currentSummary == nil {
+                addDateSeparatorIfNeeded(date)
+                currentSummary = AssistantActivitySummary(
+                    id: "activity.\(anchorID)",
+                    steps: [],
+                    thinkingDuration: 0,
+                    isRunning: false,
+                    showsSteps: showsInlineSteps
+                )
+            }
+            currentSummary?.steps.append(step)
+            currentSummary?.thinkingDuration += thinkingDuration
+        }
+
+        func flushSummary(running: Bool = false) {
+            guard var finished = currentSummary else { return }
+            finished.isRunning = running
+            entries.append(.activity(finished))
+            currentSummary = nil
+        }
+
         if isStreaming {
             let trimmedReasoning = streamReasoning.trimmingCharacters(in: .whitespacesAndNewlines)
             let trimmedProse = streamText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -333,7 +538,6 @@ public nonisolated enum AssistantTranscriptBuilder {
             }
 
             if !trimmedProse.isEmpty {
-                // Once prose starts streaming, close the preceding activity summary as settled.
                 flushSummary(running: false)
                 addDateSeparatorIfNeeded(Date())
                 let liveMessage = AssistantChatMessage(
@@ -354,6 +558,30 @@ public nonisolated enum AssistantTranscriptBuilder {
         }
 
         return entries
+    }
+
+    /// Builds display entries from persisted messages plus live streaming state.
+    public static func buildEntries(
+        messages: [AssistantChatMessage],
+        isStreaming: Bool,
+        streamText: String,
+        streamReasoning: String,
+        streamThinkingDuration: TimeInterval,
+        activeToolStatus: String?,
+        showsInlineSteps: Bool,
+        streamingMessageID: UUID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    ) -> [AssistantTranscriptEntry] {
+        let settled = buildSettled(messages: messages, showsInlineSteps: showsInlineSteps)
+        return appendLive(
+            to: settled,
+            isStreaming: isStreaming,
+            streamText: streamText,
+            streamReasoning: streamReasoning,
+            streamThinkingDuration: streamThinkingDuration,
+            activeToolStatus: activeToolStatus,
+            showsInlineSteps: showsInlineSteps,
+            streamingMessageID: streamingMessageID
+        )
     }
 }
 

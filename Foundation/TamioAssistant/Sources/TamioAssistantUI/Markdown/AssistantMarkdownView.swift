@@ -129,10 +129,23 @@ final class AssistantCodeBlockActionAdapter: CodeBlockActionProvider {
 // MARK: - Theme Builder (FlowDown ChatMarkdownView Proportions)
 
 public enum AssistantMarkdownTheme {
+    private struct CacheKey: Hashable {
+        let compact: Bool
+        let isDark: Bool
+    }
+
+    @MainActor
+    private static var cache: [CacheKey: MarkdownTheme] = [:]
+
     @MainActor
     public static func make(compact: Bool, colorScheme: ColorScheme) -> MarkdownTheme {
-        var theme = MarkdownTheme()
         let isDark = colorScheme == .dark
+        let key = CacheKey(compact: compact, isDark: isDark)
+        if let hit = cache[key] {
+            return hit
+        }
+
+        var theme = MarkdownTheme()
 
         #if canImport(AppKit) && !targetEnvironment(macCatalyst)
         let bodySize: CGFloat = compact ? 12.5 : 13.5
@@ -200,6 +213,7 @@ public enum AssistantMarkdownTheme {
         theme.spacings.general = compact ? 6 : 8
         theme.spacings.final = 0
         theme.table.cornerRadius = 8
+        cache[key] = theme
         return theme
     }
 }
@@ -223,6 +237,10 @@ private final class AssistantMarkdownContentCache {
     func content(for text: String, compact: Bool, colorScheme: ColorScheme, theme: MarkdownTheme) -> MarkdownContent {
         let key = Key(text: text, compact: compact, isDark: colorScheme == .dark)
         if let hit = storage[key] {
+            if let idx = order.firstIndex(of: key), idx != order.count - 1 {
+                order.remove(at: idx)
+                order.append(key)
+            }
             return hit
         }
         let built = MarkdownContent(markdown: text, theme: theme, isStreaming: false)
@@ -288,6 +306,16 @@ final class AssistantMarkdownCoordinator {
     var lastParsedText: String = ""
     var lastParseResult: MarkdownParser.ParseResult?
     var cachedWidth: CGFloat = 0
+    private var asyncParseTask: Task<Void, Never>?
+    private var parseGeneration: UInt64 = 0
+
+    /// Threshold beyond which streaming Markdown parsing moves off the main thread
+    /// to preserve 60/120fps scrolling during long tables and code blocks.
+    private static let asyncParseThreshold = 1_200
+
+    deinit {
+        asyncParseTask?.cancel()
+    }
 
     func configure(_ view: MarkdownStreamView, theme: MarkdownTheme, codeActions: AssistantMarkdownCodeActions) {
         view.theme = theme
@@ -353,6 +381,9 @@ final class AssistantMarkdownCoordinator {
         lastIsStreaming = isStreaming
 
         if !isStreaming {
+            asyncParseTask?.cancel()
+            asyncParseTask = nil
+            parseGeneration &+= 1
             let content = AssistantMarkdownContentCache.shared.content(
                 for: text,
                 compact: compact,
@@ -371,17 +402,58 @@ final class AssistantMarkdownCoordinator {
         if reuseParse != nil, !themeChanged, !streamingChanged {
             return
         }
-        let result = reuseParse ?? MarkdownParser().parse(parsedText)
-        let content = MarkdownContent(parserResult: result, theme: theme)
-        lastParsedText = parsedText
-        lastParseResult = result
 
-        if !identityChanged, !themeChanged, lastTheme != nil {
-            view.setContent(content)
-        } else {
-            view.setContentImmediately(content, theme: theme)
+        if let reuseParse {
+            let content = MarkdownContent(parserResult: reuseParse, theme: theme)
+            if !identityChanged, !themeChanged, lastTheme != nil {
+                view.setContent(content)
+            } else {
+                view.setContentImmediately(content, theme: theme)
+            }
+            lastTheme = theme
+            return
         }
-        lastTheme = theme
+
+        // Parse short streaming replies synchronously for immediate first-token response,
+        // and offload long replies onto a background task so layout never drops frames.
+        if parsedText.count < Self.asyncParseThreshold || lastTheme == nil || identityChanged {
+            asyncParseTask?.cancel()
+            asyncParseTask = nil
+            parseGeneration &+= 1
+            let result = MarkdownParser().parse(parsedText)
+            let content = MarkdownContent(parserResult: result, theme: theme)
+            lastParsedText = parsedText
+            lastParseResult = result
+            if !identityChanged, !themeChanged, lastTheme != nil {
+                view.setContent(content)
+            } else {
+                view.setContentImmediately(content, theme: theme)
+            }
+            lastTheme = theme
+        } else {
+            asyncParseTask?.cancel()
+            parseGeneration &+= 1
+            let generation = parseGeneration
+            let themeCopy = theme
+            let textToParse = parsedText
+            asyncParseTask = Task { [weak self, weak view] in
+                let result = await Task.detached(priority: .userInitiated) {
+                    MarkdownParser().parse(textToParse)
+                }.value
+                guard !Task.isCancelled,
+                      let self,
+                      let view,
+                      self.parseGeneration == generation,
+                      self.lastIsStreaming
+                else { return }
+                let content = MarkdownContent(parserResult: result, theme: themeCopy)
+                self.lastParsedText = textToParse
+                self.lastParseResult = result
+                self.lastTheme = themeCopy
+                view.setContent(content)
+                view.invalidateIntrinsicContentSize()
+            }
+        }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, for view: MarkdownStreamView) -> CGSize? {

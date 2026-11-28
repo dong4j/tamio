@@ -148,7 +148,9 @@ public final class ConversationSession {
     public let conversationID: UUID
     public let approvalGate = AssistantApprovalGate()
 
-    public private(set) var messages: [AssistantChatMessage]
+    public private(set) var messages: [AssistantChatMessage] {
+        didSet { messageRevision &+= 1 }
+    }
     public private(set) var streamText = ""
     public private(set) var streamReasoning = ""
     public private(set) var streamThinkingDuration: TimeInterval = 0
@@ -174,6 +176,12 @@ public final class ConversationSession {
     private var onDeviceSessionBox: AnyObject?
     private var onDeviceExchangeCount = 0
 
+    // Cached settled projection to avoid rescanning historical messages on every streaming token.
+    @ObservationIgnored private var messageRevision: Int = 0
+    @ObservationIgnored private var cachedSettledRevision: Int = -1
+    @ObservationIgnored private var cachedSettledShowsInlineSteps: Bool = false
+    @ObservationIgnored private var cachedSettledSnapshot: AssistantTranscriptBuilder.SettledSnapshot?
+
     public init(
         conversationID: UUID,
         messages: [AssistantChatMessage],
@@ -189,8 +197,25 @@ public final class ConversationSession {
     // MARK: - Transcript View Model Projection
 
     public func transcriptEntries(showsInlineSteps: Bool) -> [AssistantTranscriptEntry] {
-        AssistantTranscriptBuilder.buildEntries(
-            messages: messages,
+        let settled: AssistantTranscriptBuilder.SettledSnapshot
+        if let cached = cachedSettledSnapshot,
+           cachedSettledRevision == messageRevision,
+           cachedSettledShowsInlineSteps == showsInlineSteps
+        {
+            settled = cached
+        } else {
+            let built = AssistantTranscriptBuilder.buildSettled(
+                messages: messages,
+                showsInlineSteps: showsInlineSteps
+            )
+            cachedSettledSnapshot = built
+            cachedSettledRevision = messageRevision
+            cachedSettledShowsInlineSteps = showsInlineSteps
+            settled = built
+        }
+
+        return AssistantTranscriptBuilder.appendLive(
+            to: settled,
             isStreaming: isStreaming,
             streamText: streamText,
             streamReasoning: streamReasoning,
@@ -199,6 +224,41 @@ public final class ConversationSession {
             showsInlineSteps: showsInlineSteps,
             streamingMessageID: liveStreamMessageID
         )
+    }
+
+    /// Most recent running SSH/remote-shell operation in this conversation, if any.
+    public var activeSSHOperation: AssistantActivitySummary.SSHOperation? {
+        for msg in messages.reversed() {
+            guard msg.role == .toolCall,
+                  let exec = msg.toolExecution,
+                  exec.isRunning
+            else { continue }
+            let op = AssistantActivitySummary.SSHOperation.from(
+                id: "tool.\(msg.id.uuidString)",
+                title: msg.text.isEmpty ? exec.toolName : msg.text,
+                execution: exec
+            )
+            if op.isShellCommand { return op }
+        }
+        return nil
+    }
+
+    /// Recent SSH/remote-shell operations in this session (newest last) for terminal visibility.
+    public func recentSSHOperations(limit: Int = 6) -> [AssistantActivitySummary.SSHOperation] {
+        var ops: [AssistantActivitySummary.SSHOperation] = []
+        for msg in messages.reversed() {
+            guard msg.role == .toolCall, let exec = msg.toolExecution else { continue }
+            let op = AssistantActivitySummary.SSHOperation.from(
+                id: "tool.\(msg.id.uuidString)",
+                title: msg.text.isEmpty ? exec.toolName : msg.text,
+                execution: exec
+            )
+            if op.isShellCommand {
+                ops.append(op)
+                if ops.count >= limit { break }
+            }
+        }
+        return ops.reversed()
     }
 
     // MARK: - Message Mutations
@@ -844,10 +904,23 @@ public final class ConversationSession {
         messages: [LLMConversationTurn],
         tools: [LLMToolSchema]
     ) async throws -> LLMResponseTurn {
-        let textEmitter = BalancedEmitter(duration: 0.28, frequency: 30) { [weak self] chunk in
+        let reasoningEmitter = BalancedEmitter(duration: 0.24, frequency: 18, adaptiveToLength: true) { [weak self] chunk in
             Task { @MainActor [weak self] in
                 guard let self, self.isStreaming else { return }
                 self.activeToolStatus = nil
+                if self.thinkingStartInstant == nil {
+                    self.thinkingStartInstant = .now
+                }
+                self.streamReasoning += chunk
+                self.updateThinkingDuration()
+            }
+        }
+
+        let textEmitter = BalancedEmitter(duration: 0.28, frequency: 24, adaptiveToLength: true) { [weak self] chunk in
+            Task { @MainActor [weak self] in
+                guard let self, self.isStreaming else { return }
+                self.activeToolStatus = nil
+                self.updateThinkingDuration()
                 self.streamText += chunk
             }
         }
@@ -859,25 +932,19 @@ public final class ConversationSession {
                 systemPrompt: systemPrompt,
                 messages: messages,
                 tools: tools,
-                onReasoningDelta: { @MainActor [weak self] delta in
-                    guard let self else { return }
-                    self.activeToolStatus = nil
-                    if self.thinkingStartInstant == nil {
-                        self.thinkingStartInstant = .now
-                    }
-                    self.streamReasoning += delta
-                    self.updateThinkingDuration()
+                onReasoningDelta: { delta in
+                    await reasoningEmitter.add(delta)
                 },
                 onTextDelta: { delta in
-                    await MainActor.run { [weak self] in
-                        self?.updateThinkingDuration()
-                    }
+                    await reasoningEmitter.flushAndWait()
                     await textEmitter.add(delta)
                 }
             )
+            await reasoningEmitter.flushAndWait()
             await textEmitter.flushAndWait()
             return turn
         } catch {
+            await reasoningEmitter.cancel()
             await textEmitter.cancel()
             throw error
         }

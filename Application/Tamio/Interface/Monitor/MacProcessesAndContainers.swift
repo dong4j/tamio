@@ -33,6 +33,9 @@ struct MacProcessesTab: View {
     @State private var search = ""
     @State private var sort: SortKey = .cpu
     @State private var loading = false
+    @State private var hoveredPID: Int?
+    @State private var actionToast: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var displayed: [ProcessRow] {
         let filtered = search.isEmpty ? rows : rows.filter {
@@ -92,6 +95,7 @@ struct MacProcessesTab: View {
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(displayed.prefix(80)) { row in
+                            let isRowHovered = hoveredPID == row.id
                             HStack(spacing: 10) {
                                 Text("\(row.id)")
                                     .font(.caption.monospacedDigit())
@@ -102,36 +106,66 @@ struct MacProcessesTab: View {
                                     .foregroundStyle(.rxInkSecondary)
                                     .lineLimit(1)
                                     .frame(width: 84, alignment: .leading)
-                                Text(String(format: "%.1f%%", row.cpu))
-                                    .font(.caption.weight(.medium).monospacedDigit())
-                                    .foregroundStyle(row.cpu >= 50 ? .orange : .rxInk)
-                                    .frame(width: 58, alignment: .trailing)
-                                Text(String(format: "%.1f%%", row.mem))
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(.rxInkSecondary)
-                                    .frame(width: 58, alignment: .trailing)
+
+                                VStack(alignment: .trailing, spacing: 3) {
+                                    Text(String(format: "%.1f%%", row.cpu))
+                                        .font(.caption.weight(.medium).monospacedDigit())
+                                        .foregroundStyle(row.cpu >= 50 ? .orange : .rxInk)
+                                        .contentTransition(.numericText())
+                                    UsageBar(fraction: min(1, row.cpu / 100), color: row.cpu >= 50 ? .rxWarning : .rxAccent, height: 3)
+                                }
+                                .frame(width: 58, alignment: .trailing)
+
+                                VStack(alignment: .trailing, spacing: 3) {
+                                    Text(String(format: "%.1f%%", row.mem))
+                                        .font(.caption.monospacedDigit())
+                                        .foregroundStyle(.rxInkSecondary)
+                                        .contentTransition(.numericText())
+                                    UsageBar(fraction: min(1, row.mem / 100), color: .rxSeries2, height: 3)
+                                }
+                                .frame(width: 58, alignment: .trailing)
+
                                 Text(row.command)
                                     .font(.caption.monospaced())
                                     .lineLimit(1)
+                                    .help(row.command)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Menu {
                                     Button("Send SIGTERM (kill)") { Task { await signal(pid: row.id, force: false) } }
                                     Button("Force Kill (kill -9)", role: .destructive) { Task { await signal(pid: row.id, force: true) } }
                                 } label: {
                                     Image(systemName: "ellipsis.circle")
-                                        .foregroundStyle(.rxInkSecondary)
+                                        .foregroundStyle(isRowHovered ? .rxInk : .rxInkSecondary)
                                 }
                                 .menuStyle(.borderlessButton)
                                 .frame(width: 72, alignment: .trailing)
                             }
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
+                            .background(isRowHovered ? Color.rxRowHover.opacity(0.65) : Color.clear)
+                            .onHover { hovering in
+                                withAnimation(.easeOut(duration: 0.12)) {
+                                    hoveredPID = hovering ? row.id : (hoveredPID == row.id ? nil : hoveredPID)
+                                }
+                            }
                             Divider().opacity(0.35)
                         }
                     }
+                    .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86), value: sort)
                 }
             }
             .rxCard()
+        }
+        .overlay(alignment: .top) {
+            if let actionToast {
+                Text(actionToast)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Color.accentColor, in: Capsule())
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
         }
         .task(id: session.id) {
             while !Task.isCancelled {
@@ -163,6 +197,14 @@ struct MacProcessesTab: View {
     private func signal(pid: Int, force: Bool) async {
         let flag = force ? "-9" : "-15"
         _ = await session.run("kill \(flag) \(pid)", timeout: 10)
+        let msg = force ? String(localized: "Sent SIGKILL to PID \(pid)") : String(localized: "Sent SIGTERM to PID \(pid)")
+        withAnimation(.snappy) { actionToast = msg }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.8))
+            withAnimation(.snappy) {
+                if actionToast == msg { actionToast = nil }
+            }
+        }
         await refresh()
     }
 }
@@ -183,6 +225,8 @@ struct MacContainersTab: View {
     @State private var containers: [ContainerRow] = []
     @State private var loading = false
     @State private var unavailable = false
+    @State private var busyIDs: Set<String> = []
+    @State private var hoveredID: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -217,22 +261,26 @@ struct MacContainersTab: View {
                     .rxCard()
             } else {
                 LazyVStack(spacing: 10) {
-                    ForEach(containers) { item in
+                    ForEach(Array(containers.enumerated()), id: \.element.id) { index, item in
                         let running = item.state.lowercased() == "running"
+                        let isBusy = busyIDs.contains(item.id)
+                        let isHovered = hoveredID == item.id
                         HStack(spacing: 12) {
-                            Circle()
-                                .fill(running ? Color.green : Color.orange)
-                                .frame(width: 8, height: 8)
+                            RXLivePulseDot(color: running ? .green : .orange, size: 8, isActive: running)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.name)
                                     .font(.rxBodyStrong)
                                 Text("\(item.image) · \(item.status)")
                                     .font(.caption)
                                     .foregroundStyle(.rxInkSecondary)
-                                    .lineLimit(1)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()
-                            if running {
+                            if isBusy {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .padding(.horizontal, 8)
+                            } else if running {
                                 Button("Restart") { Task { await runDocker("restart", id: item.id) } }
                                     .buttonStyle(.rx)
                                 Button("Stop") { Task { await runDocker("stop", id: item.id) } }
@@ -244,6 +292,17 @@ struct MacContainersTab: View {
                         }
                         .padding(12)
                         .rxCard()
+                        .overlay(
+                            RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
+                                .strokeBorder(isHovered ? (running ? Color.green.opacity(0.32) : Color.orange.opacity(0.32)) : Color.clear, lineWidth: 1)
+                                .allowsHitTesting(false)
+                        )
+                        .rxRise(index)
+                        .onHover { hovering in
+                            withAnimation(.easeOut(duration: 0.14)) {
+                                hoveredID = hovering ? item.id : (hoveredID == item.id ? nil : hoveredID)
+                            }
+                        }
                     }
                 }
             }
@@ -278,6 +337,8 @@ struct MacContainersTab: View {
     }
 
     private func runDocker(_ action: String, id: String) async {
+        busyIDs.insert(id)
+        defer { busyIDs.remove(id) }
         _ = await session.run("docker \(action) \(id)", timeout: 20)
         await refresh()
     }

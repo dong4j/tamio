@@ -167,9 +167,8 @@ struct MacChartsDashboard: View {
         VStack(alignment: .leading, spacing: RX.Space.s4) {
             // Live status strip
             HStack(spacing: 10) {
-                Circle()
-                    .fill(!model.isPaused && session.phase == .connected ? Color.green : Color.orange)
-                    .frame(width: 7, height: 7)
+                let active = !model.isPaused && session.phase == .connected
+                RXLivePulseDot(color: active ? .green : .orange, size: 7, isActive: active)
                 Text(model.isPaused ? String(localized: "Paused") : String(localized: "Live"))
                     .font(.rxBodyStrong)
                 if !model.samples.isEmpty {
@@ -178,6 +177,7 @@ struct MacChartsDashboard: View {
                     Text(String(localized: "\(model.samples.count) samples"))
                         .font(.rxHelp.monospacedDigit())
                         .foregroundStyle(.rxInkSecondary)
+                        .contentTransition(.numericText())
                 }
                 Text("·")
                     .foregroundStyle(.rxInkTertiary)
@@ -352,6 +352,9 @@ private struct MacAnimatedChartCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedDate: Date?
     @State private var drawProgress: CGFloat = 0
+    @State private var isHovered = false
+
+    private var accentTint: Color { series.first?.color ?? .accentColor }
 
     private var allPoints: [MacChartPoint] { series.flatMap(\.points) }
     private var latestSampleID: Int { allPoints.last?.id ?? 0 }
@@ -494,12 +497,19 @@ private struct MacAnimatedChartCard: View {
         }
         .padding(14)
         .rxCard()
+        .overlay(
+            RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
+                .strokeBorder(isHovered ? accentTint.opacity(0.32) : Color.clear, lineWidth: 1)
+                .allowsHitTesting(false)
+        )
         .opacity(appeared || reduceMotion ? 1 : 0)
-        .offset(y: appeared || reduceMotion ? 0 : 12)
+        .offset(y: appeared || reduceMotion ? (isHovered && !reduceMotion ? -1.5 : 0) : 12)
         .animation(
             reduceMotion ? nil : .spring(response: 0.48, dampingFraction: 0.85).delay(Double(cardIndex) * 0.05),
             value: appeared
         )
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHovered)
+        .onHover { isHovered = $0 }
         .onAppear {
             if reduceMotion {
                 drawProgress = 1

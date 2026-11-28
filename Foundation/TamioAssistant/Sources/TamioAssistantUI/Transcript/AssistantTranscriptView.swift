@@ -22,12 +22,17 @@ public struct AssistantTranscriptView: View {
     public let maxReadingWidth: CGFloat?
     public let horizontalPadding: CGFloat
     public let bottomPadding: CGFloat
+    public let defaultExpandSSHOperations: Bool
     public let codeActions: AssistantMarkdownCodeActions
     public let onRefillComposer: ((String, [AssistantAttachment]) -> Void)?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var activeTraceSummaryID: String?
     @State private var rawMessageText: String?
     @State private var isPinnedToBottom = true
+    @State private var pendingScrollTask: Task<Void, Never>?
+    @State private var lastStreamScrollAt: ContinuousClock.Instant = .now - .seconds(1)
+    @State private var jumpPulse = false
 
     public init(
         assistant: ServerAssistant,
@@ -36,6 +41,7 @@ public struct AssistantTranscriptView: View {
         maxReadingWidth: CGFloat? = 780,
         horizontalPadding: CGFloat = 18,
         bottomPadding: CGFloat = 24,
+        defaultExpandSSHOperations: Bool = false,
         codeActions: AssistantMarkdownCodeActions = .none,
         onRefillComposer: ((String, [AssistantAttachment]) -> Void)? = nil
     ) {
@@ -45,6 +51,7 @@ public struct AssistantTranscriptView: View {
         self.maxReadingWidth = maxReadingWidth
         self.horizontalPadding = horizontalPadding
         self.bottomPadding = bottomPadding
+        self.defaultExpandSSHOperations = defaultExpandSSHOperations
         self.codeActions = codeActions
         self.onRefillComposer = onRefillComposer
     }
@@ -96,45 +103,63 @@ public struct AssistantTranscriptView: View {
                 #endif
                 .onChange(of: session.conversationID) { _, _ in
                     isPinnedToBottom = true
-                    scrollToBottom(proxy, animated: false)
+                    scrollToBottom(proxy, animated: false, throttled: false)
                 }
                 .onChange(of: session.messages.count) { _, _ in
                     if isPinnedToBottom {
-                        scrollToBottom(proxy, animated: true)
+                        scrollToBottom(proxy, animated: !reduceMotion, throttled: false)
                     }
                 }
                 .onChange(of: session.isStreaming) { _, streaming in
                     if streaming && isPinnedToBottom {
-                        scrollToBottom(proxy, animated: true)
+                        scrollToBottom(proxy, animated: !reduceMotion, throttled: false)
                     }
                 }
                 .onChange(of: session.streamText.count) { _, _ in
                     if session.isStreaming && isPinnedToBottom {
-                        scrollToBottom(proxy, animated: false)
+                        scrollToBottom(proxy, animated: false, throttled: true)
                     }
                 }
                 .onChange(of: session.streamReasoning.count) { _, _ in
                     if session.isStreaming && isPinnedToBottom {
-                        scrollToBottom(proxy, animated: false)
+                        scrollToBottom(proxy, animated: false, throttled: true)
                     }
                 }
                 .onChange(of: session.activeToolStatus) { _, _ in
                     if session.isStreaming && isPinnedToBottom {
-                        scrollToBottom(proxy, animated: true)
+                        scrollToBottom(proxy, animated: !reduceMotion, throttled: true)
                     }
                 }
                 .onChange(of: session.pendingAgentModeReason) { _, reason in
                     if reason != nil && isPinnedToBottom {
-                        scrollToBottom(proxy, animated: true)
+                        scrollToBottom(proxy, animated: !reduceMotion, throttled: false)
                     }
+                }
+                .onDisappear {
+                    pendingScrollTask?.cancel()
+                    pendingScrollTask = nil
                 }
 
                 if !isPinnedToBottom && !entries.isEmpty {
                     Button {
                         isPinnedToBottom = true
-                        scrollToBottom(proxy, animated: true)
+                        scrollToBottom(proxy, animated: !reduceMotion, throttled: false)
                     } label: {
-                        HStack(spacing: 5) {
+                        HStack(spacing: 6) {
+                            if session.isStreaming {
+                                Circle()
+                                    .fill(Color.accentColor)
+                                    .frame(width: 6, height: 6)
+                                    .scaleEffect(jumpPulse && !reduceMotion ? 1.25 : 0.85)
+                                    .opacity(jumpPulse && !reduceMotion ? 1 : 0.45)
+                                    .onAppear {
+                                        guard !reduceMotion else { return }
+                                        withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
+                                            jumpPulse = true
+                                        }
+                                    }
+                                    .onDisappear { jumpPulse = false }
+                            }
                             Image(systemName: "arrow.down")
                                 .font(.caption2.weight(.bold))
                             if session.isStreaming {
@@ -143,19 +168,23 @@ public struct AssistantTranscriptView: View {
                             }
                         }
                         .foregroundStyle(.primary)
-                        .padding(.horizontal, 11)
+                        .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(.regularMaterial, in: Capsule())
                         .overlay(
-                            Capsule().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+                            Capsule().strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.6)
                         )
-                        .shadow(color: Color.black.opacity(0.08), radius: 6, y: 2)
+                        .shadow(color: Color.black.opacity(0.12), radius: 8, y: 3)
                     }
                     .buttonStyle(.plain)
-                    .padding(.bottom, 10)
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                    .padding(.bottom, 12)
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .scale(scale: 0.86)).combined(with: .move(edge: .bottom)),
+                        removal: .opacity.combined(with: .scale(scale: 0.9))
+                    ))
                 }
             }
+            .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.82), value: isPinnedToBottom)
         }
         .sheet(isPresented: Binding(
             get: { activeTraceSummaryID != nil },
@@ -213,7 +242,10 @@ public struct AssistantTranscriptView: View {
         case .activity(let summary):
             ActivitySummaryRow(
                 summary: summary,
-                compact: compact
+                compact: compact,
+                defaultExpandSSHOperations: defaultExpandSSHOperations,
+                onInsertCommand: codeActions.onInsertShellCommand,
+                onRunCommand: codeActions.onRunShellCommand
             ) {
                 activeTraceSummaryID = summary.id
             }
@@ -318,16 +350,38 @@ public struct AssistantTranscriptView: View {
         )
     }
 
-    private func scrollToBottom(_ proxy: ScrollViewProxy, animated: Bool) {
-        Task { @MainActor in
+    private func scrollToBottom(_ proxy: ScrollViewProxy, animated: Bool, throttled: Bool) {
+        if throttled {
+            let elapsed = lastStreamScrollAt.duration(to: .now)
+            if elapsed < .milliseconds(90) {
+                if pendingScrollTask == nil {
+                    pendingScrollTask = Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(90))
+                        guard !Task.isCancelled, isPinnedToBottom else {
+                            pendingScrollTask = nil
+                            return
+                        }
+                        lastStreamScrollAt = .now
+                        proxy.scrollTo("transcript-bottom-sentinel", anchor: .bottom)
+                        pendingScrollTask = nil
+                    }
+                }
+                return
+            }
+            lastStreamScrollAt = .now
+        }
+        pendingScrollTask?.cancel()
+        pendingScrollTask = Task { @MainActor in
             await Task.yield()
+            guard !Task.isCancelled else { return }
             if animated {
-                withAnimation(.easeOut(duration: 0.2)) {
+                withAnimation(.easeOut(duration: 0.22)) {
                     proxy.scrollTo("transcript-bottom-sentinel", anchor: .bottom)
                 }
             } else {
                 proxy.scrollTo("transcript-bottom-sentinel", anchor: .bottom)
             }
+            pendingScrollTask = nil
         }
     }
 }

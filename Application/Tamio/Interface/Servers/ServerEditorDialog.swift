@@ -30,6 +30,8 @@ struct ServerDraft: Equatable {
     var label = ""
     var group = ""
     var tags = ""
+    /// Explicit ISO 3166 alpha-2 region code override; `nil` auto-detects from label/host/group/tags/IP.
+    var regionCode: String?
     var port = "22"
     var username = ""
     var credential: Credential = .password
@@ -65,6 +67,7 @@ struct ServerEditorDialog: View {
     @State private var showsAdvanced = false
     @State private var connecting = false
     @State private var addsKey = false
+    @State private var detectingRegion = false
     @State private var addressError: String?
     @State private var credentialsError: String?
     @FocusState private var addressFocused: Bool
@@ -192,6 +195,67 @@ struct ServerEditorDialog: View {
                 TextField("prod, tokyo", text: $draft.tags)
                     .textFieldStyle(.rx)
                     .disableAutocorrection(true)
+            }
+            row("Region") {
+                HStack(spacing: RX.Space.s2) {
+                    Picker("Region", selection: $draft.regionCode) {
+                        Text(autoRegionLabel).tag(String?.none)
+                        Divider()
+                        ForEach(RDMachine.commonRegionCodes, id: \.self) { code in
+                            Text(regionOptionTitle(for: code)).tag(String?.some(code))
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(maxWidth: 230, alignment: .leading)
+
+                    Button(action: detectRegionFromIP) {
+                        if detectingRegion {
+                            ProgressView()
+                                .controlSize(.small)
+                                .frame(width: 14, height: 14)
+                        } else {
+                            Label("Detect from IP", rx: "location.magnifyingglass")
+                        }
+                    }
+                    .buttonStyle(.rx(iconOnly: true))
+                    .disabled(trimmedAddress.isEmpty || detectingRegion)
+                    .help(String(localized: "Detect region from server IP"))
+                }
+            }
+        }
+    }
+
+    /// Live preview of what auto-detection finds from the draft's label, address, group, or tags.
+    private var autoRegionLabel: String {
+        var preview = RDMachine(
+            remoteAddress: trimmedAddress,
+            name: draft.label.trimmingCharacters(in: .whitespaces).isEmpty ? trimmedAddress : draft.label,
+            group: draft.group.trimmingCharacters(in: .whitespaces)
+        )
+        preview.tags = draft.tags.split(separator: ",").map(String.init)
+        if let code = preview.detectedRegionCode {
+            return "\(String(localized: "Auto")) · \(regionOptionTitle(for: code))"
+        }
+        return String(localized: "Auto")
+    }
+
+    private func regionOptionTitle(for code: String) -> String {
+        let flag = RDMachine.flag(for: code) ?? ""
+        let name = Locale.current.localizedString(forRegionCode: code) ?? code
+        return flag.isEmpty ? name : "\(flag) \(name)"
+    }
+
+    private func detectRegionFromIP() {
+        let host = trimmedAddress
+        guard !host.isEmpty, !detectingRegion else { return }
+        detectingRegion = true
+        Task {
+            let detected = await MachineGeoLocator.shared.lookupRegionCode(for: host)
+            await MainActor.run {
+                detectingRegion = false
+                if let detected {
+                    draft.regionCode = detected
+                }
             }
         }
     }
@@ -545,6 +609,7 @@ struct ServerEditorDialog: View {
         draft.port = read.remotePort.isEmpty ? "22" : read.remotePort
         draft.group = read.group
         draft.tags = read.tags.joined(separator: ", ")
+        draft.regionCode = read.regionCode
         draft.comment = read.comment
         draft.startFolder = read.startsInHomeFolder ? "" : read.fileTransferLoginPath
         draft.startupSnippet = read.startupSnippet
@@ -634,6 +699,7 @@ struct ServerEditorDialog: View {
         target.name = draft.label.trimmingCharacters(in: .whitespaces).isEmpty ? trimmedAddress : draft.label
         target.group = draft.group.trimmingCharacters(in: .whitespaces)
         target.tags = draft.tags.split(separator: ",").map(String.init)
+        target.regionCode = draft.regionCode
         target.comment = draft.comment
         target.fileTransferLoginPath = draft.startFolder.trimmingCharacters(in: .whitespaces)
         target.startupSnippet = draft.startupSnippet
@@ -665,6 +731,13 @@ struct ServerEditorDialog: View {
         }
         store.machineGroup.insert(target)
         loaded = draft
+        if target.regionCode == nil, target.detectedRegionCode == nil {
+            let savedID = target.id
+            let targetStore = store
+            Task {
+                await MachineGeoLocator.shared.resolveAndPersistIfNeeded(machineID: savedID, in: targetStore)
+            }
+        }
         return target
     }
 

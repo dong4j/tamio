@@ -130,6 +130,7 @@ final class AppRouter: ObservableObject {
         }
         TerminalManager.shared.createSession(withMachineObject: machineObject, force: force) { [weak self] context in
             guard let self, force || self.opensAutomatically else { return }
+            SSHFlightCoordinator.shared.launch(for: machineObject, contextID: context.id)
             self.route = .terminal(context.id)
         }
     }
@@ -141,6 +142,7 @@ final class AppRouter: ObservableObject {
         guard machineObject.isNotPlaceholder() else { return }
         manager.createSession(withMachineObject: machineObject, force: true) { [weak self] context in
             context.initialCommand = initialCommand
+            SSHFlightCoordinator.shared.launch(for: machineObject, contextID: context.id)
             self?.route = .terminal(context.id)
         }
     }

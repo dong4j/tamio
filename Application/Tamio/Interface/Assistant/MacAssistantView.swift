@@ -33,12 +33,15 @@ struct MacAssistantView: View {
     @State private var inputText = ""
     @State private var pendingAttachments: [AssistantAttachment] = []
     @State private var showHistorySidebar = true
+    @AppStorage("sb.moe.tamio.assistantHistoryWidth") private var historySidebarWidth: Double = 248
     @State private var showProvidersSheet = false
     @State private var showSkillsSheet = false
     @State private var showHostScopePopover = false
     @State private var historySearch = ""
     @State private var matchedSearchIDs: Set<UUID>?
     @State private var toastMessage: String?
+    @Namespace private var scopePillNamespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Dialog states
     @State private var renamingConversation: AssistantConversation?
@@ -89,13 +92,16 @@ struct MacAssistantView: View {
         HStack(spacing: 0) {
             if showHistorySidebar {
                 conversationSidebar
-                    .frame(width: 244)
-                Divider()
+                    .frame(width: min(340, max(204, CGFloat(historySidebarWidth))))
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+
+                AssistantSidebarDivider(width: $historySidebarWidth, minWidth: 204, maxWidth: 340, defaultWidth: 248)
             }
 
             mainChatColumn
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86), value: showHistorySidebar)
         .overlay(alignment: .top) {
             if let toastMessage {
                 Text(toastMessage)
@@ -181,10 +187,15 @@ struct MacAssistantView: View {
                     .foregroundStyle(.rxInk)
                 Spacer()
                 Button {
-                    assistant.createNewConversation()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                        assistant.createNewConversation()
+                    }
                 } label: {
                     Image(systemName: "square.and.pencil")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(.rxInkSecondary)
+                        .frame(width: 26, height: 24)
+                        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .help("New Conversation")
@@ -193,16 +204,38 @@ struct MacAssistantView: View {
             .padding(.top, 14)
             .padding(.bottom, 8)
 
-            TextField("Search titles & messages", text: $historySearch)
-                .textFieldStyle(.roundedBorder)
-                .controlSize(.small)
-                .padding(.horizontal, 10)
-                .padding(.bottom, 8)
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.rxInkTertiary)
+                TextField("Search titles & messages", text: $historySearch)
+                    .textFieldStyle(.plain)
+                    .font(.caption)
+                if !historySearch.isEmpty {
+                    Button {
+                        withAnimation(.easeOut(duration: 0.14)) { historySearch = "" }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.rxInkTertiary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 6)
+            .background(Color.rxSurfaceSunken.opacity(0.8), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(Color.rxHairline, lineWidth: 0.5)
+            )
+            .padding(.horizontal, 10)
+            .padding(.bottom, 10)
 
-            Divider()
+            Hairline()
 
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 10) {
+                LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(historySections) { section in
                         VStack(alignment: .leading, spacing: 3) {
                             Text(section.title)
@@ -212,7 +245,30 @@ struct MacAssistantView: View {
                                 .padding(.top, 2)
 
                             ForEach(section.conversations) { conv in
-                                sidebarConversationRow(conv)
+                                MacConversationSidebarRow(
+                                    conversation: conv,
+                                    isSelected: conv.id == assistant.activeConversationID,
+                                    isRunning: assistant.executingConversationIDs.contains(conv.id),
+                                    needsApproval: bridge.hasPendingApproval(for: conv.id),
+                                    onSelect: {
+                                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) {
+                                            assistant.selectConversation(conv.id)
+                                        }
+                                    },
+                                    onTogglePin: {
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.85)) {
+                                            assistant.togglePin(conv.id)
+                                        }
+                                    },
+                                    onDelete: {
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.85)) {
+                                            assistant.deleteConversation(conv.id)
+                                        }
+                                    }
+                                )
+                                .contextMenu {
+                                    conversationContextMenuItems(for: conv)
+                                }
                             }
                         }
                     }
@@ -220,53 +276,7 @@ struct MacAssistantView: View {
                 .padding(8)
             }
         }
-    }
-
-    private func sidebarConversationRow(_ conv: AssistantConversation) -> some View {
-        let isSelected = conv.id == assistant.activeConversationID
-        let isRunning = assistant.executingConversationIDs.contains(conv.id)
-        let needsApproval = bridge.hasPendingApproval(for: conv.id)
-
-        return Button {
-            assistant.selectConversation(conv.id)
-        } label: {
-            HStack(spacing: 7) {
-                if conv.isPinned {
-                    Image(systemName: "pin.fill")
-                        .font(.system(size: 9))
-                        .foregroundStyle(.orange)
-                }
-                if !conv.icon.isEmpty {
-                    Text(conv.icon)
-                        .font(.system(size: 12))
-                }
-                Text(conv.title)
-                    .font(.system(size: 12.5, weight: isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? .primary : .secondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 4)
-                if isRunning {
-                    ProgressView().controlSize(.mini)
-                }
-                if needsApproval {
-                    Image(systemName: "checkmark.shield.fill")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.orange)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(
-                isSelected ? Color.accentColor.opacity(0.14) : Color.clear,
-                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .contextMenu {
-            conversationContextMenuItems(for: conv)
-        }
+        .background(Color.rxSurface.opacity(0.28))
     }
 
     @ViewBuilder
@@ -330,18 +340,22 @@ struct MacAssistantView: View {
 
     private var mainChatColumn: some View {
         VStack(spacing: 0) {
-            topHeaderBar
-            Divider()
-
-            if assistant.isReadyToChat {
-                scopeAndSkillsBar
-                Divider()
+            VStack(spacing: 0) {
+                topHeaderBar
+                if assistant.isReadyToChat {
+                    scopeAndSkillsBar
+                }
             }
+            .background(Color.rxSurface.opacity(0.24))
+
+            Hairline()
 
             if !assistant.isReadyToChat {
                 setupRequiredView
+                    .transition(.opacity)
             } else if !hasContent {
                 emptyChatView
+                    .transition(.opacity.combined(with: .scale(scale: 0.99)))
             } else {
                 AssistantTranscriptView(
                     assistant: assistant,
@@ -350,6 +364,7 @@ struct MacAssistantView: View {
                     maxReadingWidth: 820,
                     horizontalPadding: 22,
                     bottomPadding: 20,
+                    defaultExpandSSHOperations: assistant.inlineActivityStepsEnabled,
                     codeActions: AssistantMarkdownCodeActions(
                         onSaveSnippet: { code, lang in
                             saveSnippet(code: code, language: lang)
@@ -361,6 +376,8 @@ struct MacAssistantView: View {
                         pendingAttachments = attachments
                     }
                 )
+                .id(activeConversation.id)
+                .transition(.opacity)
             }
 
             if assistant.isReadyToChat {
@@ -386,12 +403,15 @@ struct MacAssistantView: View {
                 .padding(.bottom, 14)
             }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: hasContent)
     }
 
     private var topHeaderBar: some View {
         HStack(spacing: 10) {
             Button {
-                withAnimation(.snappy(duration: 0.2)) { showHistorySidebar.toggle() }
+                withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                    showHistorySidebar.toggle()
+                }
             } label: {
                 Image(systemName: "sidebar.left")
                     .font(.system(size: 13, weight: .medium))
@@ -402,6 +422,28 @@ struct MacAssistantView: View {
             providerAndModelMenu
 
             Spacer()
+
+            Button {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.85)) {
+                    assistant.inlineActivityStepsEnabled.toggle()
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "terminal")
+                        .font(.system(size: 10.5, weight: .semibold))
+                    Text(String(localized: "Inline Steps"))
+                        .font(.caption.weight(.medium))
+                }
+                .foregroundStyle(assistant.inlineActivityStepsEnabled ? Color.accentColor : Color.secondary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(
+                    assistant.inlineActivityStepsEnabled ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.05),
+                    in: Capsule()
+                )
+            }
+            .buttonStyle(.plain)
+            .help(String(localized: "Show thinking and SSH tool operations inline"))
 
             Button {
                 showSkillsSheet = true
@@ -431,7 +473,7 @@ struct MacAssistantView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)
-        .padding(.bottom, 10)
+        .padding(.bottom, assistant.isReadyToChat ? 6 : 10)
     }
 
     private var providerAndModelMenu: some View {
@@ -488,16 +530,24 @@ struct MacAssistantView: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(Color.accentColor)
                 Text(assistant.activeProviderLabel)
                     .font(.rxBodyStrong)
+                    .foregroundStyle(.rxInk)
                 let model = assistant.activeModelLabel()
                 if !model.isEmpty {
-                    Text("· \(model)")
-                        .font(.rxHelp)
+                    Text(model)
+                        .font(.caption2.weight(.medium))
                         .foregroundStyle(.rxInkSecondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.primary.opacity(0.06), in: Capsule())
                 }
             }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
@@ -589,19 +639,29 @@ struct MacAssistantView: View {
     }
 
     private func scopePill(title: String, icon: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                action()
+            }
+        } label: {
             HStack(spacing: 4) {
                 Image(systemName: icon)
                     .font(.system(size: 10, weight: .semibold))
                 Text(title)
                     .font(.caption.weight(.medium))
             }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(
-                selected ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.05),
-                in: Capsule()
-            )
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4.5)
+            .background {
+                if selected {
+                    Capsule()
+                        .fill(Color.accentColor.opacity(0.18))
+                        .overlay(Capsule().strokeBorder(Color.accentColor.opacity(0.32), lineWidth: 0.6))
+                        .matchedGeometryEffect(id: "assistant-scope-pill", in: scopePillNamespace)
+                } else {
+                    Capsule().fill(Color.primary.opacity(0.05))
+                }
+            }
             .foregroundStyle(selected ? Color.accentColor : Color.secondary)
         }
         .buttonStyle(.plain)
@@ -610,9 +670,15 @@ struct MacAssistantView: View {
     private var setupRequiredView: some View {
         VStack(spacing: 14) {
             Spacer()
-            Image(systemName: "sparkles")
-                .font(.system(size: 38))
-                .foregroundStyle(Color.accentColor)
+            ZStack {
+                Circle()
+                    .fill(Color.accentColor.opacity(0.14))
+                    .frame(width: 72, height: 72)
+                Image(systemName: "sparkles")
+                    .font(.system(size: 32, weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+            }
+            .rxPop()
             Text("Configure an AI Provider")
                 .font(.title3.bold())
             Text("Connect OpenAI, Anthropic Claude, Gemini, DeepSeek, Ollama, or enable Apple Intelligence to manage your SSH servers with live metrics and approval-gated MCP tools.")
@@ -629,54 +695,97 @@ struct MacAssistantView: View {
 
     private var emptyChatView: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                Spacer(minLength: 28)
-                Image(systemName: "sparkles")
-                    .font(.system(size: 34))
-                    .foregroundStyle(Color.accentColor)
-                Text("Tamio AI Fleet Assistant")
-                    .font(.title2.bold())
-                Text("Inspect live metrics, diagnose services, and run approval-gated commands across your servers.")
-                    .font(.subheadline)
-                    .foregroundStyle(.rxInkSecondary)
+            VStack(spacing: 22) {
+                Spacer(minLength: 32)
+                VStack(spacing: 10) {
+                    ZStack {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [Color.accentColor.opacity(0.24), Color.accentColor.opacity(0.02)],
+                                    center: .center,
+                                    startRadius: 6,
+                                    endRadius: 40
+                                )
+                            )
+                            .frame(width: 76, height: 76)
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 30, weight: .medium))
+                            .foregroundStyle(Color.accentColor)
+                    }
+                    .rxPop()
 
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                    quickPromptButton("Fleet Health Check", "CPU, memory, disk & load across servers", "heart.text.square",
-                                      "Run a fleet health check across my servers: summarize CPU, memory, disk usage, load average, and flag any anomalies.")
-                    quickPromptButton("Batch Disk & Log Audit", "Large dirs, journalctl & Docker space", "internaldrive",
-                                      "Check disk usage across my servers and find the largest directories, systemd journal size, and reclaimable Docker space.")
-                    quickPromptButton("Docker Fleet Audit", "Exited, restarting & unhealthy containers", "shippingbox",
-                                      "Check Docker containers across my servers and highlight any exited, restarting, or unhealthy containers.")
-                    quickPromptButton("Security & SSH Baseline", "Open ports, SSH policy & failed logins", "lock.shield",
-                                      "Audit open listening ports, SSH authentication policy, and recent failed login attempts across my servers.")
+                    Text("Tamio AI Fleet Assistant")
+                        .font(.title2.bold())
+                        .rxRise(0)
+
+                    Text("Inspect live metrics, diagnose services, and run approval-gated commands across your servers.")
+                        .font(.subheadline)
+                        .foregroundStyle(.rxInkSecondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 480)
+                        .rxRise(1)
+
+                    if !store.machineGroup.machines.isEmpty {
+                        HStack(spacing: 6) {
+                            Circle().fill(Color.green).frame(width: 6, height: 6)
+                            Text(scopedCountLabel)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.rxInkSecondary)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color.primary.opacity(0.05), in: Capsule())
+                        .rxRise(2)
+                    }
                 }
-                .frame(maxWidth: 680)
+
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                    MacQuickPromptCard(
+                        title: "Fleet Health Check",
+                        subtitle: "CPU, memory, disk & load across servers",
+                        icon: "heart.text.square",
+                        tint: .green
+                    ) {
+                        activeSession.send("Run a fleet health check across my servers: summarize CPU, memory, disk usage, load average, and flag any anomalies.")
+                    }
+                    .rxRise(2)
+
+                    MacQuickPromptCard(
+                        title: "Batch Disk & Log Audit",
+                        subtitle: "Large dirs, journalctl & Docker space",
+                        icon: "internaldrive",
+                        tint: .orange
+                    ) {
+                        activeSession.send("Check disk usage across my servers and find the largest directories, systemd journal size, and reclaimable Docker space.")
+                    }
+                    .rxRise(3)
+
+                    MacQuickPromptCard(
+                        title: "Docker Fleet Audit",
+                        subtitle: "Exited, restarting & unhealthy containers",
+                        icon: "shippingbox",
+                        tint: .blue
+                    ) {
+                        activeSession.send("Check Docker containers across my servers and highlight any exited, restarting, or unhealthy containers.")
+                    }
+                    .rxRise(4)
+
+                    MacQuickPromptCard(
+                        title: "Security & SSH Baseline",
+                        subtitle: "Open ports, SSH policy & failed logins",
+                        icon: "lock.shield",
+                        tint: .purple
+                    ) {
+                        activeSession.send("Audit open listening ports, SSH authentication policy, and recent failed login attempts across my servers.")
+                    }
+                    .rxRise(5)
+                }
+                .frame(maxWidth: 700)
             }
             .padding(24)
             .frame(maxWidth: .infinity)
         }
-    }
-
-    private func quickPromptButton(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey, _ icon: String, _ prompt: String) -> some View {
-        Button {
-            activeSession.send(prompt)
-        } label: {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 24)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.rxBodyStrong).foregroundStyle(.rxInk)
-                    Text(subtitle).font(.rxHelp).foregroundStyle(.rxInkSecondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(12)
-            .rxCard()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     // MARK: - Attachments & Snippets
@@ -714,6 +823,227 @@ struct MacAssistantView: View {
             try? await Task.sleep(for: .seconds(1.8))
             withAnimation(.snappy) {
                 if toastMessage == message { toastMessage = nil }
+            }
+        }
+    }
+}
+
+// MARK: - Sidebar Row, Divider & Quick Prompt Card
+
+private struct MacConversationSidebarRow: View {
+    let conversation: AssistantConversation
+    let isSelected: Bool
+    let isRunning: Bool
+    let needsApproval: Bool
+    let onSelect: () -> Void
+    let onTogglePin: () -> Void
+    let onDelete: () -> Void
+
+    @State private var isHovered = false
+    @State private var runningPulse = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Capsule()
+                .fill(isSelected ? Color.accentColor : Color.clear)
+                .frame(width: 3, height: isSelected ? 18 : 6)
+                .animation(.spring(response: 0.25, dampingFraction: 0.8), value: isSelected)
+
+            Button(action: onSelect) {
+                HStack(spacing: 7) {
+                    if conversation.isPinned {
+                        Image(systemName: "pin.fill")
+                            .font(.system(size: 9))
+                            .foregroundStyle(.orange)
+                    }
+                    if !conversation.icon.isEmpty {
+                        Text(conversation.icon)
+                            .font(.system(size: 12))
+                    }
+                    Text(conversation.title)
+                        .font(.system(size: 12.5, weight: isSelected ? .semibold : .regular))
+                        .foregroundStyle(isSelected ? .primary : .secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 4)
+                    if isRunning {
+                        Circle()
+                            .fill(Color.accentColor)
+                            .frame(width: 6, height: 6)
+                            .scaleEffect(runningPulse ? 1.3 : 0.75)
+                            .opacity(runningPulse ? 1 : 0.4)
+                            .onAppear {
+                                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
+                                    runningPulse = true
+                                }
+                            }
+                            .onDisappear { runningPulse = false }
+                    }
+                    if needsApproval {
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.orange)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isHovered && !isRunning {
+                HStack(spacing: 2) {
+                    Button(action: onTogglePin) {
+                        Image(systemName: conversation.isPinned ? "pin.slash" : "pin")
+                            .font(.system(size: 9.5, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 20, height: 20)
+                            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .help(conversation.isPinned ? String(localized: "Unpin") : String(localized: "Pin"))
+
+                    Button(action: onDelete) {
+                        Image(systemName: "trash")
+                            .font(.system(size: 9.5, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 20, height: 20)
+                            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .help(String(localized: "Delete"))
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            }
+        }
+        .padding(.leading, 4)
+        .padding(.trailing, 8)
+        .padding(.vertical, 7)
+        .background(
+            isSelected
+                ? Color.accentColor.opacity(0.14)
+                : (isHovered ? Color.primary.opacity(0.05) : Color.clear),
+            in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+        )
+        .contentShape(Rectangle())
+        .onHover { hovering in
+            withAnimation(.easeOut(duration: 0.14)) { isHovered = hovering }
+        }
+    }
+}
+
+private struct AssistantSidebarDivider: View {
+    @Binding var width: Double
+    let minWidth: CGFloat
+    let maxWidth: CGFloat
+    let defaultWidth: CGFloat
+
+    @State private var isHovered = false
+    @State private var isDragging = false
+    @State private var cursorPushed = false
+    @State private var startWidth: CGFloat?
+
+    private func syncCursor() {
+        let shouldShow = isHovered || isDragging
+        if shouldShow && !cursorPushed {
+            NSCursor.resizeLeftRight.push()
+            cursorPushed = true
+        } else if !shouldShow && cursorPushed {
+            NSCursor.pop()
+            cursorPushed = false
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Rectangle()
+                .fill(isDragging ? Color.accentColor.opacity(0.6) : (isHovered ? Color.primary.opacity(0.22) : Color.rxHairline))
+                .frame(width: isDragging || isHovered ? 2 : 1)
+                .animation(.easeOut(duration: 0.14), value: isHovered || isDragging)
+        }
+        .frame(width: 7)
+        .contentShape(Rectangle())
+        .onHover { hovering in
+            isHovered = hovering
+            syncCursor()
+        }
+        .onDisappear {
+            isHovered = false
+            isDragging = false
+            syncCursor()
+        }
+        .onTapGesture(count: 2) {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                width = Double(defaultWidth)
+            }
+        }
+        .gesture(
+            DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { value in
+                    if startWidth == nil {
+                        startWidth = CGFloat(width)
+                        isDragging = true
+                        syncCursor()
+                    }
+                    let proposed = (startWidth ?? CGFloat(width)) + value.translation.width
+                    width = Double(min(maxWidth, max(minWidth, proposed)))
+                }
+                .onEnded { _ in
+                    startWidth = nil
+                    isDragging = false
+                    syncCursor()
+                }
+        )
+    }
+}
+
+private struct MacQuickPromptCard: View {
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    let icon: String
+    let tint: Color
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 11) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 30, height: 30)
+                    .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.rxBodyStrong)
+                        .foregroundStyle(.rxInk)
+                    Text(subtitle)
+                        .font(.rxHelp)
+                        .foregroundStyle(.rxInkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 4)
+
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.rxInkTertiary)
+                    .opacity(isHovered ? 1 : 0)
+                    .offset(x: isHovered ? 0 : -4, y: isHovered ? 0 : 4)
+            }
+            .padding(13)
+            .rxCard()
+            .overlay(
+                RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
+                    .strokeBorder(isHovered ? tint.opacity(0.38) : Color.clear, lineWidth: 1)
+            )
+            .offset(y: isHovered ? -1.5 : 0)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering in
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.8)) {
+                isHovered = hovering
             }
         }
     }

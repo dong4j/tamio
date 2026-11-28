@@ -315,3 +315,64 @@ private final class StubTool: AssistantTool, @unchecked Sendable {
     #expect(ToolArgumentLabel.words(of: "repoURL") == "Repo URL")
     #expect(ToolArgumentLabel.text(for: "proxy_command") == String(localized: "ProxyCommand"))
 }
+
+@Test func sshOperation_extractsCommandHostsAndLiveTail() {
+    let exec = AssistantToolExecution(
+        callID: "c-ssh",
+        toolName: "run_command",
+        argumentsJSON: #"{"command":"df -h / && uptime","sudo":true,"targets":{"hosts":["iStore"]}}"#,
+        reason: "Check router disk usage",
+        output: "Filesystem Size Used\n/dev/root 2G 900M",
+        status: .succeeded,
+        targetHosts: ["iStore"],
+        durationMs: 420
+    )
+    let op = AssistantActivitySummary.SSHOperation.from(id: "tool.1", title: "Run Command", execution: exec)
+    #expect(op.isShellCommand)
+    #expect(op.command == "df -h / && uptime")
+    #expect(op.sudo)
+    #expect(op.hosts == ["iStore"])
+    #expect(op.outputLines.count == 2)
+
+    let summary = AssistantActivitySummary(
+        id: "activity.live",
+        steps: [
+            .thought(id: "t1", text: "Line one\nChecking tailscale status on router", duration: 2),
+            .tool(id: "tool.1", title: "Run Command", execution: exec),
+        ],
+        thinkingDuration: 2,
+        isRunning: true,
+        showsSteps: false
+    )
+    #expect(summary.sshOperations.count == 1)
+    #expect(summary.liveReasoningTail?.contains("Checking tailscale status") == true)
+    #expect(summary.allInlineSteps.count == 2)
+}
+
+@Test func transcriptBuilder_settledPlusLiveMatchesBuildEntries() {
+    let msgs: [AssistantChatMessage] = [
+        AssistantChatMessage(role: .user, text: "Check nginx"),
+        AssistantChatMessage(role: .assistant, text: "Nginx is active."),
+    ]
+    let full = AssistantTranscriptBuilder.buildEntries(
+        messages: msgs,
+        isStreaming: true,
+        streamText: "Checking logs now",
+        streamReasoning: "Let's inspect journalctl",
+        streamThinkingDuration: 1.5,
+        activeToolStatus: nil,
+        showsInlineSteps: false
+    )
+    let settled = AssistantTranscriptBuilder.buildSettled(messages: msgs, showsInlineSteps: false)
+    let incremental = AssistantTranscriptBuilder.appendLive(
+        to: settled,
+        isStreaming: true,
+        streamText: "Checking logs now",
+        streamReasoning: "Let's inspect journalctl",
+        streamThinkingDuration: 1.5,
+        activeToolStatus: nil,
+        showsInlineSteps: false
+    )
+    #expect(full.count == incremental.count)
+    #expect(full.map(\.id) == incremental.map(\.id))
+}

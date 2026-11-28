@@ -9,9 +9,11 @@
 //
 
 import MachineStatusView
+import SwiftUI
+import TamioAssistant
+import TamioDesign
 import TamioModule
 import TamioTerminal
-import SwiftUI
 
 struct TerminalPage: View {
     @ObservedObject var context: TerminalManager.Context
@@ -19,17 +21,63 @@ struct TerminalPage: View {
 
     @State private var interfaceToken = UUID()
     @StateObject private var findState = TerminalFindState()
+    @ObservedObject private var floatingAI = MacTerminalAIFloatingController.shared
+    @ObservedObject private var flightCoordinator = SSHFlightCoordinator.shared
+    @State private var assistant = ServerAssistant.shared
     @Environment(\.isActivePage) private var isActive
     /// The snippets panel beside the terminal, shown or hidden for every terminal.
     @AppStorage(TerminalSnippetPanel.shownKey) private var snippetsShown = false
+    @AppStorage(MacTerminalAIPanel.widthStorageKey) private var aiPanelWidth: Double = Double(MacTerminalAIPanel.defaultWidth)
     @State private var aiPanelShown = false
+    @State private var aiPanelExpanded = false
+    @State private var pageWidth: CGFloat = 1100
+
+    private var isAIPoppedOutHere: Bool {
+        floatingAI.isPoppedOut(for: context.id)
+    }
+
+    private var maxDockedAIWidth: CGFloat {
+        max(500, min(860, pageWidth * 0.72))
+    }
+
+    private var effectiveAIWidth: CGFloat {
+        if aiPanelExpanded {
+            return max(560, min(840, pageWidth * 0.66))
+        }
+        return min(maxDockedAIWidth, max(MacTerminalAIPanel.minWidth, CGFloat(aiPanelWidth)))
+    }
+
+    /// Shows a non-intrusive live banner over the terminal while AI runs an SSH command on this host.
+    private var liveSSHOperationForTerminal: AssistantActivitySummary.SSHOperation? {
+        guard let op = assistant.activeSession.activeSSHOperation else { return nil }
+        if context.remoteType == .machine, context.machine.isNotPlaceholder() {
+            if op.hosts.isEmpty || op.hosts.contains(context.machine.name) || op.hosts.contains(String(localized: "All Hosts")) {
+                return op
+            }
+            return nil
+        }
+        return aiPanelShown || isAIPoppedOutHere ? op : nil
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: RX.Space.s3) {
+        HStack(alignment: .top, spacing: 0) {
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     if context.closed {
                         disconnectedBanner
+                    }
+                    if let activeOp = liveSSHOperationForTerminal {
+                        TerminalLiveAIBanner(operation: activeOp) {
+                            if isAIPoppedOutHere {
+                                floatingAI.focusFloatingWindow()
+                            } else {
+                                withAnimation(.snappy(duration: 0.22)) {
+                                    aiPanelShown = true
+                                    snippetsShown = false
+                                }
+                            }
+                        }
+                        .transition(.move(edge: .top).combined(with: .opacity))
                     }
                     ZStack(alignment: .topTrailing) {
                         surface
@@ -39,7 +87,17 @@ struct TerminalPage: View {
                                 .padding(12)
                                 .transition(.opacity.combined(with: .move(edge: .top)))
                         }
+                        if let flight = flightCoordinator.activeFlights[context.id] {
+                            SSHFlightOverlayView(flight: flight) {
+                                withAnimation(.easeOut(duration: 0.28)) {
+                                    flightCoordinator.dismiss(contextID: context.id)
+                                }
+                            }
+                            .transition(.opacity.combined(with: .scale(scale: 1.02)))
+                            .zIndex(2)
+                        }
                     }
+                    .animation(.easeOut(duration: 0.28), value: flightCoordinator.activeFlights[context.id]?.id)
                 }
                 // No backdrop of our own: Ghostty paints its background with
                 // `background-opacity`, so a translucent terminal shows the window
@@ -50,15 +108,60 @@ struct TerminalPage: View {
                 TerminalStatusBar(context: context)
                     .frame(height: RX.Space.s6)
             }
-            if aiPanelShown {
-                MacTerminalAIPanel(context: context) { aiPanelShown = false }
-                    .frame(width: MacTerminalAIPanel.width)
-                    .padding(.bottom, RX.Space.s6)
-                    .transition(.move(edge: .trailing).combined(with: .opacity)
-                        .animation(.spring(response: 0.3, dampingFraction: 0.9)))
+            .frame(minWidth: 260, maxWidth: .infinity)
+
+            if aiPanelShown && !isAIPoppedOutHere {
+                MacPanelResizeHandle(
+                    width: $aiPanelWidth,
+                    minWidth: MacTerminalAIPanel.minWidth,
+                    maxWidth: maxDockedAIWidth,
+                    defaultWidth: MacTerminalAIPanel.defaultWidth,
+                    onDragBegan: {
+                        if aiPanelExpanded {
+                            aiPanelWidth = Double(effectiveAIWidth)
+                            aiPanelExpanded = false
+                        }
+                    }
+                )
+                .padding(.bottom, RX.Space.s6)
+
+                MacTerminalAIPanel(
+                    context: context,
+                    presentation: .docked,
+                    isExpanded: aiPanelExpanded,
+                    availableWidth: effectiveAIWidth,
+                    onToggleExpand: {
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                            aiPanelExpanded.toggle()
+                        }
+                    },
+                    onPopOut: {
+                        withAnimation(.snappy(duration: 0.22)) {
+                            aiPanelShown = false
+                            aiPanelExpanded = false
+                        }
+                        floatingAI.popOut(context: context) {
+                            withAnimation(.snappy(duration: 0.24)) {
+                                aiPanelShown = true
+                                snippetsShown = false
+                            }
+                        }
+                    },
+                    close: {
+                        withAnimation(.snappy(duration: 0.2)) {
+                            aiPanelShown = false
+                            aiPanelExpanded = false
+                        }
+                    }
+                )
+                .frame(width: effectiveAIWidth)
+                .padding(.bottom, RX.Space.s6)
+                .transition(.move(edge: .trailing).combined(with: .opacity)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.9)))
             } else if snippetsShown {
                 TerminalSnippetPanel(context: context) { snippetsShown = false }
                     .frame(width: TerminalSnippetPanel.width)
+                    .padding(.leading, RX.Space.s3)
                     .padding(.bottom, RX.Space.s6)
                     // Only the panel moves: the terminal takes its new width at
                     // once, not frame by frame, so its text never stutters.
@@ -66,6 +169,10 @@ struct TerminalPage: View {
                         .animation(.spring(response: 0.3, dampingFraction: 0.9)))
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            if abs(width - pageWidth) > 1 { pageWidth = width }
+        }
+        .animation(.spring(response: 0.28, dampingFraction: 0.86), value: liveSSHOperationForTerminal?.id)
         .padding(.horizontal, RX.Space.s6)
         .padding(.top, RX.Space.s3)
         .pageChrome()
@@ -113,8 +220,16 @@ struct TerminalPage: View {
             .keyboardShortcut("f", modifiers: .command)
             .help(String(localized: "Find in terminal (⌘F)"))
             Toggle(isOn: Binding(
-                get: { aiPanelShown },
+                get: { aiPanelShown || isAIPoppedOutHere },
                 set: { next in
+                    if isAIPoppedOutHere {
+                        if next {
+                            floatingAI.focusFloatingWindow()
+                        } else {
+                            floatingAI.closeFloatingWindow(redock: false)
+                        }
+                        return
+                    }
                     withAnimation(.snappy(duration: 0.2)) {
                         aiPanelShown = next
                         if next { snippetsShown = false }
@@ -189,6 +304,67 @@ struct TerminalPage: View {
         .frame(height: 36)
         // Over the terminal, which is light in Light mode on glass.
         .background(Color.primary.opacity(0.1))
+    }
+}
+
+/// Non-intrusive live banner above the SSH terminal while AI executes a remote command.
+private struct TerminalLiveAIBanner: View {
+    let operation: AssistantActivitySummary.SSHOperation
+    let onInspect: () -> Void
+    @State private var pulse = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(Color.accentColor.opacity(0.32))
+                    .frame(width: 14, height: 14)
+                    .scaleEffect(pulse ? 1.35 : 0.85)
+                    .opacity(pulse ? 0.15 : 0.85)
+                    .onAppear {
+                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
+                            pulse = true
+                        }
+                    }
+                    .onDisappear { pulse = false }
+                Circle()
+                    .fill(Color.accentColor)
+                    .frame(width: 7, height: 7)
+            }
+
+            Image(systemName: "sparkles")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+
+            Text(String(localized: "AI running on SSH:"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.rxInk)
+
+            if let cmd = operation.command, !cmd.isEmpty {
+                Text("$ \(cmd)")
+                    .font(.system(size: 11.5, design: .monospaced))
+                    .foregroundStyle(.rxInkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let reason = operation.reason, !reason.isEmpty {
+                Text(reason)
+                    .font(.caption)
+                    .foregroundStyle(.rxInkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            Button(String(localized: "Inspect"), action: onInspect)
+                .font(.caption2.weight(.semibold))
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Color.accentColor.opacity(0.14), in: Capsule())
+        }
+        .padding(.horizontal, RX.Space.s3)
+        .padding(.vertical, 7)
+        .background(Color.accentColor.opacity(0.12))
     }
 }
 
