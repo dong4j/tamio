@@ -142,7 +142,7 @@ struct MacProcessesTab: View {
                             }
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(isRowHovered ? Color.rxRowHover.opacity(0.65) : Color.clear)
+                            .background(isRowHovered ? Color.rxRowHover.opacity(0.65) : Color.clear, in: Rectangle())
                             .onHover { hovering in
                                 withAnimation(.easeOut(duration: 0.12)) {
                                     hoveredPID = hovering ? row.id : (hoveredPID == row.id ? nil : hoveredPID)

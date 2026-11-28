@@ -180,7 +180,8 @@ struct MacAssistantView: View {
     // MARK: - Conversation History Sidebar (Time-Bucketed)
 
     private var conversationSidebar: some View {
-        VStack(spacing: 0) {
+        let sidebarBackground: Color = Color.rxSurface.opacity(0.28)
+        return VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Text("Conversations")
                     .font(.rxBodyStrong)
@@ -188,7 +189,7 @@ struct MacAssistantView: View {
                 Spacer()
                 Button {
                     withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
-                        assistant.createNewConversation()
+                        _ = assistant.createNewConversation()
                     }
                 } label: {
                     Image(systemName: "square.and.pencil")
@@ -276,7 +277,7 @@ struct MacAssistantView: View {
                 .padding(8)
             }
         }
-        .background(Color.rxSurface.opacity(0.28))
+        .background(sidebarBackground)
     }
 
     @ViewBuilder
@@ -339,14 +340,15 @@ struct MacAssistantView: View {
     // MARK: - Main Chat Column
 
     private var mainChatColumn: some View {
-        VStack(spacing: 0) {
+        let headerBackground: Color = Color.rxSurface.opacity(0.24)
+        return VStack(spacing: 0) {
             VStack(spacing: 0) {
                 topHeaderBar
                 if assistant.isReadyToChat {
                     scopeAndSkillsBar
                 }
             }
-            .background(Color.rxSurface.opacity(0.24))
+            .background(headerBackground)
 
             Hairline()
 

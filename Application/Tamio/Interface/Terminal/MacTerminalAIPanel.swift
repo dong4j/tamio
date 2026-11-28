@@ -455,7 +455,8 @@ struct MacTerminalAIPanel: View {
     }
 
     private func liveSSHOperationStrip(_ op: AssistantActivitySummary.SSHOperation) -> some View {
-        HStack(spacing: 8) {
+        let stripBackground: Color = Color.accentColor.opacity(0.08)
+        return HStack(spacing: 8) {
             ZStack {
                 Circle()
                     .fill(Color.accentColor.opacity(0.28))
@@ -496,7 +497,7 @@ struct MacTerminalAIPanel: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color.accentColor.opacity(0.08))
+        .background(stripBackground)
     }
 
     private var configureProviderState: some View {

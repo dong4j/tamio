@@ -314,7 +314,8 @@ private struct TerminalLiveAIBanner: View {
     @State private var pulse = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        let bannerBackground: Color = Color.accentColor.opacity(0.12)
+        return HStack(spacing: 8) {
             ZStack {
                 Circle()
                     .fill(Color.accentColor.opacity(0.32))
@@ -364,7 +365,7 @@ private struct TerminalLiveAIBanner: View {
         }
         .padding(.horizontal, RX.Space.s3)
         .padding(.vertical, 7)
-        .background(Color.accentColor.opacity(0.12))
+        .background(bannerBackground)
     }
 }
 
