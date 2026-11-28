@@ -3274,6 +3274,40 @@
         }
       }
     },
+    "4K Earth SSH Flight Animation & Live AI Banner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4K Earth SSH Flight Animation & Live AI Banner"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4K 地球 SSH フライト演出とライブ AI バナー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4K 지구 SSH 비행 애니메이션 및 실시간 AI 배너"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4K 地球 SSH 航线动画与实时 AI 横幅"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4K 地球 SSH 航線動畫與即時 AI 橫幅"
+          }
+        }
+      }
+    },
     "5 Languages & Upgraded Live Activities": {
       "localizations": {
         "en": {
@@ -4483,6 +4517,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "活動紀錄"
+          }
+        }
+      }
+    },
+    "Adaptive Home Fleet Dashboard with 4 KPI tiles, native RealityKit 4K NASA day/night 3D Globe with anchored region badges, 360° Flat Map, and Live Network charts.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaptive Home Fleet Dashboard with 4 KPI tiles, native RealityKit 4K NASA day/night 3D Globe with anchored region badges, 360° Flat Map, and Live Network charts."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone/iPad 対応のホーム概要ダッシュボードに、4つの KPI カード、3D 固定ラベル付き RealityKit 4K NASA 地球儀、360° 平面地図、ライブネットワークグラフを追加しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone/iPad 적응형 홈 대시보드에 4개의 KPI 카드, 3D 고정 배지가 있는 RealityKit 4K NASA 주/야간 지구본, 360° 평면 지도, 실시간 네트워크 차트를 제공합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自适应 iPhone 与 iPad 的首页总览看板，内置 4 枚 KPI 卡片、带 3D 锚定区域标签的 RealityKit 4K NASA 日/夜地球、360° 平面地图与实时网络图表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自適應 iPhone 與 iPad 的首頁總覽看板，內建 4 枚 KPI 卡片、帶 3D 錨定區域標籤的 RealityKit 4K NASA 日/夜地球、360° 平面地圖與即時網路圖表。"
           }
         }
       }
@@ -7768,6 +7836,40 @@
         }
       }
     },
+    "Automatic VPS Region & IP GeoIP Picker": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic VPS Region & IP GeoIP Picker"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPS 地域の自動判定と IP からのワンタップ検出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 VPS 지역 인식 및 IP 원탭 감지"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动 VPS 地区识别与 IP 一键检测"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動 VPS 地區識別與 IP 一鍵檢測"
+          }
+        }
+      }
+    },
     "Automatically append /v1 suffix": {
       "localizations": {
         "en": {
@@ -7934,6 +8036,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "返回"
+          }
+        }
+      }
+    },
+    "Background public-IP region backfill on Home plus a manual Region picker and one-click Detect from IP in Add/Edit Server.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background public-IP region backfill on Home plus a manual Region picker and one-click Detect from IP in Add/Edit Server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームでパブリック IP から地域と国旗をバックグラウンド補完し、サーバー編集画面では手動選択と IP からのワンタップ検出に対応しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈에서 공인 IP 기반으로 지역과 국기를 백그라운드 보완하며, 서버 추가/편집 화면에서 수동 지역 선택과 IP 원탭 감지를 지원합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首页自动后台补全公网 IP 所属地区与国旗，新建/编辑服务器页支持手动选择地区及一键从 IP 检测。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首頁自動背景補全公網 IP 所屬地區與國旗，新增/編輯伺服器頁支援手動選擇地區及一鍵從 IP 檢測。"
           }
         }
       }
@@ -9108,6 +9244,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法安全檢查 %@:%lld 處的 SSH 設定語法。"
+          }
+        }
+      }
+    },
+    "Capacity sublabels on Telemetry ring gauges, richer CPU Trend sparklines with peak & traffic chips, health rails on Compact tiles, and a unified aligned table container for List view.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capacity sublabels on Telemetry ring gauges, richer CPU Trend sparklines with peak & traffic chips, health rails on Compact tiles, and a unified aligned table container for List view."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テレメトリのリング計器に容量サブラベルと強化された CPU トレンド、コンパクトに状態レール、一覧ビューにヘッダー付き統一テーブルを採用しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텔레메트리 원형 게이지에 용량 부가 라벨과 향상된 CPU 추세 차트를, 컴팩트 카드에 상태 레일을, 목록 보기에 열 헤더가 있는 통합 테이블 컨테이너를 적용했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趋势卡片环形表改显真实容量副标签并强化带峰值与彩色网速的 CPU 趋势槽；精简卡片新增左侧健康色条；列表视图重构为带表头的统一对齐表格容器。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趨勢卡片環形表改顯真實容量副標籤並強化帶峰值與彩色網速的 CPU 趨勢槽；精簡卡片新增左側健康色條；列表檢視重構為帶表頭的統一對齊表格容器。"
           }
         }
       }
@@ -10570,6 +10740,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "選擇…"
+          }
+        }
+      }
+    },
+    "Cinematic 3D Earth flight route on SSH connect, pulsing live AI banner above the terminal, inline SSH ops cards, and interactive half-sheet Copilot passthrough.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinematic 3D Earth flight route on SSH connect, pulsing live AI banner above the terminal, inline SSH ops cards, and interactive half-sheet Copilot passthrough."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 接続時の 3D 地球フライト演出、ターミナル上部のライブ AI バナー、インライン SSH 操作カード、ハーフシート越しに操作できるコパイロットを追加しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 연결 시 3D 지구 비행 애니메이션, 터미널 상단 실시간 AI 배너, 인라인 SSH 작업 카드, 반화면 뒤 터미널 조작 패스스루를 지원합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接 SSH 时播放 4K 3D 地球航线动画，终端顶部实时脉冲显示 AI 执行横幅，副驾驶支持内联 SSH 操作卡片与半屏背景穿透交互。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線 SSH 時播放 4K 3D 地球航線動畫，終端頂部即時脈衝顯示 AI 執行橫幅，副駕駛支援內聯 SSH 操作卡片與半屏背景穿透互動。"
           }
         }
       }
@@ -18068,6 +18272,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "請輸入匯出此備份時設定的加密口令。"
+          }
+        }
+      }
+    },
+    "Equal-Height Cards Across Online & Offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equal-Height Cards Across Online & Offline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンライン・オフライン間のカード高さ統一"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온라인·오프라인 카드 높이 완전 통일"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在线与离线卡片严格等高对齐"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "線上與離線卡片嚴格等高對齊"
           }
         }
       }
@@ -36791,6 +37029,40 @@
         }
       }
     },
+    "Refined Telemetry, Compact & Table List Styles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refined Telemetry, Compact & Table List Styles"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テレメトリ・コンパクト・テーブル一覧の刷新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "텔레메트리·컴팩트·테이블 목록 스타일 개선"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趋势、精简与分组表格列表样式升级"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趨勢、精簡與分組表格列表樣式升級"
+          }
+        }
+      }
+    },
     "Refresh": {
       "localizations": {
         "en": {
@@ -42805,6 +43077,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "伺服器存取權限"
+          }
+        }
+      }
+    },
+    "Server cards in every Home grid row now match height pixel-for-pixel across online, connecting, offline, and unmonitored states with a unified divider and Edit footer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server cards in every Home grid row now match height pixel-for-pixel across online, connecting, offline, and unmonitored states with a unified divider and Edit footer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームグリッドの各行で、オンライン・接続中・オフライン・未監視のカード高さを完全に揃え、統一された区切り線と編集フッターを備えました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 그리드의 모든 행에서 온라인, 연결 중, 오프라인, 미모니터링 카드 높이를 픽셀 단위로 통일하고 일관된 구분선과 편집 하단 바를 제공합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首页每一行中的在线、连接中、离线与未配置凭据卡片均实现像素级等高对齐，并配备统一的分隔线与底部编辑栏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首頁每一列中的線上、連線中、離線與未設定憑證卡片均實現像素級等高對齊，並配備統一的分隔線與底部編輯列。"
           }
         }
       }
@@ -57972,6 +58278,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud 中已有來自你某部裝置的資料。請輸入你在該裝置上設定的密碼片語。"
+          }
+        }
+      }
+    },
+    "iOS & iPadOS Fleet Overview & 4K 3D Globe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS & iPadOS Fleet Overview & 4K 3D Globe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS / iPadOS 概要ダッシュボードと 4K 3D 地球儀"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS / iPadOS 전체 대시보드 및 4K 3D 지구본"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS / iPadOS 总览看板与 4K 3D 地球"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS / iPadOS 總覽看板與 4K 3D 地球"
           }
         }
       }

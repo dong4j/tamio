@@ -13,6 +13,8 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-29
+
 ### Added
 - **Full iOS & iPadOS parity for the v0.4.0 Fleet Overview Dashboard, 4K 3D Globe, Card Styles, SSH Flight Animation, VPS GeoIP, and Live SSH AI Copilot.**
   - **Adaptive Home Fleet Overview Dashboard on iOS & iPadOS:** 4 KPI tiles (2×2 on iPhone, 4-up on wide iPad), switchable **3D Globe** (native RealityKit Metal PBR 4K NASA Earth with 3D-anchored `BillboardComponent` region badges on iOS 18+, seamless SceneKit fallback on iOS 17) and **360° Interactive 4K Flat World Map** (touch drag, pinch-to-zoom, strictly in-place zoom down to the complete world, great-circle arcs, clickable region pills), plus aggregated **Live Network** Swift Charts with touch scrub & tap-to-pin.

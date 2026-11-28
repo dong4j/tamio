@@ -79,7 +79,7 @@ public struct WhatsNewRelease: Identifiable, Sendable {
 
 public enum WhatsNewCatalog {
     public static var currentAppVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.0"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.1"
     }
 
     public static func releaseNotesURL(for version: String = currentAppVersion) -> URL {
@@ -100,6 +100,50 @@ public enum WhatsNewCatalog {
 
     public static var releases: [WhatsNewRelease] {
         [
+            WhatsNewRelease(
+                version: "0.4.1",
+                releaseNotesURL: releaseNotesURL(for: "0.4.1"),
+                features: [
+                    WhatsNewFeature(
+                        id: "ios-fleet-overview-4k-globe",
+                        symbol: "globe.asia.australia.fill",
+                        tint: .blue,
+                        title: String(localized: "iOS & iPadOS Fleet Overview & 4K 3D Globe"),
+                        description: String(localized: "Adaptive Home Fleet Dashboard with 4 KPI tiles, native RealityKit 4K NASA day/night 3D Globe with anchored region badges, 360° Flat Map, and Live Network charts."),
+                        platform: .iOS
+                    ),
+                    WhatsNewFeature(
+                        id: "ios-ssh-flight-live-ai",
+                        symbol: "airplane.departure",
+                        tint: .cyan,
+                        title: String(localized: "4K Earth SSH Flight Animation & Live AI Banner"),
+                        description: String(localized: "Cinematic 3D Earth flight route on SSH connect, pulsing live AI banner above the terminal, inline SSH ops cards, and interactive half-sheet Copilot passthrough."),
+                        platform: .iOS
+                    ),
+                    WhatsNewFeature(
+                        id: "equal-height-offline-cards",
+                        symbol: "rectangle.grid.2x2.fill",
+                        tint: .indigo,
+                        title: String(localized: "Equal-Height Cards Across Online & Offline"),
+                        description: String(localized: "Server cards in every Home grid row now match height pixel-for-pixel across online, connecting, offline, and unmonitored states with a unified divider and Edit footer.")
+                    ),
+                    WhatsNewFeature(
+                        id: "refined-telemetry-compact-list",
+                        symbol: "list.bullet.below.rectangle",
+                        tint: .teal,
+                        title: String(localized: "Refined Telemetry, Compact & Table List Styles"),
+                        description: String(localized: "Capacity sublabels on Telemetry ring gauges, richer CPU Trend sparklines with peak & traffic chips, health rails on Compact tiles, and a unified aligned table container for List view.")
+                    ),
+                    WhatsNewFeature(
+                        id: "ios-geoip-region-picker",
+                        symbol: "flag.fill",
+                        tint: .orange,
+                        title: String(localized: "Automatic VPS Region & IP GeoIP Picker"),
+                        description: String(localized: "Background public-IP region backfill on Home plus a manual Region picker and one-click Detect from IP in Add/Edit Server."),
+                        platform: .iOS
+                    ),
+                ]
+            ),
             WhatsNewRelease(
                 version: "0.4.0",
                 releaseNotesURL: releaseNotesURL(for: "0.4.0"),
