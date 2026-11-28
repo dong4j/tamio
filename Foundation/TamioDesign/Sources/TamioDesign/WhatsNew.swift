@@ -79,7 +79,7 @@ public struct WhatsNewRelease: Identifiable, Sendable {
 
 public enum WhatsNewCatalog {
     public static var currentAppVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.1"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.2"
     }
 
     public static func releaseNotesURL(for version: String = currentAppVersion) -> URL {
@@ -100,6 +100,51 @@ public enum WhatsNewCatalog {
 
     public static var releases: [WhatsNewRelease] {
         [
+            WhatsNewRelease(
+                version: "0.4.2",
+                releaseNotesURL: releaseNotesURL(for: "0.4.2"),
+                features: [
+                    WhatsNewFeature(
+                        id: "dedicated-mcp-tab",
+                        symbol: "link.circle.fill",
+                        tint: .indigo,
+                        title: String(localized: "Dedicated MCP Sidebar Tab & One-Click Install"),
+                        description: String(localized: "Open MCP directly from the sidebar (⌘6) with redesigned equal-height cards and official brand icons for Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, and Gemini CLI — install in one click, verify live handshakes, and control Tamio via MCP."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "expanded-ai-context",
+                        symbol: "memorychip.fill",
+                        tint: .purple,
+                        title: String(localized: "Expanded AI Context Window & Rolling Memory"),
+                        description: String(localized: "Default 200K token budget (up to 1M), automatic in-place rolling compaction, head-and-tail tool output preservation, live context usage meter, 24K terminal scrollback capture, and default-on cross-session memory.")
+                    ),
+                    WhatsNewFeature(
+                        id: "ios-ssh-flight-haptics",
+                        symbol: "waveform.path.ecg",
+                        tint: .cyan,
+                        title: String(localized: "SSH Flight Animation Tactile Haptics"),
+                        description: String(localized: "Synchronized CoreHaptics feedback across whole-earth dive, takeoff, orbital cruise, and touchdown during SSH connection flights — matching chart haptics, intensity preferences, and instant stop on skip."),
+                        platform: .iOS
+                    ),
+                    WhatsNewFeature(
+                        id: "macos-auto-update",
+                        symbol: "arrow.down.circle.fill",
+                        tint: .blue,
+                        title: String(localized: "Native macOS Auto-Updates via GitHub Releases"),
+                        description: String(localized: "Automatic daily update checks against GitHub Releases with sidebar notices, streaming DMG downloads, SHA-256 verification, and one-click install and relaunch."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "mcp-app-management",
+                        symbol: "macwindow.badge.plus",
+                        tint: .teal,
+                        title: String(localized: "Manage Tamio Sessions & Preferences Over MCP"),
+                        description: String(localized: "Nine new approval-gated MCP tools let AI agents inspect app status and groups, open or close Terminal, Files, and Monitor tabs, navigate pages, and update safe preferences."),
+                        platform: .macOS
+                    ),
+                ]
+            ),
             WhatsNewRelease(
                 version: "0.4.1",
                 releaseNotesURL: releaseNotesURL(for: "0.4.1"),

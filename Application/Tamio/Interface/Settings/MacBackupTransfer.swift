@@ -134,7 +134,7 @@ enum MacBackupManager {
 
         var payload = MacBackupPayload(
             exportedAt: Date(),
-            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.1"
+            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.2"
         )
 
         if options.includeServersAndCredentials {

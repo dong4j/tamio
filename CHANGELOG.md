@@ -13,6 +13,18 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-29
+
+### Added
+- **Dedicated MCP tab in the macOS sidebar with official client brand icons, one-click installer, and software management tools.** Added an **MCP** tab (`⌘6`) with equal-height Surge-style cards and official brand vector icons for Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, and Gemini CLI, one-click config install/update/uninstall, live JSON-RPC handshake verification, Tamio Skill installation, a categorized tool catalog, access controls, and cross-Mac activity logs. Expanded the MCP server with `get_app_status`, `list_groups`, `list_sessions`, `open_terminal`, `open_files`, `open_monitor`, `close_session`, `navigate_app`, and `update_app_settings` so AI clients can manage Tamio itself with user approval.
+- **Native GitHub Releases auto-updater on macOS.** Replaced the unconfigured upstream Sparkle feed with an end-to-end native updater checking `zxfccmm4/tamio` releases on GitHub, verifying SHA-256 digests when present, streaming DMG downloads with progress, stripping quarantine attributes for ad-hoc signed releases, and atomically swapping and relaunching `Tamio.app` across both Debug and Release builds.
+- **Live AI context window meter and in-place rolling compaction.** Added a clickable token-usage pill (`used / budget`) in the macOS Assistant header with quick presets up to `1M`, an **Auto-Compact Long Context** toggle, and on-demand **Compact In-Place** rolling summaries without losing the active conversation.
+- **Synchronized `CoreHaptics` tactile feedback for iOS SSH connection flight animation.** Added multi-phase tactile feedback across whole-earth dive, takeoff, orbital cruise sweep, and emerald touchdown — matching chart reveal haptics, user intensity settings (`Soft` / `Medium` / `Heavy`), and Reduce Motion gating, with a cancellable `UIImpactFeedbackGenerator` fallback and instant stop on tap-to-skip or dismiss.
+
+### Changed
+- **Significantly expanded AI Agent context capacity and operational memory.** Raised default context token budget from `64K` to `200K` (presets up to `1M`), enabled cross-session memory by default with scope-prioritized history up to 12 conversations, increased remote tool rounds to 64 and Anthropic output limit to `16K`, injected scoped server inventory and recent server activity into system context, added progressive 4-tier head/tail-preserving tool output compaction, and raised terminal snapshot and text attachment caps (`24K` chars / `512 KB`).
+- **Complete 5-language localization for new v0.4.2 features.** Added `en`, `zh-Hans`, `zh-Hant`, `ja`, and `ko` translations for the new MCP tab, native auto-updater, expanded AI context UI, iOS flight haptics, and What's New highlights.
+
 ## [0.4.1] - 2026-11-29
 
 ### Added
