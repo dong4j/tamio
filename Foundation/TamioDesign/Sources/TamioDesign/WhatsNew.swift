@@ -109,8 +109,7 @@ public enum WhatsNewCatalog {
                         symbol: "globe.asia.australia.fill",
                         tint: .blue,
                         title: String(localized: "Fleet Overview Dashboard & 4K 3D Globe"),
-                        description: String(localized: "Toggle a live Home dashboard with 4 KPI tiles, a Metal PBR 4K NASA day/night 3D Globe with anchored region badges, a 360° interactive Flat Map, and aggregated Live Network charts."),
-                        platform: .macOS
+                        description: String(localized: "Toggle a live Home dashboard with 4 KPI tiles, a Metal PBR 4K NASA day/night 3D Globe with anchored region badges, a 360° interactive Flat Map, and aggregated Live Network charts.")
                     ),
                     WhatsNewFeature(
                         id: "detachable-ssh-copilot",
@@ -121,28 +120,26 @@ public enum WhatsNewCatalog {
                         platform: .macOS
                     ),
                     WhatsNewFeature(
+                        id: "mobile-ssh-copilot-live",
+                        symbol: "sparkles.rectangle.stack.fill",
+                        tint: .indigo,
+                        title: String(localized: "Live SSH AI Copilot & Terminal Activity Banner"),
+                        description: String(localized: "Keep interacting with your live SSH terminal behind the half-sheet Copilot, track live AI commands from a pulsing terminal banner, and expand inline SSH operation cards."),
+                        platform: .iOS
+                    ),
+                    WhatsNewFeature(
                         id: "ssh-flight-route",
                         symbol: "airplane.departure",
                         tint: .cyan,
                         title: String(localized: "Cinematic 4K Earth SSH Flight Animation"),
-                        description: String(localized: "Connecting to a remote server opens with the full 4K Earth, dives into your location, and tracks the airplane along a glowing 3D orbital arc to your VPS."),
-                        platform: .macOS
+                        description: String(localized: "Connecting to a remote server opens with the full 4K Earth, dives into your location, and tracks the airplane along a glowing 3D orbital arc to your VPS.")
                     ),
                     WhatsNewFeature(
                         id: "card-styles-monitor",
                         symbol: "square.grid.2x2.fill",
                         tint: .teal,
                         title: String(localized: "Selectable Card Styles & Refined Monitor"),
-                        description: String(localized: "Switch Home cards between Standard, Telemetry, Compact, and List styles, and enjoy smooth sparkline curves, hover scrubbing, ring gauges, and live process/container indicators."),
-                        platform: .macOS
-                    ),
-                    WhatsNewFeature(
-                        id: "refined-monitor-ios",
-                        symbol: "waveform.path.ecg",
-                        tint: .teal,
-                        title: String(localized: "Refined Monitor Curves & Ring Gauges"),
-                        description: String(localized: "Upgraded smooth Bezier sparklines with live pulsing endpoints, animated CPU and Memory ring gauges, load health badges, and fluid Summary/Cores and RAM/Swap transitions."),
-                        platform: .iOS
+                        description: String(localized: "Switch Home cards between Standard, Telemetry, Compact, and List styles, and enjoy smooth sparkline curves, hover scrubbing, ring gauges, and live process/container indicators.")
                     ),
                     WhatsNewFeature(
                         id: "flowdown-ai-perf",

@@ -29,6 +29,8 @@ struct SettingView: View {
     @AppStorage(FilesPreference.showsHiddenKey) private var showsHidden = false
     @AppStorage(FilesSyncPreference.terminalFollowsFilesKey) private var terminalFollowsFiles = false
     @AppStorage(RemoteClipboardPreference.allowsWriteKey) private var allowsRemoteClipboard = false
+    @AppStorage(MobileHomeOverviewDashboard.enabledKey) private var showOverviewDashboard = true
+    @AppStorage(SSHFlightCoordinator.enabledKey) private var showSSHFlightAnimation = true
 
     @State private var hostKeyCount = KnownHosts.shared.count
     @State private var showsKeyboardEditor = false
@@ -226,6 +228,14 @@ struct SettingView: View {
                     } label: {
                         settingLabel("Refresh Interval", icon: "gauge.with.dots.needle.67percent", tint: .teal)
                     }
+                }
+
+                Toggle(isOn: $showOverviewDashboard) {
+                    settingLabel("Show fleet overview dashboard", icon: "globe.asia.australia.fill", tint: .blue)
+                }
+
+                Toggle(isOn: $showSSHFlightAnimation) {
+                    settingLabel("SSH flight route animation", icon: "airplane.departure", tint: .cyan)
                 }
 
                 Button(role: .destructive) {

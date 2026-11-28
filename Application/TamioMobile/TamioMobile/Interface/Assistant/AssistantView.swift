@@ -446,6 +446,7 @@ struct AssistantView: View {
                     maxReadingWidth: sizeClass == .regular ? 780 : nil,
                     horizontalPadding: 16,
                     bottomPadding: 28,
+                    defaultExpandSSHOperations: assistant.inlineActivityStepsEnabled,
                     codeActions: AssistantMarkdownCodeActions(
                         onSaveSnippet: { code, language in
                             saveSnippet(code: code, language: language)

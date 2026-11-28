@@ -13,6 +13,14 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+### Added
+- **Full iOS & iPadOS parity for the v0.4.0 Fleet Overview Dashboard, 4K 3D Globe, Card Styles, SSH Flight Animation, VPS GeoIP, and Live SSH AI Copilot.**
+  - **Adaptive Home Fleet Overview Dashboard on iOS & iPadOS:** 4 KPI tiles (2×2 on iPhone, 4-up on wide iPad), switchable **3D Globe** (native RealityKit Metal PBR 4K NASA Earth with 3D-anchored `BillboardComponent` region badges on iOS 18+, seamless SceneKit fallback on iOS 17) and **360° Interactive 4K Flat World Map** (touch drag, pinch-to-zoom, strictly in-place zoom down to the complete world, great-circle arcs, clickable region pills), plus aggregated **Live Network** Swift Charts with touch scrub & tap-to-pin.
+  - **4 selectable Home card styles on iOS & iPadOS:** Switch smoothly between **Standard**, **Telemetry** (live ring gauges + smooth CPU sparkline), **Compact** (2-column dense grid on iPhone / multi-column on iPad), and **List** (compact horizontal rows), persisted across launches.
+  - **Cinematic 4K NASA 3D Earth SSH connect flight-route animation on iOS & iPadOS:** Non-blocking, tap-to-skip 3D orbital flight animation with responsive iPhone/iPad telemetry HUD and toggle in Settings › SSH & Monitor.
+  - **Automatic VPS GeoIP & Region picker on iOS & iPadOS:** Background public-IP region backfill on Home plus a manual **Region** picker and one-click **Detect from IP** button in Add/Edit Server.
+  - **Live SSH AI terminal banner & enhanced mobile Copilot:** Pulsing live banner above the iOS terminal while AI runs SSH commands on that host, live running-command strip and `SSH Ops` inline toggle inside the Copilot sheet, and interactive half-sheet passthrough so you can keep working with the terminal behind the Copilot.
+
 ## [0.4.0] - 2026-11-28
 
 ### Added

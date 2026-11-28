@@ -2446,6 +2446,40 @@
         }
       }
     },
+    "%lldc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldc"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldコア"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld코어"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 核"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 核"
+          }
+        }
+      }
+    },
     "%llds": {
       "localizations": {
         "en": {
@@ -30590,6 +30624,40 @@
         }
       }
     },
+    "Keep interacting with your live SSH terminal behind the half-sheet Copilot, track live AI commands from a pulsing terminal banner, and expand inline SSH operation cards.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep interacting with your live SSH terminal behind the half-sheet Copilot, track live AI commands from a pulsing terminal banner, and expand inline SSH operation cards."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハーフシートのコパイロット背後のライブ SSH ターミナルをそのまま操作でき、パルスバナーで AI の実行中コマンドを追跡し、インライン SSH 操作カードを展開できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반화면 코파일럿 뒤의 실시간 SSH 터미널을 계속 조작하면서 상단 펄스 배너로 AI 실행 명령을 추적하고 인라인 SSH 작업 카드를 펼칠 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半屏打开副驾驶时可直接继续操作后方终端，通过终端顶部脉冲横幅实时掌握 AI 执行的命令，并支持一键展开内联 SSH 操作卡片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半屏開啟副駕駛時可直接繼續操作後方終端，透過終端頂部脈衝橫幅即時掌握 AI 執行的命令，並支援一鍵展開內聯 SSH 操作卡片。"
+          }
+        }
+      }
+    },
     "Kept privately with this server only.": {
       "localizations": {
         "en": {
@@ -32548,6 +32616,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "即時網路"
+          }
+        }
+      }
+    },
+    "Live SSH AI Copilot & Terminal Activity Banner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live SSH AI Copilot & Terminal Activity Banner"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブ SSH AI コパイロットとターミナル活動バナー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 SSH AI 코파일럿 및 터미널 활동 배너"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时 SSH AI 副驾驶与终端活动横幅"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時 SSH AI 副駕駛與終端活動橫幅"
           }
         }
       }

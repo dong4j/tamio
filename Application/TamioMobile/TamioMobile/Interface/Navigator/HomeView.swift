@@ -20,19 +20,62 @@ import SwiftUI
 import TamioDesign
 import TamioModule
 
+private enum MobileHomeCardStyle: String, CaseIterable, Identifiable {
+    case standard
+    case telemetry
+    case compact
+    case list
+
+    static let storageKey = "sb.moe.tamio.homeCardStyle"
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .standard: "Standard"
+        case .telemetry: "Telemetry"
+        case .compact: "Compact"
+        case .list: "List"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .standard: "rectangle.grid.2x2"
+        case .telemetry: "waveform.path.ecg.rectangle"
+        case .compact: "square.grid.3x2"
+        case .list: "list.bullet.below.rectangle"
+        }
+    }
+}
+
 struct HomeView: View {
     @EnvironmentObject var store: TamioStore
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.serverActions) private var actions
     @ObservedObject private var live = LiveStatusCenter.shared
+
+    @AppStorage(MobileHomeCardStyle.storageKey) private var cardStyleRaw = MobileHomeCardStyle.standard.rawValue
+    @AppStorage(MobileHomeOverviewDashboard.enabledKey) private var showOverviewDashboard = true
 
     @State private var search = ""
     @State private var groupFilter: String?
     @State private var selectedMachine: RDMachine.ID?
     @State private var pageWidth: CGFloat = 0
     @Namespace private var zoomNamespace
+    @Namespace private var stylePickerNamespace
+
+    private var cardStyle: MobileHomeCardStyle {
+        MobileHomeCardStyle(rawValue: cardStyleRaw) ?? .standard
+    }
 
     private var sideBySide: Bool { sizeClass == .regular && pageWidth >= 800 }
+    private var isWideDashboard: Bool {
+        let effectiveWidth = sideBySide && selectedMachine != nil ? max(0, pageWidth - 420) : pageWidth
+        return sizeClass == .regular && effectiveWidth >= 760
+    }
 
     private var groups: [String] {
         Set(store.machineGroup.machines.map(\.group))
@@ -51,10 +94,23 @@ struct HomeView: View {
     }
 
     private var gridColumns: [GridItem] {
-        if sizeClass == .compact {
-            return [GridItem(.flexible(), spacing: 10)]
+        switch cardStyle {
+        case .standard, .telemetry:
+            if sizeClass == .compact {
+                return [GridItem(.flexible(), spacing: 10)]
+            }
+            return [GridItem(.adaptive(minimum: 310, maximum: 440), spacing: 12, alignment: .top)]
+        case .compact:
+            if sizeClass == .compact {
+                return [
+                    GridItem(.flexible(), spacing: 10, alignment: .top),
+                    GridItem(.flexible(), spacing: 10, alignment: .top),
+                ]
+            }
+            return [GridItem(.adaptive(minimum: 200, maximum: 280), spacing: 10, alignment: .top)]
+        case .list:
+            return [GridItem(.flexible(), spacing: 8)]
         }
-        return [GridItem(.adaptive(minimum: 310, maximum: 440), spacing: 12, alignment: .top)]
     }
 
     var body: some View {
@@ -91,6 +147,9 @@ struct HomeView: View {
                 self.selectedMachine = nil
             }
         }
+        .task {
+            await MachineGeoLocator.shared.backfillMissingRegions(in: store)
+        }
         #if DEBUG
         .onAppear {
             if ProcessInfo.processInfo.environment["TAMIO_PREVIEW_OPEN"] == "inspector" {
@@ -121,36 +180,192 @@ struct HomeView: View {
             if machines.isEmpty {
                 ContentUnavailableView.search(text: search)
             } else {
+                let activeSessions = machines.compactMap { live.session(for: $0.id) }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         if !currentGroups.isEmpty {
                             MobileGroupFilterBar(groups: currentGroups, selection: $groupFilter)
                         }
 
-                        if live.isEnabled, machines.count > 1 {
-                            FleetStatusLine(machines: machines, sessions: machines.compactMap { live.session(for: $0.id) })
-                                .padding(.horizontal, 20)
+                        if showOverviewDashboard {
+                            MobileHomeOverviewDashboard(
+                                machines: machines,
+                                sessions: activeSessions,
+                                isWide: isWideDashboard
+                            )
+                            .padding(.horizontal, 14)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                         }
 
-                        LazyVGrid(columns: gridColumns, spacing: 10) {
-                            ForEach(machines) { machine in
-                                ServerStatusCard(
-                                    machine: machine,
-                                    session: live.session(for: machine.id),
-                                    liveEnabled: live.isEnabled,
-                                    isSelected: sideBySide && selectedMachine == machine.id,
-                                    onOpenDetail: { selectedMachine = machine.id }
-                                )
-                                .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 16)
+                        homeControlsBar(machines: machines, sessions: activeSessions)
+                            .padding(.horizontal, 16)
+
+                        Group {
+                            if cardStyle == .list {
+                                LazyVStack(spacing: 8) {
+                                    ForEach(machines) { machine in
+                                        ServerListRowCard(
+                                            machine: machine,
+                                            session: live.session(for: machine.id),
+                                            liveEnabled: live.isEnabled,
+                                            isSelected: sideBySide && selectedMachine == machine.id,
+                                            isWide: sizeClass == .regular,
+                                            onOpenDetail: { selectedMachine = machine.id }
+                                        )
+                                        .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 14)
+                                    }
+                                }
+                            } else {
+                                LazyVGrid(columns: gridColumns, spacing: 10) {
+                                    ForEach(machines) { machine in
+                                        switch cardStyle {
+                                        case .standard:
+                                            ServerStatusCard(
+                                                machine: machine,
+                                                session: live.session(for: machine.id),
+                                                liveEnabled: live.isEnabled,
+                                                isSelected: sideBySide && selectedMachine == machine.id,
+                                                onOpenDetail: { selectedMachine = machine.id }
+                                            )
+                                            .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 16)
+                                        case .telemetry:
+                                            ServerTelemetryCard(
+                                                machine: machine,
+                                                session: live.session(for: machine.id),
+                                                liveEnabled: live.isEnabled,
+                                                isSelected: sideBySide && selectedMachine == machine.id,
+                                                onOpenDetail: { selectedMachine = machine.id }
+                                            )
+                                            .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 16)
+                                        case .compact:
+                                            ServerCompactCard(
+                                                machine: machine,
+                                                session: live.session(for: machine.id),
+                                                liveEnabled: live.isEnabled,
+                                                isSelected: sideBySide && selectedMachine == machine.id,
+                                                onOpenDetail: { selectedMachine = machine.id }
+                                            )
+                                            .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 14)
+                                        case .list:
+                                            EmptyView()
+                                        }
+                                    }
+                                }
                             }
                         }
                         .padding(.horizontal, 14)
+                        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: cardStyle)
                     }
+                    .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.86), value: showOverviewDashboard)
                     .padding(.top, 4)
                     .padding(.bottom, 28)
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func homeControlsBar(machines: [RDMachine], sessions: [MonitorSession]) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            if showOverviewDashboard {
+                HStack(spacing: 6) {
+                    Text(String(localized: "Nodes Overview"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .fixedSize()
+                    Text("\(machines.count)")
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+                }
+            } else if live.isEnabled, machines.count > 1 {
+                FleetStatusLine(machines: machines, sessions: sessions)
+            }
+
+            Spacer(minLength: 4)
+
+            dashboardToggleButton
+            cardStyleSwitcher
+        }
+    }
+
+    private var dashboardToggleButton: some View {
+        Button {
+            HapticsPreference.impact()
+            withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86)) {
+                showOverviewDashboard.toggle()
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "globe.asia.australia.fill")
+                    .font(.system(size: 11.5, weight: .semibold))
+                if sizeClass == .regular {
+                    Text(String(localized: "Dashboard"))
+                        .font(.caption2.weight(.semibold))
+                }
+            }
+            .foregroundStyle(showOverviewDashboard ? Color.accentColor : Color.secondary)
+            .padding(.horizontal, sizeClass == .regular ? 10 : 8)
+            .padding(.vertical, 6)
+            .background(
+                showOverviewDashboard
+                    ? Color.accentColor.opacity(colorScheme == .dark ? 0.20 : 0.12)
+                    : Color(uiColor: .secondarySystemGroupedBackground),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule().strokeBorder(
+                    showOverviewDashboard ? Color.accentColor.opacity(0.35) : Color.primary.opacity(0.08),
+                    lineWidth: 0.6
+                )
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(showOverviewDashboard
+            ? String(localized: "Hide Fleet Overview Dashboard")
+            : String(localized: "Show Fleet Overview Dashboard"))
+    }
+
+    private var cardStyleSwitcher: some View {
+        HStack(spacing: 2) {
+            ForEach(MobileHomeCardStyle.allCases) { style in
+                let active = style == cardStyle
+                Button {
+                    HapticsPreference.impact()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                        cardStyleRaw = style.rawValue
+                    }
+                } label: {
+                    HStack(spacing: 3.5) {
+                        Image(systemName: style.systemImage)
+                            .font(.system(size: 11, weight: .semibold))
+                        if active, sizeClass == .regular {
+                            Text(style.title)
+                                .font(.caption2.weight(.semibold))
+                                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                        }
+                    }
+                    .foregroundStyle(active ? Color.accentColor : Color.secondary)
+                    .padding(.horizontal, active && sizeClass == .regular ? 9 : 7)
+                    .padding(.vertical, 5)
+                    .background {
+                        if active {
+                            Capsule()
+                                .fill(Color.accentColor.opacity(colorScheme == .dark ? 0.22 : 0.14))
+                                .matchedGeometryEffect(id: "mobile-home-card-style-pill", in: stylePickerNamespace)
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(style.title)
+            }
+        }
+        .padding(3)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
     }
 
     private struct SelectedMachine: Identifiable, Hashable { let id: RDMachine.ID }
@@ -950,4 +1165,453 @@ private func shortOSRelease(_ raw: String) -> String {
         .replacingOccurrences(of: " LTS", with: "")
         .trimmingCharacters(in: .whitespacesAndNewlines)
     return text
+}
+
+// MARK: - Telemetry Card Style (Ring Gauges + Live CPU Sparkline)
+
+private struct ServerTelemetryCard: View {
+    let machine: RDMachine
+    let session: MonitorSession?
+    let liveEnabled: Bool
+    let isSelected: Bool
+    let onOpenDetail: () -> Void
+
+    @EnvironmentObject private var store: TamioStore
+    @Environment(\.serverActions) private var actions
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        CardStatusDot(session: session)
+                            .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + 3 }
+                        if let flag = machine.countryFlag {
+                            Text(flag).font(.footnote).fixedSize().accessibilityHidden(true)
+                        }
+                        RedactableText(machine.name, redacted: store.machineRedacted == .all)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    CardSubtitle(machine: machine, session: session)
+                }
+
+                Spacer(minLength: 6)
+
+                Button {
+                    actions.openTerminal(machine.id)
+                } label: {
+                    Image(systemName: "terminal")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
+                            in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open Terminal")
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
+
+            if let session {
+                TelemetryBody(session: session)
+            } else {
+                CardUnmonitoredBody(machine: machine, liveEnabled: liveEnabled)
+            }
+        }
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: cardShape)
+        .overlay {
+            if isSelected {
+                cardShape.strokeBorder(Color.accentColor.opacity(0.65), lineWidth: 1.5)
+            } else {
+                cardShape.strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05), lineWidth: 0.5)
+            }
+        }
+        .shadow(color: colorScheme == .dark ? .clear : Color.black.opacity(0.03), radius: 4, x: 0, y: 1)
+        .contentShape(cardShape)
+        .onTapGesture(perform: onOpenDetail)
+        .contextMenu { ServerMenuItems(machine: machine.id) }
+    }
+
+    private struct TelemetryBody: View {
+        @ObservedObject var session: MonitorSession
+
+        var body: some View {
+            if session.phase == .connected, session.status.hasData {
+                let status = session.status
+                let cpu = Double(status.processor.summary.sumUsed)
+                let mem = status.memoryUsedPercent
+                let rootDisk = status.fileSystem.elements.first { $0.mountPoint == "/" }
+                    ?? status.fileSystem.elements.max { $0.percent < $1.percent }
+                let disk = Double(rootDisk?.percent ?? 0)
+                let netUp = Double(status.physicalTransmitPerSecond)
+                let netDown = Double(status.physicalReceivePerSecond)
+
+                VStack(spacing: 10) {
+                    HStack(spacing: 10) {
+                        ringStat(title: String(localized: "CPU"), percent: cpu, tint: rxUsageColor(cpu, base: .rxAccent))
+                        ringStat(title: String(localized: "Memory"), percent: mem, tint: rxUsageColor(mem, base: .rxSeries2))
+                        ringStat(title: String(localized: "Disk"), percent: disk, tint: rxUsageColor(disk, base: .purple))
+                    }
+                    .padding(.horizontal, 14)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(String(localized: "CPU Trend"))
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.tertiary)
+                            Spacer()
+                            Text("↑ \(ShortBytes.string(netUp))/s · ↓ \(ShortBytes.string(netDown))/s")
+                                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                .contentTransition(.numericText())
+                        }
+                        Sparkline(
+                            session.history.cpu,
+                            maxValue: 100,
+                            color: rxUsageColor(cpu, base: .rxAccent),
+                            smooth: true,
+                            showsLiveDot: true,
+                            showsBaseline: true
+                        )
+                        .frame(height: 28)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(Color(uiColor: .tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 12)
+                }
+            } else if case let .failed(reason) = session.phase, !session.status.hasData {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                    Text(reason)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.red.opacity(0.09), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
+            } else {
+                CardConnectingSkeleton()
+            }
+        }
+
+        private func ringStat(title: String, percent: Double, tint: Color) -> some View {
+            VStack(spacing: 5) {
+                RXRingGauge(
+                    fraction: percent / 100,
+                    color: tint,
+                    lineWidth: 4,
+                    size: 42,
+                    centerText: "\(Int(percent.rounded()))%"
+                )
+                Text(title)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+// MARK: - Compact High-Density Card Style
+
+private struct ServerCompactCard: View {
+    let machine: RDMachine
+    let session: MonitorSession?
+    let liveEnabled: Bool
+    let isSelected: Bool
+    let onOpenDetail: () -> Void
+
+    @EnvironmentObject private var store: TamioStore
+    @Environment(\.serverActions) private var actions
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 5) {
+                CardStatusDot(session: session)
+                if let flag = machine.countryFlag {
+                    Text(flag).font(.caption).fixedSize().accessibilityHidden(true)
+                }
+                RedactableText(machine.name, redacted: store.machineRedacted == .all)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 2)
+                Button {
+                    actions.openTerminal(machine.id)
+                } label: {
+                    Image(systemName: "terminal")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 24, height: 24)
+                        .background(
+                            Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
+                            in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open Terminal")
+            }
+
+            if let session {
+                CompactLiveStrip(session: session)
+            } else {
+                Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.horizontal, 11)
+        .padding(.vertical, 10)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: cardShape)
+        .overlay {
+            if isSelected {
+                cardShape.strokeBorder(Color.accentColor.opacity(0.65), lineWidth: 1.5)
+            } else {
+                cardShape.strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05), lineWidth: 0.5)
+            }
+        }
+        .contentShape(cardShape)
+        .onTapGesture(perform: onOpenDetail)
+        .contextMenu { ServerMenuItems(machine: machine.id) }
+    }
+
+    private struct CompactLiveStrip: View {
+        @ObservedObject var session: MonitorSession
+
+        var body: some View {
+            if session.phase == .connected, session.status.hasData {
+                let status = session.status
+                let cpu = Double(status.processor.summary.sumUsed)
+                let mem = status.memoryUsedPercent
+                let disk = status.primaryDiskUsedPercent
+                let up = Double(status.physicalTransmitPerSecond)
+                let down = Double(status.physicalReceivePerSecond)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        miniBar("CPU", cpu)
+                        miniBar("MEM", mem)
+                        miniBar("DSK", disk)
+                    }
+                    HStack(spacing: 4) {
+                        Text("↑\(ShortBytes.string(up)) ↓\(ShortBytes.string(down))")
+                            .font(.system(size: 9.5).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .contentTransition(.numericText())
+                        Spacer(minLength: 2)
+                        Text(String(format: "%.2f", status.system.load1))
+                            .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+            } else if case .failed = session.phase {
+                HStack(spacing: 4) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.red)
+                    Text("Offline")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.red)
+                }
+            } else {
+                HStack(spacing: 5) {
+                    ProgressView().controlSize(.mini)
+                    Text("Connecting…")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+
+        private func miniBar(_ label: String, _ percent: Double) -> some View {
+            let p = max(0, min(1, percent / 100))
+            return VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 1) {
+                    Text(label)
+                        .font(.system(size: 8.5, weight: .medium))
+                        .foregroundStyle(.tertiary)
+                    Spacer(minLength: 1)
+                    Text("\(Int(percent.rounded()))%")
+                        .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.primary)
+                        .contentTransition(.numericText())
+                }
+                UsageBar(fraction: p, color: rxUsageColor(percent), height: 4)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+// MARK: - Horizontal List Card Style
+
+private struct ServerListRowCard: View {
+    let machine: RDMachine
+    let session: MonitorSession?
+    let liveEnabled: Bool
+    let isSelected: Bool
+    let isWide: Bool
+    let onOpenDetail: () -> Void
+
+    @EnvironmentObject private var store: TamioStore
+    @Environment(\.serverActions) private var actions
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var rowShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            HStack(spacing: 7) {
+                CardStatusDot(session: session)
+                if let flag = machine.countryFlag {
+                    Text(flag).font(.footnote).fixedSize().accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 1.5) {
+                    RedactableText(machine.name, redacted: store.machineRedacted == .all)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    CardSubtitle(machine: machine, session: session)
+                }
+            }
+            .frame(minWidth: isWide ? 180 : 108, alignment: .leading)
+
+            Spacer(minLength: 4)
+
+            if let session {
+                ListLiveColumns(session: session, isWide: isWide)
+            } else {
+                Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
+            Button {
+                actions.openTerminal(machine.id)
+            } label: {
+                Image(systemName: "terminal")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 28, height: 28)
+                    .background(
+                        Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open Terminal")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: rowShape)
+        .overlay {
+            if isSelected {
+                rowShape.strokeBorder(Color.accentColor.opacity(0.65), lineWidth: 1.5)
+            } else {
+                rowShape.strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05), lineWidth: 0.5)
+            }
+        }
+        .contentShape(rowShape)
+        .onTapGesture(perform: onOpenDetail)
+        .contextMenu { ServerMenuItems(machine: machine.id) }
+    }
+
+    private struct ListLiveColumns: View {
+        @ObservedObject var session: MonitorSession
+        let isWide: Bool
+
+        var body: some View {
+            if session.phase == .connected, session.status.hasData {
+                let status = session.status
+                let cpu = Double(status.processor.summary.sumUsed)
+                let mem = status.memoryUsedPercent
+                let disk = status.primaryDiskUsedPercent
+                let up = Double(status.physicalTransmitPerSecond)
+                let down = Double(status.physicalReceivePerSecond)
+
+                if isWide {
+                    HStack(spacing: 12) {
+                        listMetric("CPU", cpu)
+                        listMetric("Memory", mem)
+                        listMetric("Disk", disk)
+                        VStack(alignment: .trailing, spacing: 1.5) {
+                            Text("↑ \(ShortBytes.string(up))/s")
+                                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                                .foregroundStyle(up > 0 ? .primary : .secondary)
+                            Text("↓ \(ShortBytes.string(down))/s")
+                                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                                .foregroundStyle(down > 0 ? .primary : .secondary)
+                        }
+                        .frame(minWidth: 68, alignment: .trailing)
+                    }
+                } else {
+                    HStack(spacing: 8) {
+                        compactStat("CPU", cpu)
+                        compactStat("MEM", mem)
+                        compactStat("DSK", disk)
+                    }
+                }
+            } else if case .failed = session.phase {
+                Text("Offline")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.red)
+            } else {
+                ProgressView().controlSize(.mini)
+            }
+        }
+
+        private func listMetric(_ title: LocalizedStringKey, _ percent: Double) -> some View {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack {
+                    Text(title).font(.system(size: 9.5, weight: .medium)).foregroundStyle(.tertiary)
+                    Spacer(minLength: 2)
+                    Text("\(Int(percent.rounded()))%")
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.primary)
+                        .contentTransition(.numericText())
+                }
+                UsageBar(fraction: max(0, min(1, percent / 100)), color: rxUsageColor(percent), height: 4)
+            }
+            .frame(width: 78)
+        }
+
+        private func compactStat(_ label: String, _ percent: Double) -> some View {
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(label)
+                    .font(.system(size: 8.5, weight: .medium))
+                    .foregroundStyle(.tertiary)
+                Text("\(Int(percent.rounded()))%")
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(rxUsageColor(percent, base: .primary))
+                    .contentTransition(.numericText())
+            }
+            .frame(minWidth: 32, alignment: .trailing)
+        }
+    }
 }

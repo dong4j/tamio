@@ -17,6 +17,7 @@
 
 import MachineStatusView
 import SwiftUI
+import TamioAssistant
 import TamioDesign
 import TamioModule
 import TamioTerminal
@@ -235,8 +236,21 @@ private struct TerminalSessionHost: View {
 
     @ObservedObject private var store = TamioStore.shared
     @ObservedObject private var monitors = MonitorCenter.shared
+    @ObservedObject private var flightCoordinator = SSHFlightCoordinator.shared
+    @State private var assistant = ServerAssistant.shared
     @Environment(\.colorScheme) private var colorScheme
     @State private var themeRevision = 0
+
+    private var liveSSHOperationForTerminal: AssistantActivitySummary.SSHOperation? {
+        guard let op = assistant.activeSession.activeSSHOperation else { return nil }
+        if activeContext.remoteType == .machine, activeContext.machine.isNotPlaceholder() {
+            if op.hosts.isEmpty || op.hosts.contains(activeContext.machine.name) || op.hosts.contains(String(localized: "All Hosts")) {
+                return op
+            }
+            return nil
+        }
+        return showsAICopilot ? op : nil
+    }
 
     private var showsTopTabStrip: Bool {
         sizeClass == .regular && mountedTerminals.count > 1
@@ -281,6 +295,14 @@ private struct TerminalSessionHost: View {
                 lockedBanner
             }
 
+            if let activeOp = liveSSHOperationForTerminal {
+                MobileTerminalLiveAIBanner(operation: activeOp) {
+                    HapticsPreference.impact()
+                    showsAICopilot = true
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+
             ZStack(alignment: .bottom) {
                 // Keep every open terminal surface mounted in one persistent ZStack
                 // so switching tabs never tears down Ghostty Metal views or flickers.
@@ -300,12 +322,24 @@ private struct TerminalSessionHost: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
+                if let flight = flightCoordinator.activeFlights[activeContext.id] {
+                    MobileSSHFlightOverlayView(flight: flight) {
+                        withAnimation(.easeOut(duration: 0.28)) {
+                            flightCoordinator.dismiss(contextID: activeContext.id)
+                        }
+                    }
+                    .zIndex(20)
+                    .transition(.opacity)
+                }
+
                 // iGhostVT-style status pill ("Connecting…", "Starting shell…")
                 // and centered Reconnect card when disconnected.
-                SessionStatusOverlay(
-                    context: activeContext,
-                    onClose: { onCloseTab(activeContext) }
-                )
+                if flightCoordinator.activeFlights[activeContext.id] == nil {
+                    SessionStatusOverlay(
+                        context: activeContext,
+                        onClose: { onCloseTab(activeContext) }
+                    )
+                }
 
                 if findState.isPresented {
                     TerminalFindBar(state: findState, terminal: activeContext.termInterface)
@@ -335,6 +369,7 @@ private struct TerminalSessionHost: View {
                 }
             }
             .animation(.snappy(duration: 0.2), value: findState.isPresented)
+            .animation(.easeOut(duration: 0.28), value: flightCoordinator.activeFlights[activeContext.id]?.id)
 
             if let session = monitors.session(for: activeContext.machine.id), session.status.hasData {
                 TerminalLiveMetricsStrip(session: session)
@@ -832,5 +867,69 @@ private struct TerminalLiveMetricsStrip: View {
         .padding(.horizontal, RX.Space.s4)
         .frame(height: 24)
         .background(Color.rxSurface)
+    }
+}
+
+/// Non-intrusive live banner above the SSH terminal while AI executes a remote command.
+private struct MobileTerminalLiveAIBanner: View {
+    let operation: AssistantActivitySummary.SSHOperation
+    let onInspect: () -> Void
+    @State private var pulse = false
+
+    var body: some View {
+        let bannerBg: Color = Color.accentColor.opacity(0.14)
+        return HStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(Color.accentColor.opacity(0.32))
+                    .frame(width: 14, height: 14)
+                    .scaleEffect(pulse ? 1.35 : 0.85)
+                    .opacity(pulse ? 0.15 : 0.85)
+                    .onAppear {
+                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
+                            pulse = true
+                        }
+                    }
+                    .onDisappear { pulse = false }
+                Circle()
+                    .fill(Color.accentColor)
+                    .frame(width: 7, height: 7)
+            }
+
+            Image(systemName: "sparkles")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(String(localized: "AI running on SSH:"))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.primary)
+
+                if let cmd = operation.command, !cmd.isEmpty {
+                    Text("$ \(cmd)")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let reason = operation.reason, !reason.isEmpty {
+                    Text(reason)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            Button(String(localized: "Inspect"), action: onInspect)
+                .font(.caption2.weight(.semibold))
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(Color.accentColor.opacity(0.16), in: Capsule())
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(bannerBg)
     }
 }

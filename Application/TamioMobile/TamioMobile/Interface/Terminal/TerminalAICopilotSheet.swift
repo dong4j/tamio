@@ -31,6 +31,7 @@ struct TerminalAICopilotSheet: View {
     @State private var pendingAttachments: [AssistantAttachment] = []
     @State private var autoAttachScreenContext = true
     @State private var injectedToast: String?
+    @State private var livePulse = false
 
     private var session: ConversationSession { assistant.activeSession }
 
@@ -64,6 +65,7 @@ struct TerminalAICopilotSheet: View {
                             maxReadingWidth: nil,
                             horizontalPadding: 14,
                             bottomPadding: 16,
+                            defaultExpandSSHOperations: assistant.inlineActivityStepsEnabled,
                             codeActions: AssistantMarkdownCodeActions(
                                 onInsertShellCommand: { cmd in
                                     onInject(cmd, false)
@@ -85,6 +87,12 @@ struct TerminalAICopilotSheet: View {
                                 pendingAttachments = attachments
                             }
                         )
+                    }
+
+                    if let activeOp = session.activeSSHOperation {
+                        liveSSHOperationStrip(activeOp)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                        Divider()
                     }
 
                     UnifiedComposerView(
@@ -148,6 +156,53 @@ struct TerminalAICopilotSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+    }
+
+    private func liveSSHOperationStrip(_ op: AssistantActivitySummary.SSHOperation) -> some View {
+        let stripBg: Color = Color.accentColor.opacity(0.08)
+        return HStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(Color.accentColor.opacity(0.28))
+                    .frame(width: 14, height: 14)
+                    .scaleEffect(livePulse ? 1.35 : 0.85)
+                    .opacity(livePulse ? 0.15 : 0.85)
+                    .onAppear {
+                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
+                            livePulse = true
+                        }
+                    }
+                    .onDisappear { livePulse = false }
+                Circle()
+                    .fill(Color.accentColor)
+                    .frame(width: 7, height: 7)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    Text(String(localized: "Running on SSH"))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                    if let firstHost = op.hosts.first {
+                        Text(firstHost)
+                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if let cmd = op.command, !cmd.isEmpty {
+                    Text("$ \(cmd)")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(stripBg)
     }
 
     private var contextHeaderBar: some View {
@@ -165,6 +220,17 @@ struct TerminalAICopilotSheet: View {
             .background(Color.accentColor.opacity(0.12), in: Capsule())
 
             Spacer()
+
+            Toggle(isOn: Binding(
+                get: { assistant.inlineActivityStepsEnabled },
+                set: { assistant.inlineActivityStepsEnabled = $0 }
+            )) {
+                Label("SSH Ops", systemImage: "list.bullet.indent")
+                    .font(.caption.weight(.medium))
+            }
+            .toggleStyle(.button)
+            .controlSize(.mini)
+            .tint(assistant.inlineActivityStepsEnabled ? .accentColor : .secondary)
 
             Toggle(isOn: $autoAttachScreenContext) {
                 Label("Screen Context", systemImage: "text.viewfinder")

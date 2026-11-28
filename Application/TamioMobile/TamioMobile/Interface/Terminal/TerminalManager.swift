@@ -70,6 +70,7 @@ class TerminalManager: ObservableObject {
             return
         }
         let object = TerminalContext(machine: machine)
+        SSHFlightCoordinator.shared.launch(for: machine, contextID: object.id)
         TamioStore.shared.storeRecentIfNeeded(from: machineId)
         terminals.append(object)
         activeTerminalID = object.id
@@ -83,6 +84,7 @@ class TerminalManager: ObservableObject {
         }
         let object = TerminalContext(machine: machine)
         object.initialCommand = command
+        SSHFlightCoordinator.shared.launch(for: machine, contextID: object.id)
         TamioStore.shared.storeRecentIfNeeded(from: machineId)
         terminals.append(object)
         activeTerminalID = object.id
@@ -108,6 +110,7 @@ class TerminalManager: ObservableObject {
 
     func end(for contextId: UUID) {
         onMainThread { [self] in
+            SSHFlightCoordinator.shared.dismiss(contextID: contextId)
             guard let index = terminals.firstIndex(where: { $0.id == contextId }) else { return }
             let term = terminals.remove(at: index)
             term.processShutdown()

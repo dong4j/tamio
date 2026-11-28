@@ -27,6 +27,8 @@ struct MobileServerDraft: Equatable {
     var label = ""
     var group = ""
     var tags = ""
+    /// Explicit ISO 3166 alpha-2 region code override; `nil` auto-detects from label/host/group/tags/IP.
+    var regionCode: String?
     var port = "22"
     var username = ""
     var credential: Credential = .password
@@ -79,6 +81,7 @@ struct EditMachineView: View {
     @State private var connecting = false
     @State private var isSaving = false
     @State private var addsKey = false
+    @State private var detectingRegion = false
     @State private var addressError: String?
     @State private var credentialsError: String?
 
@@ -344,6 +347,30 @@ struct EditMachineView: View {
                         .disableAutocorrection(true)
                         .textInputAutocapitalization(.never)
                 }
+
+                Picker(selection: $draft.regionCode) {
+                    Text(autoRegionLabel).tag(String?.none)
+                    Divider()
+                    ForEach(RDMachine.commonRegionCodes, id: \.self) { code in
+                        Text(regionOptionTitle(for: code)).tag(String?.some(code))
+                    }
+                } label: {
+                    fieldLabel("Region", icon: "flag.fill", tint: .orange)
+                }
+
+                Button(action: detectRegionFromIP) {
+                    HStack(spacing: 12) {
+                        AppleFeatureBadge(systemImage: "location.magnifyingglass", tint: .blue, size: 28)
+                        Text("Detect from IP")
+                            .foregroundStyle(trimmedAddress.isEmpty ? Color.secondary : Color.accentColor)
+                        Spacer()
+                        if detectingRegion {
+                            ProgressView()
+                                .controlSize(.small)
+                        }
+                    }
+                }
+                .disabled(trimmedAddress.isEmpty || detectingRegion)
             }
 
             // MARK: Notes & VPS Renewal
@@ -556,6 +583,42 @@ struct EditMachineView: View {
         }
     }
 
+    private var autoRegionLabel: String {
+        var preview = RDMachine(
+            remoteAddress: trimmedAddress,
+            name: draft.label.trimmingCharacters(in: .whitespaces).isEmpty ? trimmedAddress : draft.label,
+            group: draft.group.trimmingCharacters(in: .whitespaces)
+        )
+        preview.tags = draft.tags.split(separator: ",").map(String.init)
+        if let code = preview.detectedRegionCode {
+            return "\(String(localized: "Auto")) · \(regionOptionTitle(for: code))"
+        }
+        return String(localized: "Auto")
+    }
+
+    private func regionOptionTitle(for code: String) -> String {
+        let flag = RDMachine.flag(for: code) ?? ""
+        let name = Locale.current.localizedString(forRegionCode: code) ?? code
+        return flag.isEmpty ? name : "\(flag) \(name)"
+    }
+
+    private func detectRegionFromIP() {
+        let host = trimmedAddress
+        guard !host.isEmpty, !detectingRegion else { return }
+        detectingRegion = true
+        HapticsPreference.impact()
+        Task {
+            let detected = await MachineGeoLocator.shared.lookupRegionCode(for: host)
+            await MainActor.run {
+                detectingRegion = false
+                if let detected {
+                    draft.regionCode = detected
+                    HapticsPreference.impact()
+                }
+            }
+        }
+    }
+
     // MARK: - Loading & Saving
 
     private func loadIfNeeded() {
@@ -578,6 +641,7 @@ struct EditMachineView: View {
         draft.port = read.remotePort.isEmpty ? "22" : read.remotePort
         draft.group = read.group
         draft.tags = read.tags.joined(separator: ", ")
+        draft.regionCode = read.regionCode
         draft.comment = read.comment
         draft.startFolder = read.startsInHomeFolder ? "" : read.fileTransferLoginPath
         draft.startupSnippet = read.startupSnippet
@@ -677,6 +741,7 @@ struct EditMachineView: View {
         target.name = draft.label.trimmingCharacters(in: .whitespaces).isEmpty ? trimmedAddress : draft.label.trimmingCharacters(in: .whitespaces)
         target.group = draft.group.trimmingCharacters(in: .whitespaces)
         target.tags = draft.tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        target.regionCode = draft.regionCode
         target.comment = draft.comment
         target.fileTransferLoginPath = draft.startFolder.trimmingCharacters(in: .whitespaces)
         target.startupSnippet = draft.startupSnippet
@@ -721,6 +786,12 @@ struct EditMachineView: View {
             store.identityGroup = identities
         }
         store.machineGroup.insert(payload.machine)
+        if payload.machine.regionCode == nil, payload.machine.detectedRegionCode == nil {
+            let savedID = payload.machine.id
+            Task {
+                await MachineGeoLocator.shared.resolveAndPersistIfNeeded(machineID: savedID, in: store)
+            }
+        }
     }
 
     private func saveAndClose() {

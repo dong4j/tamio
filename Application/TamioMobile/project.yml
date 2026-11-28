@@ -46,6 +46,9 @@ targets:
         excludes:
           - Info.plist
       - path: SharedActivity
+      - path: ../Tamio/Resources/Earth
+        buildPhase: resources
+        type: folder
       - path: ../../Resources/EULA
         buildPhase: resources
       - path: ../../Resources/LICENSE

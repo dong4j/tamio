@@ -1,0 +1,1176 @@
+//
+//  MobileSSHFlightOverlay.swift
+//  TamioMobile
+//
+//  Cinematic 4K NASA 3D Earth airplane flight-route animation on SSH connect
+//  for iPhone & iPad:
+//  - Phase 0 (Whole Earth Reveal -> Dive-In): Opens showing the entire 4K NASA
+//    Earth floating in a twinkling starfield with Rayleigh atmospheric glow,
+//    then smoothly rotates and dives in to lock onto `My Location`.
+//  - Phase 1 (Earth-Tracking Orbital Flight): Airplane lifts off at 0% and flies
+//    along a true 3D spherical great-circle orbital arc wrapping around the
+//    curved Earth while the 3D Earth rotates continuously underneath.
+//  - Phase 2 (Touchdown Lock-On): Expanding emerald landing shockwave over the
+//    destination VPS before revealing the live SSH terminal.
+//  - Non-blocking (SSH handshake runs underneath); tap anywhere or Skip anytime.
+//
+
+import CoreLocation
+import Foundation
+import SceneKit
+import SwiftUI
+import TamioDesign
+import TamioModule
+import UIKit
+import simd
+
+// MARK: - Geo Endpoint & Local TimeZone Origin Resolver
+
+struct SSHGeoEndpoint: Equatable, Sendable {
+    let label: String
+    let subtitle: String
+    let flag: String?
+    let latitude: Double
+    let longitude: Double
+
+    var coordinate: CLLocationCoordinate2D {
+        CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+}
+
+enum LocalGeoResolver {
+    static func currentOrigin() -> SSHGeoEndpoint {
+        let tzID = TimeZone.current.identifier
+        if let entry = timeZoneCoordinates[tzID] {
+            return SSHGeoEndpoint(
+                label: String(localized: "My Location"),
+                subtitle: entry.city,
+                flag: FleetRegionCatalog.flag(for: entry.regionCode),
+                latitude: entry.lat,
+                longitude: entry.lon
+            )
+        }
+
+        if let regionCode = Locale.current.region?.identifier.uppercased(), regionCode.count == 2 {
+            let coords = FleetRegionCatalog.coordinates(for: regionCode)
+            return SSHGeoEndpoint(
+                label: String(localized: "My Location"),
+                subtitle: FleetRegionCatalog.localizedName(for: regionCode),
+                flag: FleetRegionCatalog.flag(for: regionCode),
+                latitude: coords.lat,
+                longitude: coords.lon
+            )
+        }
+
+        let approxLon = Double(TimeZone.current.secondsFromGMT()) / 3600.0 * 15.0
+        return SSHGeoEndpoint(
+            label: String(localized: "My Location"),
+            subtitle: tzID.components(separatedBy: "/").last?.replacingOccurrences(of: "_", with: " ") ?? "Local",
+            flag: nil,
+            latitude: 30.0,
+            longitude: max(-180, min(180, approxLon))
+        )
+    }
+
+    static func destination(for machine: RDMachine, origin: SSHGeoEndpoint) -> SSHGeoEndpoint {
+        if let code = FleetRegionCatalog.detectRegionCode(for: machine) {
+            var coords = FleetRegionCatalog.coordinates(for: code)
+            let rawDist = distanceKilometers(from: origin.coordinate, to: CLLocationCoordinate2D(latitude: coords.lat, longitude: coords.lon))
+            if rawDist < 180 {
+                coords.lat = max(-70, min(72, coords.lat + 3.0))
+                coords.lon += 4.2
+                if coords.lon > 180 { coords.lon -= 360 }
+            }
+            return SSHGeoEndpoint(
+                label: machine.name,
+                subtitle: FleetRegionCatalog.localizedName(for: code),
+                flag: FleetRegionCatalog.flag(for: code),
+                latitude: coords.lat,
+                longitude: coords.lon
+            )
+        }
+
+        let isLocal = isPrivateOrLocalAddress(machine.remoteAddress)
+        let latOffset = isLocal ? 3.2 : 9.5
+        let lonOffset = isLocal ? 5.0 : 18.0
+        let destLat = max(-70, min(72, origin.latitude + latOffset))
+        var destLon = origin.longitude + lonOffset
+        if destLon > 180 { destLon -= 360 }
+
+        return SSHGeoEndpoint(
+            label: machine.name,
+            subtitle: isLocal ? String(localized: "Local Network") : machine.remoteAddress,
+            flag: machine.countryFlag,
+            latitude: destLat,
+            longitude: destLon
+        )
+    }
+
+    static func distanceKilometers(from a: CLLocationCoordinate2D, to b: CLLocationCoordinate2D) -> Double {
+        CLLocation(latitude: a.latitude, longitude: a.longitude)
+            .distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude)) / 1000.0
+    }
+
+    private static func isPrivateOrLocalAddress(_ host: String) -> Bool {
+        let h = host.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        return h == "localhost"
+            || h == "127.0.0.1"
+            || h.hasPrefix("192.168.")
+            || h.hasPrefix("10.")
+            || h.hasPrefix("100.64.")
+            || h.hasPrefix("172.16.")
+            || h.hasPrefix("172.17.")
+            || h.hasPrefix("172.18.")
+            || h.hasPrefix("172.19.")
+            || h.hasPrefix("172.2")
+            || h.hasPrefix("172.30.")
+            || h.hasPrefix("172.31.")
+            || h.hasSuffix(".local")
+            || h.hasSuffix(".lan")
+    }
+
+    private struct TZCity {
+        let lat: Double
+        let lon: Double
+        let regionCode: String
+        let city: String
+    }
+
+    private static let timeZoneCoordinates: [String: TZCity] = [
+        "Asia/Shanghai": TZCity(lat: 31.23, lon: 121.47, regionCode: "CN", city: "Shanghai"),
+        "Asia/Chongqing": TZCity(lat: 29.56, lon: 106.55, regionCode: "CN", city: "Chongqing"),
+        "Asia/Harbin": TZCity(lat: 45.80, lon: 126.53, regionCode: "CN", city: "Harbin"),
+        "Asia/Urumqi": TZCity(lat: 43.83, lon: 87.62, regionCode: "CN", city: "Urumqi"),
+        "Asia/Hong_Kong": TZCity(lat: 22.32, lon: 114.17, regionCode: "HK", city: "Hong Kong"),
+        "Asia/Macau": TZCity(lat: 22.20, lon: 113.54, regionCode: "MO", city: "Macau"),
+        "Asia/Taipei": TZCity(lat: 25.03, lon: 121.56, regionCode: "TW", city: "Taipei"),
+        "Asia/Tokyo": TZCity(lat: 35.68, lon: 139.69, regionCode: "JP", city: "Tokyo"),
+        "Asia/Seoul": TZCity(lat: 37.57, lon: 126.98, regionCode: "KR", city: "Seoul"),
+        "Asia/Singapore": TZCity(lat: 1.35, lon: 103.82, regionCode: "SG", city: "Singapore"),
+        "Asia/Kuala_Lumpur": TZCity(lat: 3.14, lon: 101.69, regionCode: "MY", city: "Kuala Lumpur"),
+        "Asia/Bangkok": TZCity(lat: 13.76, lon: 100.50, regionCode: "TH", city: "Bangkok"),
+        "Asia/Ho_Chi_Minh": TZCity(lat: 10.82, lon: 106.63, regionCode: "VN", city: "Ho Chi Minh"),
+        "Asia/Jakarta": TZCity(lat: -6.21, lon: 106.85, regionCode: "ID", city: "Jakarta"),
+        "Asia/Manila": TZCity(lat: 14.60, lon: 120.98, regionCode: "PH", city: "Manila"),
+        "Asia/Kolkata": TZCity(lat: 19.08, lon: 72.88, regionCode: "IN", city: "Mumbai"),
+        "Asia/Dubai": TZCity(lat: 25.20, lon: 55.27, regionCode: "AE", city: "Dubai"),
+        "Australia/Sydney": TZCity(lat: -33.87, lon: 151.21, regionCode: "AU", city: "Sydney"),
+        "Australia/Melbourne": TZCity(lat: -37.81, lon: 144.96, regionCode: "AU", city: "Melbourne"),
+        "Pacific/Auckland": TZCity(lat: -36.85, lon: 174.76, regionCode: "NZ", city: "Auckland"),
+        "America/Los_Angeles": TZCity(lat: 34.05, lon: -118.24, regionCode: "US", city: "Los Angeles"),
+        "America/San_Francisco": TZCity(lat: 37.77, lon: -122.42, regionCode: "US", city: "San Francisco"),
+        "America/Denver": TZCity(lat: 39.74, lon: -104.99, regionCode: "US", city: "Denver"),
+        "America/Chicago": TZCity(lat: 41.88, lon: -87.63, regionCode: "US", city: "Chicago"),
+        "America/New_York": TZCity(lat: 40.71, lon: -74.01, regionCode: "US", city: "New York"),
+        "America/Toronto": TZCity(lat: 43.65, lon: -79.38, regionCode: "CA", city: "Toronto"),
+        "America/Vancouver": TZCity(lat: 49.28, lon: -123.12, regionCode: "CA", city: "Vancouver"),
+        "America/Sao_Paulo": TZCity(lat: -23.55, lon: -46.63, regionCode: "BR", city: "São Paulo"),
+        "Europe/London": TZCity(lat: 51.51, lon: -0.13, regionCode: "GB", city: "London"),
+        "Europe/Paris": TZCity(lat: 48.86, lon: 2.35, regionCode: "FR", city: "Paris"),
+        "Europe/Berlin": TZCity(lat: 52.52, lon: 13.40, regionCode: "DE", city: "Berlin"),
+        "Europe/Amsterdam": TZCity(lat: 52.37, lon: 4.90, regionCode: "NL", city: "Amsterdam"),
+        "Europe/Zurich": TZCity(lat: 47.37, lon: 8.54, regionCode: "CH", city: "Zurich"),
+        "Europe/Stockholm": TZCity(lat: 59.33, lon: 18.07, regionCode: "SE", city: "Stockholm"),
+        "Europe/Helsinki": TZCity(lat: 60.17, lon: 24.94, regionCode: "FI", city: "Helsinki"),
+        "Europe/Warsaw": TZCity(lat: 52.23, lon: 21.01, regionCode: "PL", city: "Warsaw"),
+        "Europe/Moscow": TZCity(lat: 55.76, lon: 37.62, regionCode: "RU", city: "Moscow"),
+        "Europe/Istanbul": TZCity(lat: 41.01, lon: 28.98, regionCode: "TR", city: "Istanbul"),
+    ]
+}
+
+// MARK: - Flight Coordinator (Per-Terminal Launch Trigger)
+
+@MainActor
+final class SSHFlightCoordinator: ObservableObject {
+    static let shared = SSHFlightCoordinator()
+    static let enabledKey = "sb.moe.tamio.sshFlightAnimationEnabled"
+
+    struct Flight: Identifiable, Equatable {
+        let id = UUID()
+        let contextID: UUID
+        let origin: SSHGeoEndpoint
+        let destination: SSHGeoEndpoint
+        let remoteAddress: String
+        let duration: TimeInterval
+    }
+
+    @Published private(set) var activeFlights: [UUID: Flight] = [:]
+
+    static var isEnabled: Bool {
+        if UserDefaults.standard.object(forKey: enabledKey) == nil {
+            return true
+        }
+        return UserDefaults.standard.bool(forKey: enabledKey)
+    }
+
+    func launch(for machine: RDMachine, contextID: UUID) {
+        guard Self.isEnabled else { return }
+        let origin = LocalGeoResolver.currentOrigin()
+        let dest = LocalGeoResolver.destination(for: machine, origin: origin)
+        activeFlights[contextID] = Flight(
+            contextID: contextID,
+            origin: origin,
+            destination: dest,
+            remoteAddress: machine.remoteAddress,
+            duration: 1.95
+        )
+    }
+
+    func dismiss(contextID: UUID) {
+        activeFlights.removeValue(forKey: contextID)
+    }
+}
+
+// MARK: - Flight Kinematics & Shared Frame Snapshot
+
+private struct FlightFramePose {
+    let phase: Phase
+    let elapsed: Double
+    let flightProgress: Double
+    let pitch: Double
+    let yaw: Double
+    let cameraZ: Double
+    let currentLat: Double
+    let currentLon: Double
+    let airplaneLocal: SIMD3<Float>
+    let airplaneAheadLocal: SIMD3<Float>
+    let airplaneBehindLocal: SIMD3<Float>
+    let groundLocal: SIMD3<Float>
+    let originLocal: SIMD3<Float>
+    let destLocal: SIMD3<Float>
+    let trailSamplesLocal: [SIMD3<Float>]
+
+    enum Phase {
+        case wholeEarthDive
+        case inFlight
+        case landed
+    }
+}
+
+private struct FlightKinematics {
+    static let fovDegrees: Double = 36.0
+    static let wholeEarthDuration: Double = 0.52
+    static let postLandingHold: Double = 0.50
+
+    let origin: SSHGeoEndpoint
+    let destination: SSHGeoEndpoint
+    let flightDuration: Double
+    let distanceKm: Double
+    let liftHeight: Float
+    let cruiseCameraZ: Double
+    let originDir: SIMD3<Float>
+    let destDir: SIMD3<Float>
+    let omega: Double
+    let originAngles: (pitch: Double, yaw: Double)
+    let startOverviewAngles: (pitch: Double, yaw: Double)
+    let arcPoints3D: [SIMD3<Float>]
+    let groundPoints3D: [SIMD3<Float>]
+
+    var totalDuration: Double {
+        Self.wholeEarthDuration + flightDuration + Self.postLandingHold
+    }
+
+    init(flight: SSHFlightCoordinator.Flight) {
+        self.origin = flight.origin
+        self.destination = flight.destination
+        self.flightDuration = max(1.1, flight.duration)
+        self.distanceKm = LocalGeoResolver.distanceKilometers(from: flight.origin.coordinate, to: flight.destination.coordinate)
+
+        let distRatio = min(1.0, max(0.0, distanceKm / 11_000.0))
+        self.liftHeight = Float(0.11 + distRatio * 0.17)
+        self.cruiseCameraZ = 2.55 + distRatio * 0.68
+
+        self.originDir = simd_normalize(EarthGeoMath.positionSIMD(lat: origin.latitude, lon: origin.longitude, radius: 1.0))
+        self.destDir = simd_normalize(EarthGeoMath.positionSIMD(lat: destination.latitude, lon: destination.longitude, radius: 1.0))
+        let dotVal = max(-1.0, min(1.0, Double(simd_dot(originDir, destDir))))
+        self.omega = acos(dotVal)
+
+        let oAng = EarthGeoMath.earthRigAngles(focusingLat: max(-62.0, min(62.0, origin.latitude - 5.8)), lon: origin.longitude)
+        self.originAngles = (Double(oAng.pitch), Double(oAng.yaw))
+        let startLon = origin.longitude - 24.0
+        let startLat = max(-42.0, min(42.0, origin.latitude * 0.55))
+        let sAng = EarthGeoMath.earthRigAngles(focusingLat: startLat, lon: startLon)
+        self.startOverviewAngles = (Double(sAng.pitch), Double(sAng.yaw))
+
+        self.arcPoints3D = EarthGeoMath.geodesicPointsSIMD(
+            fromLat: origin.latitude, fromLon: origin.longitude,
+            toLat: destination.latitude, toLon: destination.longitude,
+            radius: 1.010,
+            liftHeight: liftHeight,
+            steps: 84
+        )
+        self.groundPoints3D = EarthGeoMath.geodesicPointsSIMD(
+            fromLat: origin.latitude, fromLon: origin.longitude,
+            toLat: destination.latitude, toLon: destination.longitude,
+            radius: 1.004,
+            liftHeight: 0.0,
+            steps: 84
+        )
+    }
+
+    func pose(at elapsed: Double) -> FlightFramePose {
+        let t = max(0, elapsed)
+
+        if t < Self.wholeEarthDuration {
+            let u = easeInOutCubic(t / Self.wholeEarthDuration)
+            let pitch = lerp(startOverviewAngles.pitch, originAngles.pitch, u)
+            let yaw = lerpAngle(startOverviewAngles.yaw, originAngles.yaw, u)
+            let cameraZ = lerp(4.15, 2.48, u)
+            let planePt = sampleArc(at: 0)
+            let aheadPt = sampleArc(at: 0.02)
+            return FlightFramePose(
+                phase: .wholeEarthDive,
+                elapsed: t,
+                flightProgress: 0,
+                pitch: pitch,
+                yaw: yaw,
+                cameraZ: cameraZ,
+                currentLat: origin.latitude,
+                currentLon: origin.longitude,
+                airplaneLocal: planePt,
+                airplaneAheadLocal: aheadPt,
+                airplaneBehindLocal: planePt,
+                groundLocal: originDir * 1.005,
+                originLocal: originDir * 1.012,
+                destLocal: destDir * 1.012,
+                trailSamplesLocal: []
+            )
+        }
+
+        let flightElapsed = t - Self.wholeEarthDuration
+        let rawFlight = max(0.0, min(1.0, flightElapsed / flightDuration))
+        let p = easeInOutCubic(rawFlight)
+        let landed = rawFlight >= 0.996
+
+        let dir = slerpDir(at: p)
+        let lat = asin(max(-1.0, min(1.0, Double(dir.y)))) * 180.0 / .pi
+        let lon = atan2(Double(dir.x), Double(dir.z)) * 180.0 / .pi
+        let archOblique = sin(p * .pi)
+        let viewLat = max(-62.0, min(62.0, lat - 13.0 * (0.45 + 0.55 * archOblique)))
+        let viewLon = lon + 7.5 * archOblique
+        let angles = EarthGeoMath.earthRigAngles(focusingLat: viewLat, lon: viewLon)
+
+        let cruiseArch = sin(p * .pi)
+        let baseDescent = lerp(2.50, 2.30, p)
+        let cameraZ = baseDescent + (cruiseCameraZ - 2.35) * cruiseArch
+
+        let planePt = sampleArc(at: p)
+        let aheadPt = sampleArc(at: min(1.0, p + 0.018))
+        let behindPt = sampleArc(at: max(0.0, p - 0.018))
+
+        var sparks: [SIMD3<Float>] = []
+        if p > 0.01 {
+            let count = 14
+            sparks.reserveCapacity(count)
+            for i in 0 ..< count {
+                let back = Double(i + 1) / Double(count) * min(0.14, p)
+                sparks.append(sampleArc(at: max(0.0, p - back)))
+            }
+        }
+
+        return FlightFramePose(
+            phase: landed ? .landed : .inFlight,
+            elapsed: t,
+            flightProgress: p,
+            pitch: Double(angles.pitch),
+            yaw: Double(angles.yaw),
+            cameraZ: cameraZ,
+            currentLat: lat,
+            currentLon: lon,
+            airplaneLocal: planePt,
+            airplaneAheadLocal: aheadPt,
+            airplaneBehindLocal: behindPt,
+            groundLocal: dir * 1.005,
+            originLocal: originDir * 1.012,
+            destLocal: destDir * 1.012,
+            trailSamplesLocal: sparks
+        )
+    }
+
+    private func slerpDir(at t: Double) -> SIMD3<Float> {
+        let clamped = max(0.0, min(1.0, t))
+        if omega < 0.0005 {
+            return simd_normalize(originDir * Float(1 - clamped) + destDir * Float(clamped))
+        }
+        let sinO = sin(omega)
+        let w1 = Float(sin((1 - clamped) * omega) / sinO)
+        let w2 = Float(sin(clamped * omega) / sinO)
+        return simd_normalize(originDir * w1 + destDir * w2)
+    }
+
+    private func sampleArc(at t: Double) -> SIMD3<Float> {
+        let dir = slerpDir(at: t)
+        let r = 1.010 + liftHeight * Float(sin(max(0.0, min(1.0, t)) * .pi))
+        return dir * r
+    }
+
+    private func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double {
+        a + (b - a) * t
+    }
+
+    private func lerpAngle(_ a: Double, _ b: Double, _ t: Double) -> Double {
+        var delta = (b - a).truncatingRemainder(dividingBy: .pi * 2)
+        if delta > .pi { delta -= .pi * 2 }
+        if delta < -.pi { delta += .pi * 2 }
+        return a + delta * t
+    }
+
+    private func easeInOutCubic(_ x: Double) -> Double {
+        x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2
+    }
+}
+
+// MARK: - 4K Earth-Tracking SceneKit Flight Engine (UIKit)
+
+@MainActor
+private final class MobileSSHFlightSceneController: ObservableObject {
+    weak var scnView: SCNView?
+    private weak var pitchNode: SCNNode?
+    private weak var yawNode: SCNNode?
+    private weak var cameraNode: SCNNode?
+    private weak var routeMaterial: SCNMaterial?
+    private weak var destBeaconMaterial: SCNMaterial?
+    private weak var destHaloMaterial: SCNMaterial?
+
+    func attach(
+        view: SCNView,
+        pitchNode: SCNNode,
+        yawNode: SCNNode,
+        cameraNode: SCNNode,
+        routeMaterial: SCNMaterial,
+        destBeaconMaterial: SCNMaterial,
+        destHaloMaterial: SCNMaterial
+    ) {
+        self.scnView = view
+        self.pitchNode = pitchNode
+        self.yawNode = yawNode
+        self.cameraNode = cameraNode
+        self.routeMaterial = routeMaterial
+        self.destBeaconMaterial = destBeaconMaterial
+        self.destHaloMaterial = destHaloMaterial
+    }
+
+    func apply(pose: FlightFramePose) {
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        pitchNode?.eulerAngles = SCNVector3(Float(pose.pitch), 0, 0)
+        yawNode?.eulerAngles = SCNVector3(0, Float(pose.yaw), 0)
+        cameraNode?.position = SCNVector3(0, 0, Float(pose.cameraZ))
+        routeMaterial?.setValue(NSNumber(value: Float(pose.flightProgress)), forKey: "u_progress")
+        routeMaterial?.setValue(NSNumber(value: Float(pose.elapsed)), forKey: "u_time")
+
+        if pose.phase == .landed {
+            destBeaconMaterial?.diffuse.contents = UIColor(red: 0.24, green: 0.90, blue: 0.56, alpha: 1.0)
+            destHaloMaterial?.diffuse.contents = UIColor(red: 0.24, green: 0.90, blue: 0.56, alpha: 0.42)
+        }
+        SCNTransaction.commit()
+    }
+}
+
+private struct MobileSceneKitTrackingEarthView: UIViewRepresentable {
+    let kinematics: FlightKinematics
+    let pose: FlightFramePose
+    let controller: MobileSSHFlightSceneController
+
+    func makeUIView(context _: Context) -> SCNView {
+        let view = SCNView(frame: .zero, options: nil)
+        view.backgroundColor = .clear
+        view.isOpaque = false
+        view.antialiasingMode = .multisampling4X
+        view.autoenablesDefaultLighting = false
+        view.rendersContinuously = true
+        view.preferredFramesPerSecond = 60
+        view.isJitteringEnabled = false
+
+        let scene = SCNScene()
+        scene.background.contents = UIColor.clear
+
+        let cameraNode = SCNNode()
+        let camera = SCNCamera()
+        camera.fieldOfView = CGFloat(FlightKinematics.fovDegrees)
+        camera.projectionDirection = .vertical
+        camera.zNear = 0.05
+        camera.zFar = 30.0
+        cameraNode.camera = camera
+        cameraNode.position = SCNVector3(0, 0, Float(4.15))
+        scene.rootNode.addChildNode(cameraNode)
+
+        let keyNode = SCNNode()
+        let key = SCNLight()
+        key.type = .directional
+        key.intensity = 1040
+        key.color = UIColor(red: 0.98, green: 0.99, blue: 1.0, alpha: 1.0)
+        keyNode.light = key
+        keyNode.eulerAngles = SCNVector3(-0.40, 0.78, 0)
+        scene.rootNode.addChildNode(keyNode)
+
+        let fillNode = SCNNode()
+        let fill = SCNLight()
+        fill.type = .directional
+        fill.intensity = 440
+        fill.color = UIColor(red: 0.66, green: 0.84, blue: 1.0, alpha: 1.0)
+        fillNode.light = fill
+        fillNode.eulerAngles = SCNVector3(0.42, -0.85, 0)
+        scene.rootNode.addChildNode(fillNode)
+
+        let ambNode = SCNNode()
+        let amb = SCNLight()
+        amb.type = .ambient
+        amb.intensity = 520
+        amb.color = UIColor(red: 0.78, green: 0.88, blue: 1.0, alpha: 1.0)
+        ambNode.light = amb
+        scene.rootNode.addChildNode(ambNode)
+
+        let pitchNode = SCNNode()
+        let yawNode = SCNNode()
+
+        let sphere = SCNSphere(radius: 1.0)
+        sphere.segmentCount = 112
+        let pack = EarthTextureCache.shared.textures(isDark: true)
+        let earthMat = SCNMaterial()
+        earthMat.lightingModel = .phong
+        earthMat.diffuse.contents = pack.diffuse
+        EarthGeoMath.configureCrispSampling(earthMat.diffuse)
+        if let normal = pack.normal {
+            earthMat.normal.contents = normal
+            earthMat.normal.intensity = 0.65
+            EarthGeoMath.configureCrispSampling(earthMat.normal)
+        }
+        earthMat.specular.contents = pack.specular
+        earthMat.specular.intensity = 0.22
+        EarthGeoMath.configureCrispSampling(earthMat.specular)
+        earthMat.shininess = 0.18
+        if let emission = pack.emission {
+            earthMat.emission.contents = emission
+            earthMat.emission.intensity = 1.85
+            EarthGeoMath.configureCrispSampling(earthMat.emission)
+        }
+        sphere.materials = [earthMat]
+        yawNode.addChildNode(SCNNode(geometry: sphere))
+
+        let atmo = SCNSphere(radius: 1.015)
+        atmo.segmentCount = 84
+        let atmoMat = SCNMaterial()
+        atmoMat.lightingModel = .constant
+        atmoMat.diffuse.contents = UIColor.black
+        atmoMat.isDoubleSided = false
+        atmoMat.writesToDepthBuffer = false
+        atmoMat.blendMode = .add
+        atmoMat.shaderModifiers = [
+            .fragment: """
+            float ndotv = max(0.0, dot(normalize(_surface.normal), normalize(_surface.view)));
+            float fresnel = pow(1.0 - ndotv, 2.7);
+            float glow = fresnel * 0.78;
+            _output.color = vec4(0.30 * glow, 0.72 * glow, 1.0 * glow, glow);
+            """,
+        ]
+        atmo.materials = [atmoMat]
+        yawNode.addChildNode(SCNNode(geometry: atmo))
+
+        let groundSCN = kinematics.groundPoints3D.map { SCNVector3($0.x, $0.y, $0.z) }
+        let groundGeo = EarthGeoMath.makeTubeGeometry(points: groundSCN, radius: 0.0024, radialSegments: 6)
+        let groundMat = SCNMaterial()
+        groundMat.lightingModel = .constant
+        groundMat.diffuse.contents = UIColor(red: 0.25, green: 0.72, blue: 1.0, alpha: 0.28)
+        groundMat.writesToDepthBuffer = false
+        groundGeo.materials = [groundMat]
+        yawNode.addChildNode(SCNNode(geometry: groundGeo))
+
+        let arcSCN = kinematics.arcPoints3D.map { SCNVector3($0.x, $0.y, $0.z) }
+        let arcGeo = EarthGeoMath.makeTexturedTubeGeometry(points: arcSCN, radius: 0.0062, radialSegments: 8)
+        let routeMat = SCNMaterial()
+        routeMat.lightingModel = .constant
+        routeMat.diffuse.contents = EarthGeoMath.whiteTexelImage
+        routeMat.writesToDepthBuffer = false
+        routeMat.blendMode = .add
+        routeMat.setValue(NSNumber(value: Float(0.0)), forKey: "u_progress")
+        routeMat.setValue(NSNumber(value: Float(0.0)), forKey: "u_time")
+        routeMat.shaderModifiers = [
+            .fragment: """
+            uniform float u_progress;
+            uniform float u_time;
+            #pragma body
+            float u = _surface.diffuseTexcoord.x;
+            if (u <= u_progress + 0.003) {
+                float headDist = max(0.0, u_progress - u);
+                float wake = smoothstep(0.0, 1.0, 1.0 - headDist * 1.15);
+                float hotTip = exp(-headDist * 22.0);
+                float pulse = 0.5 + 0.5 * sin(u * 28.0 - u_time * 9.0);
+                float intensity = 0.42 + 0.44 * wake + 0.16 * pulse + hotTip * 1.35;
+                vec3 violet = vec3(0.46, 0.50, 1.0);
+                vec3 cyan = vec3(0.24, 0.86, 1.0);
+                vec3 col = mix(violet, cyan, clamp(u * 1.15, 0.0, 1.0));
+                col = mix(col, vec3(1.0, 1.0, 1.0), clamp(hotTip * 0.92, 0.0, 1.0));
+                float alpha = clamp(0.95 * (0.38 + 0.62 * wake + hotTip), 0.0, 1.0);
+                _output.color = vec4(col * intensity * alpha, alpha);
+            } else {
+                float dash = smoothstep(0.05, 0.35, sin(u * 140.0));
+                float a = 0.30 * dash;
+                _output.color = vec4(0.55 * a, 0.85 * a, 1.0 * a, a);
+            }
+            """,
+        ]
+        arcGeo.materials = [routeMat]
+        let arcNode = SCNNode(geometry: arcGeo)
+        arcNode.renderingOrder = 5
+        yawNode.addChildNode(arcNode)
+
+        let originNode = makeBeaconNode(
+            at: kinematics.originDir * 1.012,
+            color: UIColor(red: 0.28, green: 0.86, blue: 1.0, alpha: 1.0)
+        )
+        yawNode.addChildNode(originNode.node)
+
+        let destNode = makeBeaconNode(
+            at: kinematics.destDir * 1.012,
+            color: UIColor(red: 0.58, green: 0.54, blue: 1.0, alpha: 1.0)
+        )
+        yawNode.addChildNode(destNode.node)
+
+        let initialPose = kinematics.pose(at: 0)
+        pitchNode.eulerAngles = SCNVector3(Float(initialPose.pitch), 0, 0)
+        yawNode.eulerAngles = SCNVector3(0, Float(initialPose.yaw), 0)
+        pitchNode.addChildNode(yawNode)
+        scene.rootNode.addChildNode(pitchNode)
+
+        view.scene = scene
+        view.pointOfView = cameraNode
+        controller.attach(
+            view: view,
+            pitchNode: pitchNode,
+            yawNode: yawNode,
+            cameraNode: cameraNode,
+            routeMaterial: routeMat,
+            destBeaconMaterial: destNode.coreMat,
+            destHaloMaterial: destNode.haloMat
+        )
+        return view
+    }
+
+    static func dismantleUIView(_ uiView: SCNView, coordinator _: ()) {
+        uiView.rendersContinuously = false
+    }
+
+    func updateUIView(_: SCNView, context _: Context) {
+        controller.apply(pose: pose)
+    }
+
+    private func makeBeaconNode(at pos: SIMD3<Float>, color: UIColor) -> (node: SCNNode, coreMat: SCNMaterial, haloMat: SCNMaterial) {
+        let root = SCNNode()
+        root.position = SCNVector3(pos.x, pos.y, pos.z)
+
+        let coreGeo = SCNSphere(radius: 0.017)
+        coreGeo.segmentCount = 16
+        let coreMat = SCNMaterial()
+        coreMat.lightingModel = .constant
+        coreMat.diffuse.contents = color
+        coreGeo.materials = [coreMat]
+        root.addChildNode(SCNNode(geometry: coreGeo))
+
+        let haloGeo = SCNSphere(radius: 0.036)
+        haloGeo.segmentCount = 16
+        let haloMat = SCNMaterial()
+        haloMat.lightingModel = .constant
+        haloMat.diffuse.contents = color.withAlphaComponent(0.34)
+        haloMat.writesToDepthBuffer = false
+        haloMat.blendMode = .add
+        haloGeo.materials = [haloMat]
+        root.addChildNode(SCNNode(geometry: haloGeo))
+
+        return (root, coreMat, haloMat)
+    }
+}
+
+// MARK: - Deterministic Starfield
+
+private struct MobileSpaceStar: Identifiable {
+    let id: Int
+    let xFrac: Double
+    let yFrac: Double
+    let radius: CGFloat
+    let phase: Double
+    let speed: Double
+    let brightness: Double
+
+    static let field: [MobileSpaceStar] = {
+        var stars: [MobileSpaceStar] = []
+        stars.reserveCapacity(80)
+        var seed: UInt64 = 0x5A17_BEEF_1337
+        func nextUnit() -> Double {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Double((seed >> 33) & 0xFFFF) / Double(0xFFFF)
+        }
+        for i in 0 ..< 80 {
+            stars.append(MobileSpaceStar(
+                id: i,
+                xFrac: nextUnit(),
+                yFrac: nextUnit(),
+                radius: CGFloat(0.65 + nextUnit() * 1.35),
+                phase: nextUnit() * .pi * 2,
+                speed: 1.2 + nextUnit() * 2.6,
+                brightness: 0.25 + nextUnit() * 0.65
+            ))
+        }
+        return stars
+    }()
+}
+
+// MARK: - Main Cinematic SSH Flight Overlay View (iPhone & iPad)
+
+struct MobileSSHFlightOverlayView: View {
+    let flight: SSHFlightCoordinator.Flight
+    let onDismiss: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @StateObject private var controller = MobileSSHFlightSceneController()
+
+    @State private var kinematics: FlightKinematics
+    @State private var startDate: Date?
+    @State private var dismissScheduled = false
+
+    init(flight: SSHFlightCoordinator.Flight, onDismiss: @escaping () -> Void) {
+        self.flight = flight
+        self.onDismiss = onDismiss
+        _kinematics = State(initialValue: FlightKinematics(flight: flight))
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: reduceMotion)) { timeline in
+            let elapsed: Double = {
+                guard let startDate else { return 0 }
+                return max(0, timeline.date.timeIntervalSince(startDate))
+            }()
+            let pose = kinematics.pose(at: elapsed)
+
+            ZStack(alignment: .bottom) {
+                spaceAndCoronaLayer(pose: pose)
+                    .allowsHitTesting(false)
+
+                MobileSceneKitTrackingEarthView(
+                    kinematics: kinematics,
+                    pose: pose,
+                    controller: controller
+                )
+                .allowsHitTesting(false)
+
+                flightEffectsLayer(pose: pose)
+                    .allowsHitTesting(false)
+
+                flightStatusBar(pose: pose)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 18)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            HapticsPreference.impact()
+            onDismiss()
+        }
+        .onAppear {
+            if reduceMotion {
+                onDismiss()
+                return
+            }
+            beginFlightLifecycle()
+        }
+    }
+
+    private func spaceAndCoronaLayer(pose: FlightFramePose) -> some View {
+        GeometryReader { geo in
+            let r = max(60, EarthGeoMath.projectedEarthRadius(
+                cameraZ: pose.cameraZ,
+                fovDegrees: FlightKinematics.fovDegrees,
+                viewHeight: geo.size.height
+            ))
+
+            ZStack {
+                RadialGradient(
+                    colors: [
+                        Color(red: 0.045, green: 0.085, blue: 0.175),
+                        Color(red: 0.018, green: 0.028, blue: 0.060),
+                    ],
+                    center: .center,
+                    startRadius: r * 0.35,
+                    endRadius: max(geo.size.width, geo.size.height) * 0.72
+                )
+
+                Canvas { context, size in
+                    let parallaxX = pose.yaw * 28.0
+                    let parallaxY = pose.pitch * 22.0
+                    for star in MobileSpaceStar.field {
+                        var sx = (star.xFrac * size.width + parallaxX).truncatingRemainder(dividingBy: size.width)
+                        var sy = (star.yFrac * size.height + parallaxY).truncatingRemainder(dividingBy: size.height)
+                        if sx < 0 { sx += size.width }
+                        if sy < 0 { sy += size.height }
+                        let twinkle = 0.55 + 0.45 * sin(pose.elapsed * star.speed + star.phase)
+                        let alpha = star.brightness * twinkle
+                        context.fill(
+                            Path(ellipseIn: CGRect(x: sx - star.radius, y: sy - star.radius, width: star.radius * 2, height: star.radius * 2)),
+                            with: .color(Color(red: 0.86, green: 0.93, blue: 1.0).opacity(alpha))
+                        )
+                    }
+                }
+
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            stops: [
+                                .init(color: Color(red: 0.28, green: 0.70, blue: 1.0).opacity(0.0), location: 0.70),
+                                .init(color: Color(red: 0.32, green: 0.76, blue: 1.0).opacity(0.62), location: 0.86),
+                                .init(color: Color(red: 0.22, green: 0.56, blue: 1.0).opacity(0.22), location: 0.94),
+                                .init(color: Color.clear, location: 1.0),
+                            ],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: r * 1.18
+                        )
+                    )
+                    .frame(width: r * 2.36, height: r * 2.36)
+            }
+        }
+    }
+
+    private func flightEffectsLayer(pose: FlightFramePose) -> some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let originProj = EarthGeoMath.projectLocalPoint(
+                pose.originLocal,
+                pitch: pose.pitch, yaw: pose.yaw,
+                cameraZ: pose.cameraZ, fovDegrees: FlightKinematics.fovDegrees, viewSize: size
+            )
+            let destProj = EarthGeoMath.projectLocalPoint(
+                pose.destLocal,
+                pitch: pose.pitch, yaw: pose.yaw,
+                cameraZ: pose.cameraZ, fovDegrees: FlightKinematics.fovDegrees, viewSize: size
+            )
+            let planeProj = EarthGeoMath.projectLocalPoint(
+                pose.airplaneLocal,
+                pitch: pose.pitch, yaw: pose.yaw,
+                cameraZ: pose.cameraZ, fovDegrees: FlightKinematics.fovDegrees, viewSize: size
+            )
+            let aheadProj = EarthGeoMath.projectLocalPoint(
+                pose.airplaneAheadLocal,
+                pitch: pose.pitch, yaw: pose.yaw,
+                cameraZ: pose.cameraZ, fovDegrees: FlightKinematics.fovDegrees, viewSize: size
+            )
+            let behindProj = EarthGeoMath.projectLocalPoint(
+                pose.airplaneBehindLocal,
+                pitch: pose.pitch, yaw: pose.yaw,
+                cameraZ: pose.cameraZ, fovDegrees: FlightKinematics.fovDegrees, viewSize: size
+            )
+            let groundProj = EarthGeoMath.projectLocalPoint(
+                pose.groundLocal,
+                pitch: pose.pitch, yaw: pose.yaw,
+                cameraZ: pose.cameraZ, fovDegrees: FlightKinematics.fovDegrees, viewSize: size
+            )
+
+            let headingRad = atan2(
+                Double(aheadProj.point.y - behindProj.point.y),
+                Double(aheadProj.point.x - behindProj.point.x)
+            )
+            let landed = pose.phase == .landed
+
+            ZStack {
+                Canvas { context, _ in
+                    if originProj.visibility > 0.08 {
+                        for ringIdx in 0 ..< 2 {
+                            let phase = (pose.elapsed * 1.45 + Double(ringIdx) * 0.5).truncatingRemainder(dividingBy: 1.0)
+                            let radius = CGFloat(6 + phase * 24)
+                            let alpha = (1.0 - phase) * 0.72 * originProj.visibility
+                            context.stroke(
+                                Path(ellipseIn: CGRect(x: originProj.point.x - radius, y: originProj.point.y - radius, width: radius * 2, height: radius * 2)),
+                                with: .color(Color.rxSeries2.opacity(alpha)),
+                                lineWidth: 1.6
+                            )
+                        }
+                    }
+
+                    if destProj.visibility > 0.08 {
+                        let color: Color = landed ? .rxSuccess : .rxAccent
+                        let ringCount = landed ? 3 : 2
+                        for ringIdx in 0 ..< ringCount {
+                            let phase = (pose.elapsed * (landed ? 1.9 : 1.3) + Double(ringIdx) / Double(ringCount)).truncatingRemainder(dividingBy: 1.0)
+                            let radius = CGFloat(7 + phase * (landed ? 36 : 20))
+                            let alpha = (1.0 - phase) * (landed ? 0.95 : 0.58) * destProj.visibility
+                            context.stroke(
+                                Path(ellipseIn: CGRect(x: destProj.point.x - radius, y: destProj.point.y - radius, width: radius * 2, height: radius * 2)),
+                                with: .color(color.opacity(alpha)),
+                                lineWidth: landed ? 2.2 : 1.4
+                            )
+                        }
+                    }
+
+                    if pose.phase != .wholeEarthDive {
+                        let shadowR = CGFloat(4.5 + sin(pose.flightProgress * .pi) * 6.0)
+                        context.fill(
+                            Path(ellipseIn: CGRect(x: groundProj.point.x - shadowR, y: groundProj.point.y - shadowR * 0.55, width: shadowR * 2, height: shadowR * 1.1)),
+                            with: .color(Color.black.opacity(0.36))
+                        )
+                    }
+
+                    if !pose.trailSamplesLocal.isEmpty {
+                        let total = Double(pose.trailSamplesLocal.count)
+                        for (idx, sampleLocal) in pose.trailSamplesLocal.enumerated() {
+                            let sp = EarthGeoMath.projectLocalPoint(
+                                sampleLocal,
+                                pitch: pose.pitch, yaw: pose.yaw,
+                                cameraZ: pose.cameraZ, fovDegrees: FlightKinematics.fovDegrees, viewSize: size
+                            )
+                            guard sp.visibility > 0.05 else { continue }
+                            let decay = 1.0 - Double(idx) / total
+                            let r = CGFloat(1.2 + decay * 3.4)
+                            let shimmer = 0.65 + 0.35 * sin(pose.elapsed * 18.0 + Double(idx) * 1.4)
+                            let c = idx < 4 ? Color.white : Color.rxSeries2
+                            context.fill(
+                                Path(ellipseIn: CGRect(x: sp.point.x - r, y: sp.point.y - r, width: r * 2, height: r * 2)),
+                                with: .color(c.opacity(decay * decay * 0.85 * shimmer))
+                            )
+                        }
+                    }
+                }
+
+                if originProj.visibility > 0.06 {
+                    endpointBadge(
+                        flag: flight.origin.flag,
+                        title: flight.origin.subtitle,
+                        tint: .rxSeries2
+                    )
+                    .position(x: clampX(originProj.point.x, in: size.width), y: max(40, originProj.point.y - 26))
+                    .opacity(originProj.visibility)
+                }
+
+                if destProj.visibility > 0.06 {
+                    endpointBadge(
+                        flag: flight.destination.flag,
+                        title: flight.destination.label,
+                        tint: landed ? .rxSuccess : .rxAccent
+                    )
+                    .position(x: clampX(destProj.point.x, in: size.width), y: max(40, destProj.point.y - 26))
+                    .opacity(destProj.visibility)
+                }
+
+                let planeAppear = pose.phase == .wholeEarthDive
+                    ? max(0.0, min(1.0, (pose.elapsed - 0.16) / 0.28))
+                    : 1.0
+                if planeAppear > 0.01 {
+                    ZStack {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [
+                                        (landed ? Color.rxSuccess : Color.rxSeries2).opacity(0.75),
+                                        (landed ? Color.rxSuccess : Color.rxAccent).opacity(0.25),
+                                        Color.clear,
+                                    ],
+                                    center: .center,
+                                    startRadius: 2,
+                                    endRadius: 26
+                                )
+                            )
+                            .frame(width: 52, height: 52)
+
+                        Image(systemName: "airplane")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundStyle(.white)
+                            .shadow(color: (landed ? Color.rxSuccess : Color.rxSeries2).opacity(0.9), radius: 8)
+                            .shadow(color: Color.black.opacity(0.6), radius: 4, y: 3)
+                            .rotationEffect(.radians(headingRad))
+                            .scaleEffect(1.0 + 0.36 * sin(pose.flightProgress * .pi))
+                    }
+                    .opacity(planeAppear)
+                    .position(planeProj.point)
+                }
+            }
+        }
+    }
+
+    private func endpointBadge(flag: String?, title: String, tint: Color) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(tint).frame(width: 6.5, height: 6.5)
+            if let flag {
+                Text(flag).font(.caption2)
+            }
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.white)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(Color(red: 0.05, green: 0.07, blue: 0.12).opacity(0.86), in: Capsule())
+        .overlay(Capsule().strokeBorder(tint.opacity(0.80), lineWidth: 0.9))
+        .shadow(color: tint.opacity(0.28), radius: 8, y: 2)
+    }
+
+    private func flightStatusBar(pose: FlightFramePose) -> some View {
+        let landed = pose.phase == .landed
+        let statusTitle: String = {
+            switch pose.phase {
+            case .wholeEarthDive: String(localized: "Acquiring Origin")
+            case .inFlight: String(localized: "Connecting via SSH…")
+            case .landed: String(localized: "Connected")
+            }
+        }()
+        let coordText = formatCoord(lat: pose.currentLat, lon: pose.currentLon)
+
+        return VStack(spacing: 10) {
+            if sizeClass == .regular {
+                HStack(spacing: 12) {
+                    originBlock
+                    Spacer(minLength: 8)
+                    centerStatusBlock(statusTitle: statusTitle, coordText: coordText, landed: landed)
+                    Spacer(minLength: 8)
+                    destinationBlock
+                    skipButton
+                }
+            } else {
+                HStack(alignment: .center, spacing: 8) {
+                    originBlock
+                    Image(systemName: "arrow.right")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    destinationBlock
+                    Spacer(minLength: 4)
+                    skipButton
+                }
+
+                HStack(spacing: 8) {
+                    Image(systemName: landed ? "checkmark.circle.fill" : "airplane.departure")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(landed ? Color.green : Color.rxSeries2)
+                        .contentTransition(.symbolEffect(.replace))
+                    Text(statusTitle)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Spacer(minLength: 4)
+                    Text(coordText)
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    if kinematics.distanceKm >= 1 {
+                        Text(String(format: "%.0f km", kinematics.distanceKm))
+                            .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.12))
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.rxAccent, Color.rxSeries2, landed ? Color.rxSuccess : Color.white],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: max(6, geo.size.width * CGFloat(pose.flightProgress)))
+                        .shadow(color: (landed ? Color.rxSuccess : Color.rxSeries2).opacity(0.65), radius: 5)
+                }
+            }
+            .frame(height: 4)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.65)
+        )
+        .shadow(color: Color.black.opacity(0.32), radius: 18, y: 6)
+        .frame(maxWidth: 620)
+    }
+
+    private var originBlock: some View {
+        HStack(spacing: 5) {
+            if let flag = flight.origin.flag {
+                Text(flag).font(.callout)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(flight.origin.label)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(flight.origin.subtitle)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var destinationBlock: some View {
+        HStack(spacing: 5) {
+            VStack(alignment: sizeClass == .regular ? .trailing : .leading, spacing: 1) {
+                Text(flight.destination.label)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(flight.destination.subtitle)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            if let flag = flight.destination.flag {
+                Text(flag).font(.callout)
+            }
+        }
+    }
+
+    private func centerStatusBlock(statusTitle: String, coordText: String, landed: Bool) -> some View {
+        VStack(spacing: 2.5) {
+            HStack(spacing: 5) {
+                Image(systemName: landed ? "checkmark.circle.fill" : "airplane.departure")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(landed ? Color.green : Color.rxSeries2)
+                    .contentTransition(.symbolEffect(.replace))
+                Text(statusTitle)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+            }
+            HStack(spacing: 8) {
+                Text(coordText)
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                if kinematics.distanceKm >= 1 {
+                    Text(String(format: "%.0f km", kinematics.distanceKm))
+                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var skipButton: some View {
+        Button {
+            HapticsPreference.impact()
+            onDismiss()
+        } label: {
+            Text(String(localized: "Skip"))
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.primary.opacity(0.08), in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func formatCoord(lat: Double, lon: Double) -> String {
+        let latDir = lat >= 0 ? "N" : "S"
+        let lonDir = lon >= 0 ? "E" : "W"
+        return String(format: "%.1f°%@  %.1f°%@", abs(lat), latDir, abs(lon), lonDir)
+    }
+
+    private func clampX(_ x: CGFloat, in width: CGFloat) -> CGFloat {
+        min(max(78, x), max(78, width - 78))
+    }
+
+    private func beginFlightLifecycle() {
+        guard !dismissScheduled else { return }
+        dismissScheduled = true
+        startDate = Date()
+        let total = kinematics.totalDuration
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(total))
+            onDismiss()
+        }
+    }
+}
