@@ -108,13 +108,13 @@ private struct HomeContent: View {
     private var gridColumns: [GridItem] {
         switch cardStyle {
         case .standard:
-            [GridItem(.adaptive(minimum: 300, maximum: 430), spacing: 12, alignment: .top)]
+            [GridItem(.adaptive(minimum: 300, maximum: 430), spacing: 12)]
         case .telemetry:
-            [GridItem(.adaptive(minimum: 310, maximum: 450), spacing: 12, alignment: .top)]
+            [GridItem(.adaptive(minimum: 320, maximum: 460), spacing: 12)]
         case .compact:
-            [GridItem(.adaptive(minimum: 230, maximum: 310), spacing: 10, alignment: .top)]
+            [GridItem(.adaptive(minimum: 235, maximum: 315), spacing: 10)]
         case .list:
-            [GridItem(.flexible(), spacing: 8, alignment: .top)]
+            [GridItem(.flexible(), spacing: 0)]
         }
     }
 
@@ -235,17 +235,12 @@ private struct HomeContent: View {
 
                     Group {
                         if cardStyle == .list {
-                            LazyVStack(spacing: 8) {
-                                ForEach(machines) { machine in
-                                    MacServerListRowCard(
-                                        machine: machine,
-                                        session: live.session(for: machine.id),
-                                        liveEnabled: live.isEnabled,
-                                        isSelected: selection == machine.id,
-                                        onSelect: { selection = (selection == machine.id) ? nil : machine.id }
-                                    )
-                                }
-                            }
+                            MacServerListTableCard(
+                                machines: machines,
+                                live: live,
+                                selection: selection,
+                                onSelect: { id in selection = (selection == id) ? nil : id }
+                            )
                         } else {
                             LazyVGrid(
                                 columns: gridColumns,
@@ -433,7 +428,7 @@ private struct MacServerStatusCard: View {
     @State private var isHovered = false
 
     private var cardShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 14, style: .continuous)
+        RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
     }
 
     var body: some View {
@@ -509,21 +504,53 @@ private struct MacServerStatusCard: View {
             if let session {
                 MacCardLiveBody(session: session, machine: machine)
             } else {
-                HStack(spacing: 8) {
-                    Image(systemName: liveEnabled ? "key" : "waveform.path.ecg")
-                        .font(.caption)
-                        .foregroundStyle(.rxInkSecondary)
-                    Text(liveEnabled
-                        ? "Add credentials to see live metrics"
-                        : "Live status is paused in Settings")
-                        .font(.caption)
-                        .foregroundStyle(.rxInkSecondary)
-                    Spacer()
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    HStack(spacing: 8) {
+                        Image(systemName: liveEnabled ? "key" : "waveform.path.ecg")
+                            .font(.caption)
+                            .foregroundStyle(.rxInkSecondary)
+                        Text(liveEnabled
+                            ? "Add credentials to see live metrics"
+                            : "Live status is paused in Settings")
+                            .font(.caption)
+                            .foregroundStyle(.rxInkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(Color.rxSurfaceSunken.opacity(0.65), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 10)
+
+                    Spacer(minLength: 0)
+
+                    Divider()
+                        .opacity(0.45)
+                        .padding(.horizontal, 14)
+
+                    HStack(spacing: 8) {
+                        Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.rxInkTertiary)
+                        Spacer(minLength: 4)
+                        if liveEnabled {
+                            Button(String(localized: "Edit Server")) {
+                                actions.edit(machine.id)
+                            }
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
+        .frame(maxWidth: .infinity, minHeight: 138, maxHeight: .infinity, alignment: .topLeading)
         .rxCard()
         .overlay {
             if isSelected {
@@ -661,6 +688,7 @@ private struct MacCardLiveBody: View {
     @ObservedObject var session: MonitorSession
     let machine: RDMachine
 
+    @Environment(\.serverActions) private var actions
     @State private var showsSwap = false
     @State private var showsNetTotals = false
 
@@ -735,6 +763,8 @@ private struct MacCardLiveBody: View {
             .padding(.horizontal, 14)
             .padding(.bottom, 10)
 
+            Spacer(minLength: 0)
+
             Divider()
                 .opacity(0.45)
                 .padding(.horizontal, 14)
@@ -743,6 +773,7 @@ private struct MacCardLiveBody: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private func metricColumn(
@@ -847,21 +878,54 @@ private struct MacCardLiveBody: View {
     }
 
     private func offlineBody(reason: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.caption)
-                .foregroundStyle(.red)
-            Text(reason)
-                .font(.caption)
-                .foregroundStyle(.rxInkSecondary)
-                .lineLimit(2)
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                Text(reason)
+                    .font(.caption)
+                    .foregroundStyle(.rxInkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(Color.red.opacity(0.16), lineWidth: 0.5)
+            )
+            .padding(.horizontal, 14)
+            .padding(.bottom, 10)
+
             Spacer(minLength: 0)
+
+            Divider()
+                .opacity(0.45)
+                .padding(.horizontal, 14)
+
+            HStack(spacing: 8) {
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(Color.red.opacity(0.85))
+                        .frame(width: 5.5, height: 5.5)
+                    Text("Offline")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.red)
+                }
+                Spacer(minLength: 4)
+                Button(String(localized: "Edit Server")) {
+                    actions.edit(machine.id)
+                }
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-        .padding(.horizontal, 14)
-        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 
@@ -879,6 +943,8 @@ private struct MacCardConnectingSkeleton: View {
             .padding(.horizontal, 14)
             .padding(.bottom, 10)
 
+            Spacer(minLength: 0)
+
             Divider().opacity(0.45).padding(.horizontal, 14)
 
             HStack(spacing: 8) {
@@ -891,6 +957,7 @@ private struct MacCardConnectingSkeleton: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
             withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { sweep = true }
             withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) { shimmer = true }
@@ -922,7 +989,7 @@ private struct MacCardConnectingSkeleton: View {
     }
 }
 
-// MARK: - Telemetry Card Style (Ring Gauges + Live Sparkline)
+// MARK: - Telemetry Card Style (Ring Gauges + Live CPU Sparkline Cockpit)
 
 private struct MacServerTelemetryCard: View {
     let machine: RDMachine
@@ -936,7 +1003,7 @@ private struct MacServerTelemetryCard: View {
     @State private var isHovered = false
 
     private var cardShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 14, style: .continuous)
+        RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
     }
 
     var body: some View {
@@ -951,7 +1018,7 @@ private struct MacServerTelemetryCard: View {
                         Text(store.machineRedacted == .all ? "••••••" : machine.name)
                             .font(.system(size: 13.5, weight: .semibold))
                             .foregroundStyle(.rxInk)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     MacCardSubtitle(machine: machine, session: session)
                 }
@@ -970,15 +1037,50 @@ private struct MacServerTelemetryCard: View {
             .padding(.bottom, 10)
 
             if let session {
-                TelemetryBody(session: session)
+                TelemetryBody(session: session, machine: machine)
             } else {
-                Text(liveEnabled ? "Add credentials to see live metrics" : "Live status is paused in Settings")
-                    .font(.caption)
-                    .foregroundStyle(.rxInkSecondary)
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    VStack(spacing: 8) {
+                        Image(systemName: liveEnabled ? "key.fill" : "waveform.path.ecg")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(.rxInkTertiary)
+                        Text(liveEnabled ? "Add credentials to see live metrics" : "Live status is paused in Settings")
+                            .font(.caption)
+                            .foregroundStyle(.rxInkSecondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .padding(.horizontal, 12)
+                    .background(Color.rxSurfaceSunken.opacity(0.65), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .padding(.horizontal, 14)
-                    .padding(.bottom, 12)
+
+                    Spacer(minLength: 0)
+
+                    Divider().opacity(0.45).padding(.horizontal, 14)
+
+                    HStack {
+                        Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.rxInkTertiary)
+                        Spacer()
+                        if liveEnabled {
+                            Button(String(localized: "Edit Server")) {
+                                actions.edit(machine.id)
+                            }
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
+        .frame(maxWidth: .infinity, minHeight: 222, maxHeight: .infinity, alignment: .topLeading)
         .rxCard()
         .overlay {
             if isSelected {
@@ -998,10 +1100,11 @@ private struct MacServerTelemetryCard: View {
 
     private struct TelemetryBody: View {
         @ObservedObject var session: MonitorSession
+        let machine: RDMachine
+        @Environment(\.serverActions) private var actions
 
         var body: some View {
-            let isConnected = session.phase == .connected && session.status.hasData
-            if isConnected {
+            if session.phase == .connected, session.status.hasData {
                 let status = session.status
                 let cpu = Double(status.processor.summary.sumUsed)
                 let mem = status.memoryUsedPercent
@@ -1010,84 +1113,241 @@ private struct MacServerTelemetryCard: View {
                 let disk = Double(rootDisk?.percent ?? 0)
                 let netDown = Double(status.physicalReceivePerSecond)
                 let netUp = Double(status.physicalTransmitPerSecond)
+                let coresText = status.cores == 1 ? String(localized: "1 core") : String(localized: "\(status.cores) cores")
+                let memDetail = status.memory.memTotal > 0
+                    ? "\(ShortBytes.string(status.memoryUsedKB * 1000))/\(ShortBytes.string(status.memory.memTotal * 1000))"
+                    : "—"
+                let diskDetail = rootDisk.map { "\($0.used)/\($0.size)" } ?? "—"
+                let cpuTint = rxUsageColor(cpu, base: .rxAccent)
+                let peakCPU = session.history.cpu.max() ?? cpu
+                let load1 = Double(status.system.load1)
+                let loadRatio = load1 / Double(max(1, status.cores))
+                let loadTint: Color = loadRatio >= 1.0 ? .red : (loadRatio >= 0.75 ? .orange : .rxSuccess)
+                let loadBadgeText: String = loadRatio >= 1.0
+                    ? String(localized: "High Load")
+                    : (loadRatio >= 0.75 ? String(localized: "Busy") : String(localized: "Healthy"))
 
-                VStack(spacing: 10) {
-                    HStack(spacing: 12) {
-                        ringStat(title: String(localized: "CPU"), percent: cpu, tint: rxUsageColor(cpu, base: .rxAccent))
-                        ringStat(title: String(localized: "Memory"), percent: mem, tint: rxUsageColor(mem, base: .rxSeries2))
-                        ringStat(title: String(localized: "Disk"), percent: disk, tint: rxUsageColor(disk, base: .purple))
+                VStack(spacing: 0) {
+                    HStack(spacing: 8) {
+                        ringStat(title: String(localized: "CPU"), detail: coresText, percent: cpu, tint: cpuTint)
+                        ringStat(title: String(localized: "Memory"), detail: memDetail, percent: mem, tint: rxUsageColor(mem, base: .rxSeries2))
+                        ringStat(title: String(localized: "Disk"), detail: diskDetail, percent: disk, tint: rxUsageColor(disk, base: .purple))
                     }
                     .padding(.horizontal, 14)
+                    .padding(.bottom, 10)
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(spacing: 6) {
+                            RXLivePulseDot(color: cpuTint, size: 5.5, isActive: true)
                             Text(String(localized: "CPU Trend"))
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundStyle(.rxInkTertiary)
-                            Spacer()
-                            Text("↑ \(ShortBytes.string(netUp))/s · ↓ \(ShortBytes.string(netDown))/s")
-                                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                                .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(.rxInkSecondary)
-                                .contentTransition(.numericText())
+                            Text("· \(Int(peakCPU.rounded()))% max")
+                                .font(.system(size: 9.5).monospacedDigit())
+                                .foregroundStyle(.rxInkTertiary)
+                            Spacer(minLength: 4)
+                            HStack(spacing: 6) {
+                                trafficChip("arrow.up", "\(ShortBytes.string(netUp))/s", tint: .rxSeries2, active: netUp > 0)
+                                trafficChip("arrow.down", "\(ShortBytes.string(netDown))/s", tint: .rxAccent, active: netDown > 0)
+                            }
                         }
                         Sparkline(
                             session.history.cpu,
                             maxValue: 100,
-                            color: rxUsageColor(cpu, base: .rxAccent),
+                            color: cpuTint,
                             smooth: true,
                             showsLiveDot: true,
                             showsBaseline: true
                         )
-                        .frame(height: 30)
+                        .frame(height: 34)
                     }
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(Color.rxSurfaceSunken.opacity(0.65), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .padding(.vertical, 8)
+                    .background(Color.rxSurfaceSunken.opacity(0.75), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(Color.rxHairline.opacity(0.65), lineWidth: 0.5)
+                    )
                     .padding(.horizontal, 14)
-                    .padding(.bottom, 12)
-                }
-            } else if case let .failed(reason) = session.phase, !session.status.hasData {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                    Text(reason)
-                        .font(.caption)
-                        .foregroundStyle(.rxInkSecondary)
-                        .lineLimit(2)
+                    .padding(.bottom, 10)
+
                     Spacer(minLength: 0)
+
+                    Divider().opacity(0.45).padding(.horizontal, 14)
+
+                    HStack(spacing: 8) {
+                        HStack(spacing: 4) {
+                            Circle().fill(loadTint).frame(width: 5.5, height: 5.5)
+                            Text(loadBadgeText)
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(loadTint)
+                        }
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(loadTint.opacity(0.12), in: Capsule())
+
+                        if status.system.totalProcs > 0 {
+                            HStack(spacing: 3) {
+                                Image(systemName: "cpu").font(.system(size: 9)).foregroundStyle(.rxInkTertiary)
+                                Text("\(status.system.totalProcs)")
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.rxInkSecondary)
+                            }
+                        }
+
+                        Spacer(minLength: 4)
+
+                        Text(String(format: "%.2f · %.2f · %.2f", load1, Double(status.system.load5), Double(status.system.load15)))
+                            .font(.caption2.weight(.medium).monospacedDigit())
+                            .foregroundStyle(.rxInkSecondary)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-                .padding(.horizontal, 14)
-                .padding(.bottom, 12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            } else if case let .failed(reason) = session.phase, !session.status.hasData {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.subheadline)
+                                .foregroundStyle(.red)
+                            Text(reason)
+                                .font(.caption)
+                                .foregroundStyle(.rxInkSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .padding(12)
+                    .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(Color.red.opacity(0.16), lineWidth: 0.5)
+                    )
+                    .padding(.horizontal, 14)
+
+                    Spacer(minLength: 0)
+
+                    Divider().opacity(0.45).padding(.horizontal, 14)
+
+                    HStack {
+                        HStack(spacing: 5) {
+                            Circle().fill(Color.red.opacity(0.85)).frame(width: 5.5, height: 5.5)
+                            Text("Offline")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.red)
+                        }
+                        Spacer()
+                        Button(String(localized: "Edit Server")) {
+                            actions.edit(machine.id)
+                        }
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
-                MacCardConnectingSkeleton()
+                TelemetryConnectingSkeleton()
             }
         }
 
-        private func ringStat(title: String, percent: Double, tint: Color) -> some View {
-            HStack(spacing: 8) {
+        private func ringStat(title: String, detail: String, percent: Double, tint: Color) -> some View {
+            HStack(spacing: 7) {
                 RXRingGauge(
                     fraction: percent / 100,
                     color: tint,
-                    lineWidth: 4,
-                    size: 38,
+                    lineWidth: 4.2,
+                    size: 40,
                     centerText: "\(Int(percent.rounded()))%"
                 )
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.rxInkSecondary)
-                    Text("\(RXFormat.oneDecimal(percent))%")
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(.rxInk)
-                        .contentTransition(.numericText())
+                    Text(detail)
+                        .font(.system(size: 9.5).monospacedDigit())
+                        .foregroundStyle(.rxInkTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
+            .background(Color.rxSurfaceSunken.opacity(0.55), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        }
+
+        private func trafficChip(_ symbol: String, _ text: String, tint: Color, active: Bool) -> some View {
+            HStack(spacing: 2.5) {
+                Image(systemName: symbol)
+                    .font(.system(size: 8.5, weight: .bold))
+                    .foregroundStyle(active ? tint : .rxInkTertiary)
+                Text(text)
+                    .font(.system(size: 9.5, weight: .medium).monospacedDigit())
+                    .foregroundStyle(active ? .rxInk : .rxInkSecondary)
+                    .contentTransition(.numericText())
+            }
+        }
+    }
+
+    private struct TelemetryConnectingSkeleton: View {
+        @State private var shimmer = false
+
+        var body: some View {
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    ForEach(0 ..< 3, id: \.self) { _ in
+                        HStack(spacing: 7) {
+                            Circle()
+                                .stroke(Color.primary.opacity(0.10), lineWidth: 4)
+                                .frame(width: 38, height: 38)
+                                .opacity(shimmer ? 0.9 : 0.4)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Capsule().fill(Color.primary.opacity(0.10)).frame(width: 28, height: 8)
+                                Capsule().fill(Color.primary.opacity(0.08)).frame(width: 38, height: 7)
+                            }
+                            .opacity(shimmer ? 0.9 : 0.4)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.rxSurfaceSunken.opacity(0.55), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 10)
+
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color.rxSurfaceSunken.opacity(0.65))
+                    .frame(height: 62)
+                    .opacity(shimmer ? 0.95 : 0.55)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 10)
+
+                Spacer(minLength: 0)
+
+                Divider().opacity(0.45).padding(.horizontal, 14)
+
+                HStack {
+                    ProgressView().controlSize(.mini)
+                    Text("Connecting…")
+                        .font(.caption2)
+                        .foregroundStyle(.rxInkSecondary)
+                    Spacer()
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) { shimmer = true }
+            }
         }
     }
 }
@@ -1110,36 +1370,68 @@ private struct MacServerCompactCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                MacCardStatusDot(session: session)
-                if let flag = machine.countryFlag {
-                    Text(flag).font(.caption).fixedSize()
-                }
-                Text(store.machineRedacted == .all ? "••••••" : machine.name)
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(.rxInk)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                if isHovered || isSelected {
+        HStack(spacing: 0) {
+            MacCardHealthRail(session: session)
+                .padding(.vertical, 10)
+                .padding(.leading, 6)
+
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 6) {
+                    if let flag = machine.countryFlag {
+                        Text(flag).font(.caption).fixedSize()
+                    }
+                    Text(store.machineRedacted == .all ? "••••••" : machine.name)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(.rxInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
                     HStack(spacing: 3) {
                         homeQuickIconButton("terminal", size: 22, help: "Open Terminal") { actions.openTerminal(machine.id) }
                         homeQuickIconButton("waveform.path.ecg", size: 22, help: "Open Monitor") { actions.openMonitor(machine.id) }
                     }
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                    .opacity(isHovered || isSelected ? 1 : 0.45)
+                }
+                .padding(.horizontal, 10)
+                .padding(.top, 9)
+                .padding(.bottom, 7)
+
+                if let session {
+                    CompactLiveStrip(session: session, machine: machine)
+                } else {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        HStack(spacing: 5) {
+                            Image(systemName: liveEnabled ? "key" : "waveform.path.ecg")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.rxInkTertiary)
+                            Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
+                                .font(.caption2)
+                                .foregroundStyle(.rxInkTertiary)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 10)
+                        Spacer(minLength: 0)
+                        Divider().opacity(0.35).padding(.horizontal, 10)
+                        HStack {
+                            Text(store.machineRedacted != .none ? "••••••" : machine.remoteAddress)
+                                .font(.system(size: 9.5, design: .monospaced))
+                                .foregroundStyle(.rxInkTertiary)
+                            Spacer(minLength: 4)
+                            if liveEnabled {
+                                Button(String(localized: "Edit")) { actions.edit(machine.id) }
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(Color.accentColor)
+                                    .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
             }
-
-            if let session {
-                CompactLiveStrip(session: session)
-            } else {
-                Text(liveEnabled ? "No credentials" : "Paused")
-                    .font(.caption2)
-                    .foregroundStyle(.rxInkTertiary)
-            }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 98, maxHeight: .infinity, alignment: .topLeading)
         .background(RXCardBackground(radius: 12))
         .overlay {
             if isSelected {
@@ -1148,6 +1440,7 @@ private struct MacServerCompactCard: View {
                 cardShape.strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.75)
             }
         }
+        .offset(y: isHovered ? -1 : 0)
         .contentShape(cardShape)
         .onHover { hovering in
             withAnimation(.easeOut(duration: 0.14)) { isHovered = hovering }
@@ -1158,6 +1451,8 @@ private struct MacServerCompactCard: View {
 
     private struct CompactLiveStrip: View {
         @ObservedObject var session: MonitorSession
+        let machine: RDMachine
+        @Environment(\.serverActions) private var actions
 
         var body: some View {
             if session.phase == .connected, session.status.hasData {
@@ -1167,63 +1462,228 @@ private struct MacServerCompactCard: View {
                 let disk = status.primaryDiskUsedPercent
                 let down = Double(status.physicalReceivePerSecond)
                 let up = Double(status.physicalTransmitPerSecond)
+                let load1 = Double(status.system.load1)
+                let loadRatio = load1 / Double(max(1, status.cores))
+                let loadTint: Color = loadRatio >= 1.0 ? .red : (loadRatio >= 0.75 ? .orange : .rxInkSecondary)
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 8) {
-                        miniBar("CPU", cpu)
-                        miniBar("MEM", mem)
-                        miniBar("DSK", disk)
+                        miniBar("CPU", cpu, base: .rxAccent)
+                        miniBar("MEM", mem, base: .rxSeries2)
+                        miniBar("DSK", disk, base: .purple)
                     }
-                    HStack(spacing: 8) {
-                        Text("↑\(ShortBytes.string(up))/s ↓\(ShortBytes.string(down))/s")
-                            .font(.system(size: 10).monospacedDigit())
-                            .foregroundStyle(.rxInkSecondary)
-                            .contentTransition(.numericText())
-                        Spacer(minLength: 4)
-                        Text(String(format: "%.2f", status.system.load1))
-                            .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(.rxInkTertiary)
-                    }
-                }
-            } else if case .failed = session.phase {
-                HStack(spacing: 4) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.red)
-                    Text("Offline")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.red)
-                }
-            } else {
-                HStack(spacing: 5) {
-                    ProgressView().controlSize(.mini)
-                    Text("Connecting…")
-                        .font(.caption2)
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 7)
+
+                    Spacer(minLength: 0)
+
+                    Divider().opacity(0.35).padding(.horizontal, 10)
+
+                    HStack(spacing: 6) {
+                        HStack(spacing: 5) {
+                            HStack(spacing: 2) {
+                                Image(systemName: "arrow.up")
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(up > 0 ? Color.rxSeries2 : Color.secondary.opacity(0.5))
+                                Text("\(ShortBytes.string(up))/s")
+                            }
+                            HStack(spacing: 2) {
+                                Image(systemName: "arrow.down")
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(down > 0 ? Color.rxAccent : Color.secondary.opacity(0.5))
+                                Text("\(ShortBytes.string(down))/s")
+                            }
+                        }
+                        .font(.system(size: 9.5, weight: .medium).monospacedDigit())
                         .foregroundStyle(.rxInkSecondary)
+                        .contentTransition(.numericText())
+
+                        Spacer(minLength: 2)
+
+                        Text(String(format: "%.2f", load1))
+                            .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(loadTint)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1.5)
+                            .background(Color.rxSurfaceSunken.opacity(0.85), in: Capsule())
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            } else if case let .failed(reason) = session.phase {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.red)
+                        Text(reason)
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.rxInkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .padding(.horizontal, 10)
+
+                    Spacer(minLength: 0)
+
+                    Divider().opacity(0.35).padding(.horizontal, 10)
+
+                    HStack {
+                        Text("Offline")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.red)
+                        Spacer()
+                        Button(String(localized: "Edit")) {
+                            actions.edit(machine.id)
+                        }
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 8) {
+                        ForEach(0 ..< 3, id: \.self) { _ in
+                            Capsule()
+                                .fill(Color.primary.opacity(0.08))
+                                .frame(height: 4)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.top, 8)
+
+                    Spacer(minLength: 0)
+
+                    Divider().opacity(0.35).padding(.horizontal, 10)
+
+                    HStack(spacing: 5) {
+                        ProgressView().controlSize(.mini)
+                        Text("Connecting…")
+                            .font(.caption2)
+                            .foregroundStyle(.rxInkSecondary)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
 
-        private func miniBar(_ label: String, _ percent: Double) -> some View {
+        private func miniBar(_ label: String, _ percent: Double, base: Color) -> some View {
             let p = max(0, min(1, percent / 100))
-            let tint = rxUsageColor(percent)
-            return VStack(alignment: .leading, spacing: 3) {
+            let tint = rxUsageColor(percent, base: base)
+            return VStack(alignment: .leading, spacing: 3.5) {
                 HStack(spacing: 2) {
-                    Text(label).font(.system(size: 9, weight: .medium)).foregroundStyle(.rxInkTertiary)
+                    Text(label).font(.system(size: 9, weight: .semibold)).foregroundStyle(.rxInkTertiary)
                     Spacer(minLength: 1)
                     Text("\(Int(percent.rounded()))%")
-                        .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
+                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.rxInk)
                         .contentTransition(.numericText())
                 }
-                UsageBar(fraction: p, color: tint, height: 4)
+                UsageBar(fraction: p, color: tint, height: 4.5)
             }
             .frame(maxWidth: .infinity)
         }
     }
 }
 
-// MARK: - Horizontal List Card Style
+private struct MacCardHealthRail: View {
+    let session: MonitorSession?
+
+    var body: some View {
+        if let session {
+            Observed(session: session)
+        } else {
+            Capsule()
+                .fill(Color.secondary.opacity(0.30))
+                .frame(width: 3)
+        }
+    }
+
+    private struct Observed: View {
+        @ObservedObject var session: MonitorSession
+
+        var body: some View {
+            let color: Color = switch session.phase {
+            case .connected: session.status.hasData ? .rxSuccess : .orange
+            case .connecting: .orange
+            case .failed, .closed: .red
+            }
+            Capsule()
+                .fill(color.opacity(0.85))
+                .frame(width: 3)
+        }
+    }
+}
+
+// MARK: - Unified Pro Table List Style
+
+private struct MacServerListTableCard: View {
+    let machines: [RDMachine]
+    @ObservedObject var live: LiveStatusCenter
+    let selection: RDMachine.ID?
+    let onSelect: (RDMachine.ID) -> Void
+
+    var body: some View {
+        let headerBg: Color = Color.rxSurfaceSunken.opacity(0.55)
+        return VStack(spacing: 0) {
+            // Crisp aligned column header strip
+            HStack(spacing: 14) {
+                Text(String(localized: "Server"))
+                    .frame(minWidth: 190, maxWidth: 250, alignment: .leading)
+                HStack(spacing: 14) {
+                    Text(String(localized: "CPU"))
+                        .frame(minWidth: 82, maxWidth: 120, alignment: .leading)
+                    Text(String(localized: "Memory"))
+                        .frame(minWidth: 82, maxWidth: 120, alignment: .leading)
+                    Text(String(localized: "Disk"))
+                        .frame(minWidth: 82, maxWidth: 120, alignment: .leading)
+                    Text(String(localized: "Network"))
+                        .frame(minWidth: 84, alignment: .trailing)
+                    Text(String(localized: "Load"))
+                        .frame(minWidth: 72, alignment: .trailing)
+                }
+                .frame(maxWidth: .infinity)
+                Spacer()
+                    .frame(width: 86)
+            }
+            .font(.system(size: 10.5, weight: .semibold))
+            .foregroundStyle(.rxInkTertiary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(headerBg)
+
+            Hairline()
+
+            LazyVStack(spacing: 0) {
+                ForEach(Array(machines.enumerated()), id: \.element.id) { index, machine in
+                    MacServerListRowCard(
+                        machine: machine,
+                        session: live.session(for: machine.id),
+                        liveEnabled: live.isEnabled,
+                        isSelected: selection == machine.id,
+                        onSelect: { onSelect(machine.id) }
+                    )
+                    if index < machines.count - 1 {
+                        Hairline().padding(.horizontal, 14)
+                    }
+                }
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(RXCardBackground(radius: 14))
+    }
+}
 
 private struct MacServerListRowCard: View {
     let machine: RDMachine
@@ -1236,35 +1696,42 @@ private struct MacServerListRowCard: View {
     @Environment(\.serverActions) private var actions
     @State private var isHovered = false
 
-    private var rowShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-    }
-
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            // Identity column
-            HStack(spacing: 7) {
-                MacCardStatusDot(session: session)
+        let rowBg: Color = isSelected
+            ? Color.accentColor.opacity(0.10)
+            : (isHovered ? Color.rxRowHover.opacity(0.70) : Color.clear)
+
+        return HStack(alignment: .center, spacing: 14) {
+            // Identity column with leading health rail
+            HStack(spacing: 8) {
+                MacCardHealthRail(session: session)
+                    .frame(height: 28)
                 if let flag = machine.countryFlag {
-                    Text(flag).font(.footnote).fixedSize()
+                    Text(flag).font(.callout).fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 1.5) {
                     Text(store.machineRedacted == .all ? "••••••" : machine.name)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.rxInk)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                     MacCardSubtitle(machine: machine, session: session)
                 }
             }
-            .frame(minWidth: 180, maxWidth: 240, alignment: .leading)
+            .frame(minWidth: 190, maxWidth: 250, alignment: .leading)
 
             if let session {
-                ListLiveColumns(session: session)
+                ListLiveColumns(session: session, machine: machine)
             } else {
-                Text(liveEnabled ? "Add credentials to see live metrics" : "Live status paused")
-                    .font(.caption)
-                    .foregroundStyle(.rxInkSecondary)
-                Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    Image(systemName: liveEnabled ? "key" : "waveform.path.ecg")
+                        .font(.caption)
+                        .foregroundStyle(.rxInkTertiary)
+                    Text(liveEnabled ? "Add credentials to see live metrics" : "Live status paused")
+                        .font(.caption)
+                        .foregroundStyle(.rxInkSecondary)
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity)
             }
 
             HStack(spacing: 4) {
@@ -1273,20 +1740,15 @@ private struct MacServerListRowCard: View {
                 homeQuickIconButton("waveform.path.ecg", help: "Open Monitor") { actions.openMonitor(machine.id) }
             }
             .opacity(isHovered || isSelected ? 1 : 0.72)
+            .frame(width: 86, alignment: .trailing)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(RXCardBackground(radius: 12))
-        .overlay {
-            if isSelected {
-                rowShape.strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
-            } else if isHovered {
-                rowShape.strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.75)
-            }
-        }
-        .contentShape(rowShape)
+        .frame(minHeight: 56)
+        .background(rowBg, in: Rectangle())
+        .contentShape(Rectangle())
         .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.14)) { isHovered = hovering }
+            withAnimation(.easeOut(duration: 0.12)) { isHovered = hovering }
         }
         .onTapGesture(perform: onSelect)
         .contextMenu { ServerContextMenu(machine: machine.id) }
@@ -1294,6 +1756,8 @@ private struct MacServerListRowCard: View {
 
     private struct ListLiveColumns: View {
         @ObservedObject var session: MonitorSession
+        let machine: RDMachine
+        @Environment(\.serverActions) private var actions
 
         var body: some View {
             if session.phase == .connected, session.status.hasData {
@@ -1303,40 +1767,72 @@ private struct MacServerListRowCard: View {
                 let disk = status.primaryDiskUsedPercent
                 let up = Double(status.physicalTransmitPerSecond)
                 let down = Double(status.physicalReceivePerSecond)
+                let load1 = Double(status.system.load1)
+                let loadRatio = load1 / Double(max(1, status.cores))
+                let loadTint: Color = loadRatio >= 1.0 ? .red : (loadRatio >= 0.75 ? .orange : .rxInkSecondary)
 
                 HStack(spacing: 14) {
-                    listMetric("CPU", cpu)
-                    listMetric("Memory", mem)
-                    listMetric("Disk", disk)
+                    listMetric(cpu, base: .rxAccent, sub: "\(status.cores)c")
+                    listMetric(mem, base: .rxSeries2, sub: status.memory.memTotal > 0 ? ShortBytes.string(status.memoryUsedKB * 1000) : nil)
+                    listMetric(disk, base: .purple, sub: nil)
 
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text("↑ \(ShortBytes.string(up))/s")
-                            .font(.system(size: 10.5, weight: .medium).monospacedDigit())
-                            .foregroundStyle(up > 0 ? .rxInk : .rxInkSecondary)
-                        Text("↓ \(ShortBytes.string(down))/s")
-                            .font(.system(size: 10.5, weight: .medium).monospacedDigit())
-                            .foregroundStyle(down > 0 ? .rxInk : .rxInkSecondary)
+                        HStack(spacing: 2.5) {
+                            Image(systemName: "arrow.up")
+                                .font(.system(size: 8.5, weight: .bold))
+                                .foregroundStyle(up > 0 ? Color.rxSeries2 : Color.secondary.opacity(0.45))
+                            Text("\(ShortBytes.string(up))/s")
+                        }
+                        .foregroundStyle(up > 0 ? .rxInk : .rxInkSecondary)
+                        HStack(spacing: 2.5) {
+                            Image(systemName: "arrow.down")
+                                .font(.system(size: 8.5, weight: .bold))
+                                .foregroundStyle(down > 0 ? Color.rxAccent : Color.secondary.opacity(0.45))
+                            Text("\(ShortBytes.string(down))/s")
+                        }
+                        .foregroundStyle(down > 0 ? .rxInk : .rxInkSecondary)
                     }
+                    .font(.system(size: 10.5, weight: .medium).monospacedDigit())
                     .contentTransition(.numericText())
-                    .frame(minWidth: 74, alignment: .trailing)
+                    .frame(minWidth: 84, alignment: .trailing)
 
-                    Text(String(format: "%.2f · %.2f", status.system.load1, status.system.load5))
-                        .font(.caption2.weight(.medium).monospacedDigit())
-                        .foregroundStyle(.rxInkSecondary)
-                        .frame(minWidth: 64, alignment: .trailing)
+                    Text(String(format: "%.2f · %.2f", load1, Double(status.system.load5)))
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(loadTint)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(
+                            loadRatio >= 0.75 ? loadTint.opacity(0.12) : Color.rxSurfaceSunken.opacity(0.75),
+                            in: Capsule()
+                        )
+                        .frame(minWidth: 72, alignment: .trailing)
                 }
                 .frame(maxWidth: .infinity)
             } else if case let .failed(reason) = session.phase {
-                HStack(spacing: 6) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                    Text(reason)
-                        .font(.caption)
-                        .foregroundStyle(.rxInkSecondary)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
+                HStack(spacing: 8) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.red)
+                        Text(reason)
+                            .font(.caption)
+                            .foregroundStyle(.rxInkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .background(Color.red.opacity(0.08), in: Capsule())
+
+                    Spacer(minLength: 4)
+
+                    Button(String(localized: "Edit Server")) {
+                        actions.edit(machine.id)
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .buttonStyle(.plain)
                 }
+                .frame(maxWidth: .infinity)
             } else {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.mini)
@@ -1345,25 +1841,28 @@ private struct MacServerListRowCard: View {
                         .foregroundStyle(.rxInkSecondary)
                     Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity)
             }
         }
 
-        private func listMetric(_ title: LocalizedStringKey, _ percent: Double) -> some View {
+        private func listMetric(_ percent: Double, base: Color, sub: String?) -> some View {
             let p = max(0, min(1, percent / 100))
             return VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(title)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.rxInkTertiary)
-                    Spacer(minLength: 2)
+                HStack(spacing: 3) {
                     Text("\(Int(percent.rounded()))%")
-                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .font(.caption.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.rxInk)
                         .contentTransition(.numericText())
+                    Spacer(minLength: 2)
+                    if let sub {
+                        Text(sub)
+                            .font(.system(size: 9.5).monospacedDigit())
+                            .foregroundStyle(.rxInkTertiary)
+                    }
                 }
-                UsageBar(fraction: p, color: rxUsageColor(percent), height: 5)
+                UsageBar(fraction: p, color: rxUsageColor(percent, base: base), height: 4.5)
             }
-            .frame(minWidth: 74, maxWidth: 118)
+            .frame(minWidth: 82, maxWidth: 120)
         }
     }
 }

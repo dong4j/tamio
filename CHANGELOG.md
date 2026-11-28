@@ -21,6 +21,12 @@ the user. To release, rename that heading to the version and date
   - **Automatic VPS GeoIP & Region picker on iOS & iPadOS:** Background public-IP region backfill on Home plus a manual **Region** picker and one-click **Detect from IP** button in Add/Edit Server.
   - **Live SSH AI terminal banner & enhanced mobile Copilot:** Pulsing live banner above the iOS terminal while AI runs SSH commands on that host, live running-command strip and `SSH Ops` inline toggle inside the Copilot sheet, and interactive half-sheet passthrough so you can keep working with the terminal behind the Copilot.
 
+### Changed
+- **Refined Telemetry, Compact, and List Home card styles across macOS and iOS.** Upgraded **Telemetry** cards with capacity sublabels under ring gauges (cores, RAM used/total, disk used/total), a live pulsing `CPU Trend` sparkline well with peak and colored upload/download readouts, and a load-health pill footer; refined **Compact** cards with a leading health status rail, always-accessible quick actions, color-coded mini bars, and a traffic/load micro-footer; unified **List** view into a single aligned grouped table container with column headers, leading health rails, and consistent row heights.
+
+### Fixed
+- **Equalized Home server card heights across online, connecting, offline, and unmonitored states.** Removed top-only grid item alignment so every card in a row stretches to identical height, and gave offline and unmonitored states a matching body, hairline divider, and status/Edit footer rhythm on both macOS and iOS.
+
 ## [0.4.0] - 2026-11-28
 
 ### Added
