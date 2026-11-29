@@ -17,7 +17,7 @@ import SwiftUI
 import TamioAssistant
 import TamioDesign
 
-public struct ActivitySummaryRow: View {
+public struct ActivitySummaryRow: View, Equatable {
     public let summary: AssistantActivitySummary
     public let compact: Bool
     public let defaultExpandSSHOperations: Bool
@@ -46,27 +46,30 @@ public struct ActivitySummaryRow: View {
         self.onOpenTrace = onOpenTrace
     }
 
+    nonisolated public static func == (lhs: ActivitySummaryRow, rhs: ActivitySummaryRow) -> Bool {
+        lhs.summary == rhs.summary
+            && lhs.compact == rhs.compact
+            && lhs.defaultExpandSSHOperations == rhs.defaultExpandSSHOperations
+            && (lhs.onInsertCommand != nil) == (rhs.onInsertCommand != nil)
+            && (lhs.onRunCommand != nil) == (rhs.onRunCommand != nil)
+    }
+
     private var showsAllInline: Bool {
         summary.showsSteps || isExpandedLocally
     }
 
-    private var inlineStepsToDisplay: [AssistantActivitySummary.InlineStep] {
-        showsAllInline ? summary.allInlineSteps : []
-    }
-
-    private var prominentSSHOperations: [AssistantActivitySummary.SSHOperation] {
-        guard defaultExpandSSHOperations, !showsAllInline else { return [] }
-        return summary.sshOperations
-    }
-
     public var body: some View {
+        let showsInline = showsAllInline
+        let prominentOps = (defaultExpandSSHOperations && !showsInline) ? summary.sshOperations : []
+        let inlineSteps = showsInline ? summary.allInlineSteps : []
+
         VStack(alignment: .leading, spacing: 6) {
             headerBar
 
             // Prominent inline SSH operation cards in SSH Copilot mode even while collapsed.
-            if !prominentSSHOperations.isEmpty {
+            if !prominentOps.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(prominentSSHOperations) { op in
+                    ForEach(prominentOps) { op in
                         SSHOperationCardView(
                             operation: op,
                             compact: compact,
@@ -74,14 +77,14 @@ public struct ActivitySummaryRow: View {
                             onRunCommand: onRunCommand,
                             onOpenTrace: onOpenTrace
                         )
+                        .equatable()
                     }
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
             // FlowDown live banner / thinking tail when collapsed and not already showing SSH cards.
-            if !showsAllInline {
-                if let banner = summary.banner, !banner.isEmpty, prominentSSHOperations.isEmpty {
+            if !showsInline {
+                if let banner = summary.banner, !banner.isEmpty, prominentOps.isEmpty {
                     liveBannerView(icon: "terminal", text: banner)
                 } else if let tail = summary.liveReasoningTail, !tail.isEmpty {
                     liveBannerView(icon: "brain.head.profile", text: tail)
@@ -89,9 +92,9 @@ public struct ActivitySummaryRow: View {
             }
 
             // FlowDown Inline Activity Steps mode (global toggle or per-row disclosure).
-            if showsAllInline, !inlineStepsToDisplay.isEmpty {
+            if showsInline, !inlineSteps.isEmpty {
                 VStack(alignment: .leading, spacing: 7) {
-                    ForEach(inlineStepsToDisplay) { step in
+                    ForEach(inlineSteps) { step in
                         inlineStepView(step)
                     }
                 }
@@ -111,12 +114,9 @@ public struct ActivitySummaryRow: View {
                         .frame(width: 2)
                 }
                 .padding(.top, 2)
-                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86), value: showsAllInline)
-        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86), value: prominentSSHOperations.count)
     }
 
     private var headerBar: some View {
@@ -147,13 +147,11 @@ public struct ActivitySummaryRow: View {
                         isActive: summary.isRunning,
                         font: compact ? .caption.weight(.medium) : .subheadline.weight(.medium)
                     )
-                    .contentTransition(.numericText())
 
                     Image(systemName: "chevron.right")
                         .font(.system(size: compact ? 9.5 : 10.5, weight: .semibold))
                         .foregroundStyle(.tertiary)
                         .rotationEffect(.degrees(showsAllInline ? 90 : 0))
-                        .animation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.82), value: showsAllInline)
 
                     Spacer(minLength: 0)
                 }
@@ -207,8 +205,6 @@ public struct ActivitySummaryRow: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.09 : 0.06), lineWidth: 0.5)
         )
-        .transition(.opacity.combined(with: .scale(scale: 0.99, anchor: .top)))
-        .animation(.easeInOut(duration: 0.2), value: text)
         .onTapGesture {
             if summary.steps.isEmpty {
                 onOpenTrace()
@@ -239,10 +235,12 @@ public struct ActivitySummaryRow: View {
                     onRunCommand: onRunCommand,
                     onOpenTrace: onOpenTrace
                 )
+                .equatable()
             } else {
                 Button(action: onOpenTrace) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    HStack(alignment: .top, spacing: 6) {
                         statusGlyph(status)
+                            .padding(.top, 1)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(step.text)
                                 .font(compact ? .caption2.weight(.medium) : .caption.weight(.medium))
@@ -313,7 +311,7 @@ public struct ActivitySummaryRow: View {
 
 // MARK: - Inline SSH Operation Card
 
-public struct SSHOperationCardView: View {
+public struct SSHOperationCardView: View, Equatable {
     public let operation: AssistantActivitySummary.SSHOperation
     public let compact: Bool
     public let onInsertCommand: (@MainActor @Sendable (String) -> Void)?
@@ -322,6 +320,7 @@ public struct SSHOperationCardView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showOutput = false
     @State private var isHovered = false
     @State private var copied = false
@@ -341,6 +340,13 @@ public struct SSHOperationCardView: View {
         self.onOpenTrace = onOpenTrace
     }
 
+    nonisolated public static func == (lhs: SSHOperationCardView, rhs: SSHOperationCardView) -> Bool {
+        lhs.operation == rhs.operation
+            && lhs.compact == rhs.compact
+            && (lhs.onInsertCommand != nil) == (rhs.onInsertCommand != nil)
+            && (lhs.onRunCommand != nil) == (rhs.onRunCommand != nil)
+    }
+
     private var statusColor: Color {
         switch operation.status {
         case .running: .accentColor
@@ -351,21 +357,13 @@ public struct SSHOperationCardView: View {
         }
     }
 
-    private var hasOutput: Bool {
-        !operation.outputLines.isEmpty
-    }
-
     private var displayOutput: String {
-        let lines = operation.outputLines
-        guard !lines.isEmpty else { return "" }
-        if showOutput {
-            let capped = lines.prefix(60).joined(separator: "\n")
-            if lines.count > 60 {
-                return capped + "\n… (\(lines.count - 60) more lines — open Trace for full output)"
-            }
-            return capped
+        guard showOutput, operation.hasOutput else { return "" }
+        let preview = operation.outputPreview(maxLines: 60)
+        if preview.remainingLines > 0 {
+            return preview.text + "\n… (\(preview.remainingLines) more lines — open Trace for full output)"
         }
-        return ""
+        return preview.text
     }
 
     public var body: some View {
@@ -468,7 +466,7 @@ public struct SSHOperationCardView: View {
             }
 
             // Output toggle & collapsible output view
-            if hasOutput {
+            if operation.hasOutput {
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
                         Button {
@@ -482,7 +480,7 @@ public struct SSHOperationCardView: View {
                                     .rotationEffect(.degrees(showOutput ? 90 : 0))
                                 Text(showOutput
                                     ? String(localized: "Hide Output")
-                                    : String(localized: "Output (\(operation.outputLines.count) lines)"))
+                                    : String(localized: "Output (\(operation.outputLineCount) lines)"))
                                     .font(.caption2.weight(.medium))
                             }
                             .foregroundStyle(.secondary)
@@ -545,7 +543,7 @@ public struct SSHOperationCardView: View {
         switch operation.status {
         case .running:
             ZStack {
-                if !reduceMotion {
+                if !reduceMotion && scenePhase == .active {
                     Circle()
                         .fill(Color.accentColor.opacity(0.28))
                         .frame(width: 14, height: 14)

@@ -36,7 +36,7 @@ public enum AssistantPasteboard {
 
 // MARK: - User Message Row
 
-public struct UserMessageRow: View {
+public struct UserMessageRow: View, Equatable {
     public let message: AssistantChatMessage
     public let compact: Bool
     public let canMutate: Bool
@@ -69,6 +69,12 @@ public struct UserMessageRow: View {
         self.onForkHere = onForkHere
         self.onDelete = onDelete
         self.onDeleteWithAfter = onDeleteWithAfter
+    }
+
+    nonisolated public static func == (lhs: UserMessageRow, rhs: UserMessageRow) -> Bool {
+        lhs.message == rhs.message
+            && lhs.compact == rhs.compact
+            && lhs.canMutate == rhs.canMutate
     }
 
     public var body: some View {
@@ -206,7 +212,7 @@ public struct UserMessageRow: View {
 
 // MARK: - AI Message Row (FlowDown Document-First Prose)
 
-public struct AIMessageRow: View {
+public struct AIMessageRow: View, Equatable {
     public let message: AssistantChatMessage
     public let isStreaming: Bool
     public let isRewriting: Bool
@@ -252,6 +258,17 @@ public struct AIMessageRow: View {
         self.onForkHere = onForkHere
         self.onDelete = onDelete
         self.onDeleteWithAfter = onDeleteWithAfter
+    }
+
+    nonisolated public static func == (lhs: AIMessageRow, rhs: AIMessageRow) -> Bool {
+        lhs.message == rhs.message
+            && lhs.isStreaming == rhs.isStreaming
+            && lhs.isRewriting == rhs.isRewriting
+            && lhs.compact == rhs.compact
+            && lhs.canMutate == rhs.canMutate
+            && lhs.canRewrite == rhs.canRewrite
+            && lhs.codeActions.contextID == rhs.codeActions.contextID
+            && lhs.codeActions.hasAnyAction == rhs.codeActions.hasAnyAction
     }
 
     public var body: some View {
@@ -380,7 +397,6 @@ public struct AIMessageRow: View {
             Spacer(minLength: 0)
         }
         .frame(minHeight: 18)
-        .animation(.snappy(duration: 0.18), value: isHovered)
     }
 
     private func actionIcon(_ systemImage: String, tint: Color = .secondary, help: String, action: @escaping () -> Void) -> some View {
@@ -408,7 +424,7 @@ public struct AIMessageRow: View {
 
 // MARK: - Notice Row
 
-public struct NoticeRowView: View {
+public struct NoticeRowView: View, Equatable {
     public let text: String
     public let showContinue: Bool
     public let onContinue: () -> Void
@@ -417,6 +433,10 @@ public struct NoticeRowView: View {
         self.text = text
         self.showContinue = showContinue
         self.onContinue = onContinue
+    }
+
+    nonisolated public static func == (lhs: NoticeRowView, rhs: NoticeRowView) -> Bool {
+        lhs.text == rhs.text && lhs.showContinue == rhs.showContinue
     }
 
     public var body: some View {

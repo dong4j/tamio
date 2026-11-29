@@ -23,15 +23,18 @@ import UIKit
 // MARK: - Code Block Actions
 
 public struct AssistantMarkdownCodeActions: Sendable {
+    public var contextID: UUID?
     public var onInsertShellCommand: (@MainActor @Sendable (String) -> Void)?
     public var onRunShellCommand: (@MainActor @Sendable (String) -> Void)?
     public var onSaveSnippet: (@MainActor @Sendable (String, String?) -> Void)?
 
     public init(
+        contextID: UUID? = nil,
         onInsertShellCommand: (@MainActor @Sendable (String) -> Void)? = nil,
         onRunShellCommand: (@MainActor @Sendable (String) -> Void)? = nil,
         onSaveSnippet: (@MainActor @Sendable (String, String?) -> Void)? = nil
     ) {
+        self.contextID = contextID
         self.onInsertShellCommand = onInsertShellCommand
         self.onRunShellCommand = onRunShellCommand
         self.onSaveSnippet = onSaveSnippet
