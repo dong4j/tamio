@@ -388,7 +388,7 @@ final class AgentBridge: ObservableObject, AgentEnvironment {
         }
     }
 
-    static func isSkillInstalled(in directory: String) -> Bool {
+    nonisolated static func isSkillInstalled(in directory: String) -> Bool {
         let expanded = (directory as NSString).expandingTildeInPath
         let skillMD = URL(fileURLWithPath: expanded, isDirectory: true)
             .appendingPathComponent("tamio/SKILL.md")

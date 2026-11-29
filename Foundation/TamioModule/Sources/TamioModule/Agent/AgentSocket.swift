@@ -23,6 +23,7 @@ public final class AgentSocket: @unchecked Sendable {
     }
 
     private let lock = NSLock()
+    private let writeQueue = DispatchQueue(label: "sb.moe.tamio.agent.socket.write", qos: .userInitiated)
     private var listener: Int32 = -1
     private var clients: Set<Int32> = []
 
@@ -118,12 +119,16 @@ public final class AgentSocket: @unchecked Sendable {
                 Task { @MainActor in
                     guard let reply = await AgentServer.shared.handle(line, client: session) else { return }
                     let data = Array((reply + "\n").utf8)
-                    data.withUnsafeBytes { raw in
-                        var offset = 0
-                        while offset < raw.count {
-                            let written = write(client, raw.baseAddress!.advanced(by: offset), raw.count - offset)
-                            if written <= 0 { return }
-                            offset += written
+                    // Never execute blocking POSIX write() on @MainActor; a stalled MCP
+                    // client pipe would freeze the macOS UI event loop.
+                    self.writeQueue.async {
+                        data.withUnsafeBytes { raw in
+                            var offset = 0
+                            while offset < raw.count {
+                                let written = write(client, raw.baseAddress!.advanced(by: offset), raw.count - offset)
+                                if written <= 0 { return }
+                                offset += written
+                            }
                         }
                     }
                 }

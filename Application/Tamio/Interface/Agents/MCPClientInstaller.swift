@@ -125,6 +125,10 @@ enum MCPInstallStatus: Equatable, Sendable {
 @MainActor
 enum MCPClientInstaller {
     static func status(for client: MCPClientKind, helperPath: String = AgentBridge.helperPath) -> MCPInstallStatus {
+        statusOffMain(for: client, helperPath: helperPath)
+    }
+
+    nonisolated static func statusOffMain(for client: MCPClientKind, helperPath: String) -> MCPInstallStatus {
         let url = client.configURL
         guard FileManager.default.fileExists(atPath: url.path) else {
             return .notInstalled(clientDetected: client.isClientDetected)
@@ -229,7 +233,7 @@ enum MCPClientInstaller {
 
     // MARK: - TOML Helpers (Codex CLI)
 
-    private static func existingTOMLCommand(in text: String) -> String? {
+    private nonisolated static func existingTOMLCommand(in text: String) -> String? {
         let lines = text.components(separatedBy: .newlines)
         var inTamioSection = false
         for raw in lines {

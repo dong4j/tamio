@@ -32,6 +32,8 @@ struct MCPView: View {
     @State private var isTestingHandshake = false
     @State private var installVersion = 0
     @State private var installerNotice: (isError: Bool, message: String)?
+    @State private var clientStatuses: [MCPClientKind: MCPInstallStatus] = [:]
+    @State private var skillInstallStates: [String: Bool] = [:]
     @State private var accessSearch = ""
     @State private var redactSecrets = SecretRedactor.isEnabled
 
@@ -94,6 +96,26 @@ struct MCPView: View {
                 }
             }
         }
+        .task(id: installVersion) {
+            await refreshInstallStatuses()
+        }
+    }
+
+    private func refreshInstallStatuses() async {
+        let helperPath = AgentBridge.helperPath
+        let result = await Task.detached(priority: .userInitiated) {
+            var statuses: [MCPClientKind: MCPInstallStatus] = [:]
+            for client in MCPClientKind.allCases {
+                statuses[client] = MCPClientInstaller.statusOffMain(for: client, helperPath: helperPath)
+            }
+            let skills: [String: Bool] = [
+                "~/.claude/skills": AgentBridge.isSkillInstalled(in: "~/.claude/skills"),
+                "~/.agents/skills": AgentBridge.isSkillInstalled(in: "~/.agents/skills"),
+            ]
+            return (statuses, skills)
+        }.value
+        clientStatuses = result.0
+        skillInstallStates = result.1
     }
 
     // MARK: - Install Tab (Equal-Height Reference Layout)
@@ -155,7 +177,7 @@ struct MCPView: View {
 
     private var installSection: some View {
         let detectedUninstalled = MCPClientKind.allCases.filter {
-            switch MCPClientInstaller.status(for: $0) {
+            switch clientStatuses[$0] ?? .notInstalled(clientDetected: false) {
             case .notInstalled(let detected): return detected
             case .needsUpdate: return true
             case .installed: return false
@@ -381,7 +403,7 @@ struct MCPView: View {
         directory: String,
         client: MCPClientKind? = nil
     ) -> some View {
-        let installed = AgentBridge.isSkillInstalled(in: directory)
+        let installed = skillInstallStates[directory] ?? false
 
         return VStack(alignment: .leading, spacing: RX.Space.s3) {
             HStack(alignment: .center, spacing: RX.Space.s2) {
@@ -455,7 +477,7 @@ struct MCPView: View {
     }
 
     private func clientCard(_ client: MCPClientKind) -> some View {
-        let status = MCPClientInstaller.status(for: client)
+        let status = clientStatuses[client] ?? .notInstalled(clientDetected: false)
 
         let dotColor: Color = switch status {
         case .installed: .rxSuccess
