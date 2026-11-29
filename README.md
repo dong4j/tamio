@@ -1,75 +1,129 @@
-# Tamio (iOS / iPadOS & macOS)
+<div align="center">
 
-A native Swift 6 / SwiftUI SSH client and AI-powered fleet operations hub for **iOS, iPadOS, and macOS** — featuring a GPU-accelerated Ghostty terminal, agentless live server monitoring with animated charts, dual-pane SFTP, end-to-end encrypted iCloud sync, cross-platform AES-256-GCM backups, and an in-app AI Fleet Assistant built on Tamio's MCP engine.
+<img src="./Application/TamioMobile/TamioMobile/Application/Assets.xcassets/TamioLogo.imageset/TamioLogo.png" width="104" height="104" alt="Tamio App Icon" />
 
-> **Upstream Notice / 二次开发说明**
->
-> This repository (**`zxfccmm4/tamio`**) is an active secondary development (fork) based on **[missuo/tamio](https://github.com/missuo/tamio)** (MIT). All original macOS architecture, shared `Foundation/` packages, and upstream commit history are preserved, while bringing **`TamioMobile` (iOS 17+ / iPadOS)** and **native `Tamio` (macOS 14+)** to full feature parity with AI Fleet Ops, animated telemetry charts, compact live cards, encrypted cross-device backup, and native system Shortcuts.
+# Tamio
 
-![Platform](https://img.shields.io/badge/platform-iOS%2017%2B%20%7C%20iPadOS%2017%2B%20%7C%20macOS%2014%2B-blue)
-![Swift](https://img.shields.io/badge/Swift-6.0-orange)
-[![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+**Native SSH Client, Live Fleet Telemetry & AI Ops Hub for macOS, iOS & iPadOS**
 
----
+<p>
+  <strong>English</strong> &nbsp;·&nbsp; <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-## What's New in This Fork (macOS & iOS / iPadOS)
+<p>
+  <a href="https://github.com/zxfccmm4/tamio/releases/latest"><img src="https://img.shields.io/github/v/release/zxfccmm4/tamio?style=flat-square&color=007AFF&label=Release" alt="Latest Release" /></a>
+  <img src="https://img.shields.io/badge/Platform-iOS%2017%2B%20%7C%20iPadOS%2017%2B%20%7C%20macOS%2014%2B-1C1C1E?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/Swift-6.0-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6.0" />
+  <a href="https://github.com/zxfccmm4/tamio/actions/workflows/ios.yml"><img src="https://img.shields.io/github/actions/workflow/status/zxfccmm4/tamio/ios.yml?style=flat-square&label=CI" alt="CI Status" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-34C759?style=flat-square" alt="MIT License" /></a>
+</p>
 
-### 1. Fleet Overview Dashboard, 4K NASA 3D Globe & Selectable Home Cards
-- **Toggleable Fleet Overview Dashboard (macOS & iOS / iPadOS)**: Optional adaptive summary board above the Home server cards with 4 KPI tiles (`Online Nodes`, `Average CPU`, `Memory Usage`, `Regions`), an interactive **3D Globe** powered by RealityKit Metal PBR (macOS 15+ / iOS 18+ with seamless macOS 14 / iOS 17 SceneKit fallback) using bundled NASA Blue Marble (day) & Black Marble (night city lights) textures loaded asynchronously off the main thread (4K on macOS, 2K downsampled on iOS), automatic offscreen rendering pause when scrolled out of view, 3D anchored `BillboardComponent` region badges, Rayleigh atmospheric glow, and full pinch/button zoom, a switchable **360° Interactive Flat World Map** with strictly in-place zoom and automatic VPS fleet framing, plus an aggregated **Live Network** Swift Charts view with scrub/hover inspection and tap/click-to-pin.
-- **Selectable Home Card Styles & Smooth Scrolling (macOS & iOS / iPadOS)**: High-density live cards with 4 switchable layouts on both Mac and iPhone/iPad — **Standard** (default 3-column capsule bars for `CPU`, `Memory`/`Swap`, `Disk`), **Telemetry** (live ring gauges + smooth CPU sparkline), **Compact** (high-density multi-column grid), and **List** (aligned full-width rows) — optimized with consolidated per-card telemetry subscriptions, single-pass `Canvas` metric bars and sparklines, cached static date formatting, equal-height online/offline tiles, lightweight skeletons, and group filtering.
-- **Automatic VPS Geolocation & Country Flags (macOS & iOS / iPadOS)**: Automatically infers country flags and map coordinates with bounded region-detection caching from 2/3-letter ISO & IATA datacenter codes (`JP`, `HKG`, `SGP`, `NRT`, `LAX`, `FRA`), English/CJK country & city names (`Malaysia1`, `Tokyo`, `香港`, `新加坡`), hostnames, groups, tags, and batched non-blocking public-IP GeoIP backfill (strictly skipping private/LAN/Tailscale IPs), with an optional manual **Region** picker and one-click IP detection in Add/Edit Server.
+<p>
+  <a href="#highlights">Highlights</a> &nbsp;·&nbsp;
+  <a href="#platform-parity">Platform Parity</a> &nbsp;·&nbsp;
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="#build-from-source">Build</a> &nbsp;·&nbsp;
+  <a href="./CHANGELOG.md">Changelog</a>
+</p>
 
-### 2. Native Apple HIG, Liquid Glass UI, Auto-Updates & 5-Language Localization
-- **iOS / iPadOS**: Adaptive `TabView` (floating Liquid Glass tab bar on iPhone with detached AI Assistant button; collapsible sidebar on iPad), iOS 18+ Zoom Navigation Transitions, redesigned **Add / Edit Server** form with live SSH endpoint preview, and `CoreHaptics` chart reveal sweep.
-- **macOS**: Native AppKit + SwiftUI frosted-glass window chrome, rebuilt compact server cards, non-blocking sheet file pickers, native **GitHub Releases Auto-Updater** (automatic daily checks, sidebar notices, streaming DMG downloads, SHA-256 digest verification, quarantine cleanup, and one-click install & relaunch), and an Apple-native **What's New** sheet on every update.
-- **Full 5-Language Localization**: English (`en`), Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), Japanese (`ja`), and Korean (`ko`) across 2,300+ macOS and 2,750+ iOS strings.
-
-### 3. Ghostty Terminal, 4K SSH Flight Animation & System Automation
-- **macOS & iOS**: GPU-accelerated Ghostty terminal with **Terminal Find Bar (`⌘F` / `⌘G` / `⇧⌘G` / `Esc`)** featuring live match counts and recent search history, native **Jump Hosts** (`ProxyJump`), **SOCKS5 (`-D`)** dynamic port forwarding, and native **Apple Shortcuts (`AppIntents`)** (`Open Server Terminal`, `Run SSH Command`, `Read Terminal Output`, `Send Input to Terminal`).
-- **Cinematic 4K Earth SSH Flight Route & Tactile Haptics (macOS & iOS / iPadOS)**: Connecting to a remote server plays a non-blocking, tap/click-to-skip 4K NASA 3D Earth flight animation (whole-Earth reveal in a twinkling starfield → dive-in to your departure location → Earth rotating underneath to follow the airplane along a GPU-shaded 3D glowing plasma orbital arc → emerald touchdown pulse at the target VPS; toggleable in Settings), paired on iOS with synchronized multi-phase `CoreHaptics` tactile feedback respecting intensity settings and Reduce Motion.
-- **iOS / iPadOS Mobile Ergonomics (`iGhostVT`-inspired)**: Zero-flicker persistent `ZStack` tabs, Safari-style swipeable tab capsule & iPad top tab strip, customizable touch keyboard bar, interaction & software-keyboard locks, `Keep Awake`, `NWPathMonitor` auto-reconnect, **Dynamic Island / Lock Screen / StandBy Live Activities** (`TamioMobileWidgets`), and **Ghost Remote** (`_ighostvt._tcp` LAN discovery, 6-digit TLS-PSK pairing, `.vtrpsc` relay import).
-
-### 4. Agentless Live Monitor (4-Tab Inspector on Both macOS & iOS)
-- **Overview**: Single-pass `Canvas` smooth Bezier sparklines with macOS hover scrubbing, animated CPU/Memory ring gauges, load health badges, fluid Summary/Cores and RAM/Swap transitions, network interfaces & TCP stats, and per-mount Disk I/O.
-- **Charts**: 6 animated Swift Charts (`CPU`, `Memory / Swap`, `Disk`, `Processes`, `Upload / Download`, `TCP / UDP`) with smooth draw-in animations, live beacons, scrub inspection, pause/resume, and bounded LRU + memory-warning cache eviction on iOS.
-- **Processes**: Sortable process table (`CPU` / `Memory` / `PID`) with inline usage bars, search, `kill` / `kill -9`, and signal confirmation toasts.
-- **Containers**: Live Docker container list with live pulse indicators, per-container busy feedback, and one-click `Start`, `Restart`, and `Stop` controls.
-
-### 5. In-App AI Fleet Assistant, SSH AI Copilot & Dedicated MCP Hub (macOS & iOS)
-- **Dedicated MCP Sidebar Tab (`⌘6`, macOS) & 35 Shared MCP Tools**: Equal-height Surge-style cards with official vector brand icons for Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, and Gemini CLI, one-click config install/update/uninstall, live JSON-RPC handshake verification, Tamio Skill installer, categorized tool catalog, per-host access controls, and off-main-thread socket writes and client config scans. Includes 26 server ops tools (`run_command`, `start_command`, `poll_command`, `stop_command`, SFTP, port forwards, metrics) plus 9 approval-gated app management tools (`get_app_status`, `list_groups`, `list_sessions`, `open_terminal`, `open_files`, `open_monitor`, `close_session`, `navigate_app`, `update_app_settings`).
-- **SSH AI Copilot & Live SSH Operation Cards (macOS & iOS / iPadOS)**: On macOS, drag the side-panel divider (double-click to reset), toggle expanded reading width, or pop out into a standalone resizable floating `NSPanel` with **Always-on-Top** pinning and one-click dock-back. On iOS/iPadOS, interact with your live terminal behind the half-sheet Copilot (`presentationBackgroundInteraction`), toggle inline SSH ops directly in the sheet header, and watch live AI commands execute via a pulsing terminal activity banner. Remote shell commands executed by AI render live inline **SSH Operation Cards** (`$ command`, target hosts, status pulse, duration, collapsible output, and Copy / Insert / Run actions) on every platform.
-- **200K–1M Context Window, Rolling Compaction & Non-Blocking AI UX**: Default 200K token context budget (presets up to `1M`) with a live clickable context meter, **Auto-Compact Long Context**, on-demand **Compact In-Place** rolling summaries, progressive head/tail-preserving tool output compaction, default-on cross-session memory, length-adaptive streaming (`BalancedEmitter`), off-main-thread Keychain and `FoundationModels` availability caches, searchable virtualized model popovers, debounced draft/index saves, async conversation hydration, background terminal snapshot secret redaction, and off-main-thread Markdown parsing for long replies.
-- **Target Scope, Pinned Skills, Secret Redaction & Risk Grading**: Scope any chat to `All Servers`, a server `Group`, or multi-selected `Hosts`; pin reusable Ops Skills; scrub private keys and tokens automatically before AI calls; classify commands locally as Read-only / Modify / High Risk with Ask/Agent modes and per-host MCP access control.
-- **10+ Remote Providers + Apple Intelligence**: OpenAI, Anthropic Claude, Google Gemini, DeepSeek, OpenRouter, xAI, Ollama, OpenAI/Anthropic-compatible relays (with **Test Connection** latency check & **Fetch Models**), plus Apple Intelligence On-Device and entitlement-checked Private Cloud Compute (`FoundationModels`).
-- **14 Built-in Server Ops Skills + Custom `SKILL.md` Import**: Health checks, Docker/Nginx/systemd diagnostics, disk/security/network audits, plus local file or GitHub/Raw URL `SKILL.md` import.
-
-### 6. SFTP, Sync, Encrypted Cross-Platform Backup & Performance
-- **Cross-Platform `.tamiobackup.json` Export & Import**: Selective 4-category export (`Servers & SSH Credentials`, `Snippets & Port Forwards`, `AI Providers & API Keys`, `Ops Skills & AI Preferences`) using **AES-256-GCM** (PBKDF2-HMAC-SHA256) or plaintext JSON — 100% compatible between iPhone, iPad, and Mac with Merge/Replace preview.
-- Concurrent `FileBrowser` + `TransferQueue` SFTP with memoized directory sorting, cached external editor detection (`VS Code` / `Cursor` / `Zed`), syntax-highlighted remote file editor, paused hidden Settings preview timers, end-to-end encrypted iCloud sync, and Face ID / Passcode App Lock on iOS.
+</div>
 
 ---
 
-## Install (iOS `.ipa` & macOS `.dmg`)
+Tamio is a native **Swift 6 / SwiftUI** SSH client and AI-powered fleet operations workspace built for Apple platforms — combining a GPU-accelerated **Ghostty** terminal, agentless live server monitoring, a **NASA 3D Globe** fleet dashboard, dual-pane **SFTP**, end-to-end encrypted **iCloud sync**, cross-platform **AES-256-GCM backups**, and an in-app **AI Fleet Assistant** powered by Tamio's **MCP** engine.
 
-Download the latest release from **[Releases](https://github.com/zxfccmm4/tamio/releases/latest)**:
+> [!NOTE]
+> **Upstream Lineage**: `zxfccmm4/tamio` is an active secondary development fork of **[missuo/tamio](https://github.com/missuo/tamio)** (MIT). All original macOS architecture, shared `Foundation/` packages, and upstream history are preserved while bringing **`TamioMobile` (iOS 17+ / iPadOS)** and **native `Tamio` (macOS 14+)** to full feature parity.
 
-- **iOS / iPadOS (`TamioMobile-<tag>.ipa`)**: Unsigned sideloadable `.ipa` for **AltStore**, **SideStore**, **Sideloadly**, **Feather**, or **TrollStore** (or build directly in Xcode with your Apple Developer account).
-- **macOS (`Tamio-<tag>-macOS.dmg`)**: Native Apple Silicon / Universal macOS disk image (ad-hoc signed on fork releases; if Gatekeeper warns on first launch, right-click → **Open** or run `xattr -dr com.apple.quarantine /Applications/Tamio.app`).
+---
+
+## Platform Parity
+
+| Capability | macOS (`Tamio`) | iOS & iPadOS (`TamioMobile`) |
+| :--- | :---: | :---: |
+| **Ghostty GPU Terminal, Find Bar, Jump Hosts & SOCKS5** | Yes | Yes |
+| **Fleet Overview Dashboard, 3D Globe & 360° Flat Map** | 4K Metal PBR (RealityKit / SceneKit) | 2K Metal PBR (RealityKit / SceneKit) |
+| **4 Home Card Styles & Automatic VPS GeoIP Flags** | Standard · Telemetry · Compact · List | Standard · Telemetry · Compact · List |
+| **4K Earth SSH Flight Route Animation** | Click-to-skip 3D orbital arc | Tap-to-skip + `CoreHaptics` |
+| **Agentless 4-Tab Live Monitor** | Overview · Charts · Processes · Docker | Overview · Charts · Processes · Docker |
+| **AI Fleet Assistant & Live SSH Copilot** | Docked / resizable / Always-on-Top window | Interactive half-sheet + live terminal banner |
+| **MCP Server & Dedicated Sidebar Tab (`⌘6`)** | 35 tools · 7 AI clients one-click install | Reuses shared 26 server ops tools in-app |
+| **Dual-Pane SFTP, Sync & `.tamiobackup.json`** | External editors · iCloud · AES-256-GCM | File browser · iCloud · AES-256-GCM · Face ID |
+| **System Integration** | GitHub Releases Auto-Updater · Shortcuts | Live Activities · Dynamic Island · Ghost Remote |
+| **5-Language Localization** | `en` · `zh-Hans` · `zh-Hant` · `ja` · `ko` | `en` · `zh-Hans` · `zh-Hant` · `ja` · `ko` |
+
+---
+
+## Highlights
+
+### 1. Fleet Overview, NASA 3D Globe & High-FPS Home Cards
+- **Adaptive Fleet Overview Dashboard**: Toggleable summary header with 4 KPI tiles (`Online Nodes`, `Average CPU`, `Memory Usage`, `Regions`), a RealityKit Metal PBR **3D Globe** (macOS 15+ / iOS 18+, with SceneKit fallback on macOS 14 / iOS 17) textured with NASA Blue Marble & Black Marble imagery, 3D-anchored `BillboardComponent` region badges, Rayleigh atmospheric glow, a switchable **360° Interactive Flat World Map**, and aggregated **Live Network** Swift Charts with scrub and pin support.
+- **Smooth Scrolling & Offscreen Efficiency**: Earth textures decode and grade asynchronously off the main thread (4K on macOS, 2K downsampled on iOS), RealityKit automatically pauses frame updates when scrolled out of view, and Home cards consolidate live telemetry into a single subscription per card with single-pass `Canvas` metric bars and sparklines.
+- **4 Selectable Card Styles & Auto GeoIP**: Switch seamlessly between **Standard**, **Telemetry**, **Compact**, and **List** views with equal-height online/offline cards, cached region detection (ISO/IATA codes, English/CJK city names, hostnames), batched non-blocking public-IP GeoIP backfills (strictly skipping private/LAN/Tailscale IPs), and a manual Region picker.
+
+### 2. AI Fleet Assistant, SSH Copilot & Dedicated MCP Hub
+- **Dedicated MCP Sidebar Tab (`⌘6`, macOS) & 35 Shared Tools**: Equal-height Surge-style cards with official vector brand icons for **Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, and Gemini CLI** — featuring one-click install/update/uninstall, live JSON-RPC handshake checks, Tamio Skill installation, per-host access controls, and off-main-thread socket writes and config scans. Includes 26 server ops tools plus 9 approval-gated app management tools (`get_app_status`, `list_groups`, `list_sessions`, `open_terminal`, `open_files`, `open_monitor`, `close_session`, `navigate_app`, `update_app_settings`).
+- **Live SSH AI Copilot**: On macOS, resize the split panel, expand reading width, or detach into a floating Always-on-Top `NSPanel`. On iOS/iPadOS, keep interacting with your terminal behind the half-sheet Copilot (`presentationBackgroundInteraction`) and monitor AI commands from a pulsing terminal banner. Executed commands render live inline **SSH Operation Cards** with collapsible output and Copy / Insert / Run controls.
+- **200K–1M Context Window & Hang-Free Architecture**: Default 200K token context budget (presets up to `1M`), clickable context meter, **Auto-Compact Long Context** and on-demand **Compact In-Place** rolling summaries, head/tail-preserving tool output compaction, default-on cross-session memory, searchable virtualized model popovers, cached off-main-thread Keychain and `FoundationModels` probes, debounced draft/index saves, async conversation hydration, background terminal snapshot secret redaction, and off-main-thread Markdown parsing.
+- **Providers, Safety & Skills**: Supports **10+ remote providers** (OpenAI, Anthropic Claude, Google Gemini, DeepSeek, OpenRouter, xAI, Ollama, OpenAI/Anthropic-compatible relays with Test Connection & Fetch Models) plus **Apple Intelligence** (On-Device & Private Cloud Compute), local secret redaction, command risk grading (Read-only / Modify / High Risk), inline approval cards, and **14 built-in Ops Skills** plus custom `SKILL.md` import.
+
+### 3. Ghostty Terminal, 4K SSH Flight Animation & Automation
+- **Full-Featured Terminal**: GPU-accelerated Ghostty rendering with **Terminal Find Bar (`⌘F` / `⌘G` / `⇧⌘G` / `Esc`)**, native **Jump Hosts** (`ProxyJump`), **SOCKS5 (`-D`)** dynamic port forwarding, and native **Apple Shortcuts (`AppIntents`)** (`Open Server Terminal`, `Run SSH Command`, `Read Terminal Output`, `Send Input to Terminal`).
+- **Cinematic 4K Earth SSH Flight Route**: Optional non-blocking 3D Earth flight animation on connect — whole-Earth reveal, departure dive-in, glowing orbital arc tracking, and emerald VPS touchdown — paired on iOS with synchronized multi-phase `CoreHaptics` feedback respecting intensity preferences and Reduce Motion.
+- **Mobile Ergonomics (`iGhostVT`-inspired)**: Zero-flicker persistent `ZStack` tabs, Safari-style swipeable tab capsule & iPad top tab strip, customizable touch keyboard bar, interaction & software-keyboard locks, `Keep Awake`, `NWPathMonitor` auto-reconnect, **Dynamic Island / Lock Screen / StandBy Live Activities**, and **Ghost Remote** (`_ighostvt._tcp` LAN discovery, 6-digit TLS-PSK pairing, `.vtrpsc` relay import).
+
+### 4. Agentless 4-Tab Live Monitor
+- **Overview**: Single-pass `Canvas` smooth Bezier sparklines with macOS hover scrubbing, animated CPU/Memory ring gauges, load health badges, network interfaces & TCP stats, and per-mount Disk I/O.
+- **Charts**: 6 animated Swift Charts (`CPU`, `Memory / Swap`, `Disk`, `Processes`, `Upload / Download`, `TCP / UDP`) with draw-in animations, scrub inspection, pause/resume, and bounded LRU + memory-warning cache eviction on iOS.
+- **Processes & Containers**: Sortable process table (`CPU` / `Memory` / `PID`) with `kill` / `kill -9` actions, plus live Docker container list with one-click `Start`, `Restart`, and `Stop`.
+
+### 5. SFTP, Encrypted Sync, Backups & Native Apple HIG
+- **Cross-Platform `.tamiobackup.json`**: Selective 4-category export/import (`Servers & SSH Credentials`, `Snippets & Port Forwards`, `AI Providers & API Keys`, `Ops Skills & AI Preferences`) using **AES-256-GCM** (PBKDF2-HMAC-SHA256) or plaintext JSON with Merge/Replace preview across iPhone, iPad, and Mac.
+- **SFTP & Performance**: Concurrent `FileBrowser` + `TransferQueue` with memoized directory sorting, syntax-highlighted remote editing, cached external editor detection (`VS Code` / `Cursor` / `Zed`), paused hidden Settings preview timers, end-to-end encrypted iCloud sync, and Face ID / Passcode App Lock on iOS.
+- **Native Updates & 5 Languages**: Native macOS **GitHub Releases Auto-Updater** (daily checks, SHA-256 verification, quarantine cleanup, one-click install & relaunch), Apple-native **What's New** welcome sheet on every release, and complete localization across **English, Simplified Chinese, Traditional Chinese, Japanese, and Korean** (2,300+ macOS / 2,750+ iOS strings).
+
+---
+
+## Install
+
+Download prebuilt releases from **[GitHub Releases](https://github.com/zxfccmm4/tamio/releases/latest)**:
+
+| Platform | Package | Installation |
+| :--- | :--- | :--- |
+| **macOS 14+** | `Tamio-<tag>-macOS.dmg` | Drag `Tamio.app` into `/Applications`. Supports Apple Silicon & Intel (Universal). |
+| **iOS / iPadOS 17+** | `TamioMobile-<tag>.ipa` | Sideload unsigned `.ipa` via **AltStore**, **SideStore**, **Sideloadly**, **Feather**, or **TrollStore**, or build directly in Xcode. |
+
+> [!TIP]
+> Fork macOS releases are signed ad hoc. On first launch, right-click `Tamio.app` → **Open**, or run:
+> ```sh
+> xattr -dr com.apple.quarantine /Applications/Tamio.app
+> ```
 
 ---
 
 ## Build from Source
 
-Requires **Xcode 26+** (Swift 6).
+Requires **Xcode 26+** and **Swift 6**.
 
-> **Note**: `App.xcworkspace` (macOS) and `TamioMobile.xcworkspace` (iOS) share local `Foundation/*` Swift packages. Close one workspace in Xcode before opening the other.
+> [!NOTE]
+> `App.xcworkspace` (macOS) and `TamioMobile.xcworkspace` (iOS) share local `Foundation/*` Swift packages. Close one workspace in Xcode before opening the other.
 
-### iOS / iPadOS (`TamioMobile`)
+### macOS (`Tamio`)
 
 ```sh
 git clone https://github.com/zxfccmm4/tamio.git
 cd tamio
 
+# Debug build (ad-hoc signed)
+bash Workflow/Scripts/build-macos.sh
+
+# Package an ad-hoc signed macOS DMG locally
+CODE_SIGN_IDENTITY="-" bash Workflow/Scripts/release.sh mac
+```
+
+### iOS / iPadOS (`TamioMobile`)
+
+```sh
 # Build for iOS Simulator
 xcodebuild -workspace TamioMobile.xcworkspace -scheme TamioMobile \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
@@ -79,24 +133,11 @@ xcodebuild -workspace TamioMobile.xcworkspace -scheme TamioMobile \
 xcodebuild -workspace TamioMobile.xcworkspace -scheme TamioMobile \
   -configuration Release -destination 'generic/platform=iOS' \
   -derivedDataPath /tmp/dd-ios-release CODE_SIGNING_ALLOWED=NO build
-mkdir -p Payload
-cp -R /tmp/dd-ios-release/Build/Products/Release-iphoneos/Tamio.app Payload/
+mkdir -p Payload && cp -R /tmp/dd-ios-release/Build/Products/Release-iphoneos/Tamio.app Payload/
 zip -r -q TamioMobile-ios.ipa Payload
 ```
 
-### macOS (`Tamio`)
-
-```sh
-# Debug build (ad-hoc signed)
-bash Workflow/Scripts/build-macos.sh
-
-# Package an ad-hoc signed macOS DMG locally
-CODE_SIGN_IDENTITY="-" bash Workflow/Scripts/release.sh mac
-```
-
-After editing `project.yml`, regenerate with `cd Application/Tamio && xcodegen generate` or `cd Application/TamioMobile && xcodegen generate`.
-
-### Tests
+### Unit Tests & Project Generation
 
 ```sh
 swift test --package-path Foundation/TamioModule
@@ -105,22 +146,34 @@ swift test --package-path Foundation/TamioTerminal
 swift test --package-path Foundation/MachineStatus
 ```
 
----
+After editing `project.yml`, regenerate the project with `cd Application/Tamio && xcodegen generate` or `cd Application/TamioMobile && xcodegen generate`.
 
-## Automated IPA & DMG Releases (GitHub Actions)
+<details>
+<summary><strong>Repository Layout & Automated CI Releases</strong></summary>
 
-`.github/workflows/ios.yml` automatically builds **both** `TamioMobile-<tag>.ipa` (iOS/iPadOS) and `Tamio-<tag>-macOS.dmg` (macOS) in Release configuration and publishes them together to **GitHub Releases** whenever a `v*` tag is pushed (or when triggered manually via `workflow_dispatch`).
+| Path | Description |
+| :--- | :--- |
+| `Application/Tamio` | Native macOS app (SwiftUI + AppKit, Ghostty, MCP tab, auto-updater) |
+| `Application/TamioMobile` | Native iOS & iPadOS app + `TamioMobileWidgets` Live Activities |
+| `Foundation/TamioModule` | Core store, iCloud sync, SFTP engine, GeoIP, and MCP server (`Agent/`) |
+| `Foundation/TamioAssistant` | Shared AI provider store, pipeline, context compaction, and Markdown UI |
+| `Foundation/TamioDesign` | Shared design tokens, Canvas charts, and cross-platform What's New sheet |
+| `Foundation/TamioTerminal` | Ghostty terminal wrapper and configuration catalog |
+| `Foundation/MachineStatus*` | Agentless SSH server telemetry collectors and shared status components |
+| `.github/workflows/ios.yml` | Builds and publishes both `TamioMobile-<tag>.ipa` and `Tamio-<tag>-macOS.dmg` on every `v*` tag |
+
+</details>
 
 ---
 
 ## Credits & Upstream Lineage
 
 - **[missuo/tamio](https://github.com/missuo/tamio)** — Upstream Tamio project (macOS app, `TamioModule`, `TamioTerminal`, `MachineStatus`, `CloudSync`, and MCP server)
-- **[owngoal-dev/iGhostVT](https://github.com/owngoal-dev/iGhostVT)** — Ghostty terminal UX, Find Bar, Shortcuts & Ghost Remote inspiration (MIT)
+- **[owngoal-dev/iGhostVT](https://github.com/owngoal-dev/iGhostVT)** — Ghostty mobile terminal ergonomics, Find Bar, Shortcuts & Ghost Remote inspiration (MIT)
 - **[mizorewww/catussh](https://github.com/mizorewww/catussh)** & **[Lakr233/Rayon](https://github.com/Lakr233/Rayon)** — Original SSH foundation
-- **[Lakr233/FlowDown](https://github.com/Lakr233/FlowDown)** — Multi-session AI conversation & composer UX inspiration
+- **[Lakr233/FlowDown](https://github.com/Lakr233/FlowDown)** — Multi-session AI conversation & streaming composer UX inspiration
 - **[Ghostty](https://ghostty.org)** & **[libssh2](https://libssh2.org)**
 
 ## License
 
-[MIT](./LICENSE). Third-party licenses are listed in [Resources/LICENSE](./Resources/LICENSE).
+Released under the **[MIT License](./LICENSE)**. Third-party notices are listed in [Resources/LICENSE](./Resources/LICENSE).
