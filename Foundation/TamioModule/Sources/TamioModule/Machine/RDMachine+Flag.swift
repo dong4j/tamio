@@ -8,6 +8,51 @@
 
 import Foundation
 
+private final class RegionDetectionCache: @unchecked Sendable {
+    static let shared = RegionDetectionCache()
+
+    private let lock = NSLock()
+    private var labelCache: [String: String?] = [:]
+    private var hostCache: [String: String?] = [:]
+    private let limit = 512
+
+    func label(_ key: String, compute: () -> String?) -> String? {
+        lock.lock()
+        if let hit = labelCache[key] {
+            lock.unlock()
+            return hit
+        }
+        lock.unlock()
+
+        let value = compute()
+        lock.lock()
+        if labelCache.count >= limit {
+            labelCache.removeAll(keepingCapacity: true)
+        }
+        labelCache[key] = value
+        lock.unlock()
+        return value
+    }
+
+    func host(_ key: String, compute: () -> String?) -> String? {
+        lock.lock()
+        if let hit = hostCache[key] {
+            lock.unlock()
+            return hit
+        }
+        lock.unlock()
+
+        let value = compute()
+        lock.lock()
+        if hostCache.count >= limit {
+            hostCache.removeAll(keepingCapacity: true)
+        }
+        hostCache[key] = value
+        lock.unlock()
+        return value
+    }
+}
+
 public extension RDMachine {
     /// Explicit or GeoIP-resolved ISO 3166-1 alpha-2 region code saved on this server
     /// (e.g. "JP", "HK", "SG", "MY", "US"). Syncs via `attachment` automatically.
@@ -62,6 +107,12 @@ public extension RDMachine {
     static func regionCode(in label: String) -> String? {
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
+        return RegionDetectionCache.shared.label(trimmed) {
+            computeRegionCode(in: trimmed)
+        }
+    }
+
+    private static func computeRegionCode(in trimmed: String) -> String? {
 
         // 1. Existing flag emoji embedded directly in the label
         if let embedded = extractRegionCodeFromFlagEmoji(in: trimmed) {
@@ -121,6 +172,12 @@ public extension RDMachine {
               !cleaned.contains(":"), // IPv6 literal
               !cleaned.allSatisfy({ $0.isNumber || $0 == "." }) // IPv4 literal
         else { return nil }
+        return RegionDetectionCache.shared.host(cleaned) {
+            computeRegionCode(inHost: cleaned)
+        }
+    }
+
+    private static func computeRegionCode(inHost cleaned: String) -> String? {
 
         let labels = cleaned.split(separator: ".").map(String.init)
         guard !labels.isEmpty else { return nil }

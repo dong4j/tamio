@@ -74,22 +74,38 @@ public actor MachineGeoLocator {
             backfilledMachineIDs.insert(item.id)
         }
 
-        await withTaskGroup(of: (RDMachine.ID, String?).self) { group in
+        let resolved: [(RDMachine.ID, String)] = await withTaskGroup(of: (RDMachine.ID, String?).self) { group in
             for item in pending.prefix(12) {
                 group.addTask { [self] in
                     let code = await self.lookupRegionCode(for: item.address)
                     return (item.id, code)
                 }
             }
+            var updates: [(RDMachine.ID, String)] = []
             for await (id, code) in group {
-                guard let code else { continue }
-                await MainActor.run {
-                    guard var current = store.machineGroup.machines.first(where: { $0.id == id }),
-                          current.regionCode == nil
-                    else { return }
-                    current.regionCode = code
-                    store.machineGroup.insert(current)
+                if let code {
+                    updates.append((id, code))
                 }
+            }
+            return updates
+        }
+
+        // Batch all resolved regions into a single store mutation instead of firing
+        // one full-store objectWillChange per server while the user is on Home.
+        guard !resolved.isEmpty else { return }
+        await MainActor.run {
+            var group = store.machineGroup
+            var changed = false
+            for (id, code) in resolved {
+                guard var current = group.machines.first(where: { $0.id == id }),
+                      current.regionCode == nil
+                else { continue }
+                current.regionCode = code
+                group.insert(current)
+                changed = true
+            }
+            if changed {
+                store.machineGroup = group
             }
         }
     }

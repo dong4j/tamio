@@ -130,10 +130,9 @@ public class TamioStore: ObservableObject, @unchecked Sendable {
     @Published public var globalProgressInPresent: Bool = false
     public var globalProgressCount: Int = 0 {
         didSet {
-            if globalProgressCount == 0 {
-                globalProgressInPresent = false
-            } else {
-                globalProgressInPresent = true
+            let active = globalProgressCount != 0
+            if globalProgressInPresent != active {
+                globalProgressInPresent = active
             }
         }
     }

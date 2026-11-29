@@ -327,11 +327,11 @@ public struct RDMachine: Codable, Identifiable, Equatable, Sendable {
     public var renewalDate: Date? {
         get {
             guard let raw = attachment["vps.renewal.date"], !raw.isEmpty else { return nil }
-            return Self.renewalDateFormatter.date(from: raw)
+            return RenewalDateCoding.parse(raw)
         }
         set {
             if let newValue {
-                attachment["vps.renewal.date"] = Self.renewalDateFormatter.string(from: newValue)
+                attachment["vps.renewal.date"] = RenewalDateCoding.format(newValue)
             } else {
                 attachment["vps.renewal.date"] = nil
             }
@@ -409,6 +409,30 @@ public struct RDMachine: Codable, Identifiable, Equatable, Sendable {
         }
     }
 
+    /// Returns both localized badge text and urgency in a single date calculation.
+    public func renewalBadge(from reference: Date = Date()) -> (text: String, urgency: RenewalUrgency)? {
+        guard let days = daysUntilRenewal(from: reference) else { return nil }
+        let urgency: RenewalUrgency
+        if days < 0 {
+            urgency = .expired
+        } else if days <= max(3, renewalRemindDays) {
+            urgency = .urgent
+        } else if days <= 30 {
+            urgency = .soon
+        } else {
+            urgency = .normal
+        }
+        let text: String
+        if days < 0 {
+            text = String(localized: "Expired \(abs(days))d")
+        } else if days == 0 {
+            text = String(localized: "Due today")
+        } else {
+            text = String(localized: "Renews in \(days)d")
+        }
+        return (text, urgency)
+    }
+
     /// Advances the renewal date by one billing cycle from the later of today or the current renewal date.
     public mutating func advanceRenewalCycle(from reference: Date = Date()) {
         guard let current = renewalDate else { return }
@@ -418,12 +442,27 @@ public struct RDMachine: Codable, Identifiable, Equatable, Sendable {
         }
     }
 
-    private static var renewalDateFormatter: DateFormatter {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f
+    private enum RenewalDateCoding {
+        private static let lock = NSLock()
+        private static let formatter: DateFormatter = {
+            let f = DateFormatter()
+            f.calendar = Calendar(identifier: .gregorian)
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "yyyy-MM-dd"
+            return f
+        }()
+
+        static func parse(_ raw: String) -> Date? {
+            lock.lock()
+            defer { lock.unlock() }
+            return formatter.date(from: raw)
+        }
+
+        static func format(_ date: Date) -> String {
+            lock.lock()
+            defer { lock.unlock() }
+            return formatter.string(from: date)
+        }
     }
 
     // convince
