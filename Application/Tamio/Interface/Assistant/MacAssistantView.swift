@@ -36,6 +36,7 @@ struct MacAssistantView: View {
     @AppStorage("sb.moe.tamio.assistantHistoryWidth") private var historySidebarWidth: Double = 248
     @State private var showProvidersSheet = false
     @State private var showSkillsSheet = false
+    @State private var showProviderModelPopover = false
     @State private var showHostScopePopover = false
     @State private var showContextPopover = false
     @State private var historySearch = ""
@@ -49,8 +50,8 @@ struct MacAssistantView: View {
     @State private var renameTitle = ""
     @State private var renameEmoji = ""
 
-    private var appleReady: Bool { AppleIntelligenceStatus.current == .available }
-    private var pccReady: Bool { providerStore.privateCloudComputeEnabled && ApplePrivateCloudComputeStatus.current == .available }
+    private var appleReady: Bool { providerStore.isAppleIntelligenceReady }
+    private var pccReady: Bool { providerStore.isPrivateCloudComputeReady }
     private var activeConversation: AssistantConversation { assistant.activeConversation }
     private var activeSession: ConversationSession { assistant.activeSession }
     private var effectiveSelection: AIActiveSelection { assistant.effectiveSelection(for: activeConversation.id) }
@@ -59,6 +60,12 @@ struct MacAssistantView: View {
         activeSession.messages.contains(where: \.hasVisibleContent)
             || activeSession.approvalGate.hasPendingRequest
             || activeSession.isStreaming
+            || activeSession.isLoadingMessages
+    }
+
+    private var contextRefreshKey: String {
+        let conv = activeConversation
+        return "\(conv.id.uuidString)|\(activeSession.messages.count)|\(assistant.contextTokenBudget)|\(conv.compactedUpToMessageID?.uuidString ?? "")|\(conv.effectiveToolsEnabled)|\(conv.effectiveMode.rawValue)|\(assistant.enabledToolGroups.count)|\(conv.pinnedSkillIDs.count)|\(assistant.crossSessionMemoryEnabled)|\(store.machineGroup.machines.count)"
     }
 
     private var visibleConversations: [AssistantConversation] {
@@ -125,14 +132,19 @@ struct MacAssistantView: View {
             guard !Task.isCancelled else { return }
             matchedSearchIDs = await assistant.searchConversationIDs(query: query)
         }
+        .task(id: contextRefreshKey) {
+            assistant.scheduleContextUsageRefresh(for: activeConversation.id)
+        }
         .onAppear {
             bridge.install()
             bridge.inlineApprovalActive = true
             inputText = assistant.draftText
+            Task { await providerStore.refreshAppleIntelligenceAvailability() }
         }
         .onDisappear {
             bridge.inlineApprovalActive = false
             assistant.draftText = inputText
+            assistant.flushDraft()
         }
         .onChange(of: assistant.activeConversationID) { _, _ in
             inputText = assistant.draftText
@@ -334,8 +346,17 @@ struct MacAssistantView: View {
         panel.nameFieldStringValue = "\(safeTitle.isEmpty ? "Conversation" : safeTitle).md"
         panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
         panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        try? md.write(to: url, atomically: true, encoding: .utf8)
+        let finish: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let url = panel.url else { return }
+            Task.detached(priority: .utility) {
+                try? md.write(to: url, atomically: true, encoding: .utf8)
+            }
+        }
+        if let window = NSApp.keyWindow ?? Mac.mainWindow {
+            panel.beginSheetModal(for: window, completionHandler: finish)
+        } else {
+            panel.begin(completionHandler: finish)
+        }
     }
 
     // MARK: - Main Chat Column
@@ -356,6 +377,10 @@ struct MacAssistantView: View {
             if !assistant.isReadyToChat {
                 setupRequiredView
                     .transition(.opacity)
+            } else if activeSession.isLoadingMessages {
+                ProgressView()
+                    .controlSize(.small)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if !hasContent {
                 emptyChatView
                     .transition(.opacity.combined(with: .scale(scale: 0.99)))
@@ -397,6 +422,7 @@ struct MacAssistantView: View {
                     onAttachFile: { openFileAttachmentPicker() },
                     onSend: { text, attachments in
                         assistant.draftText = ""
+                        assistant.flushDraft()
                         activeSession.send(text, attachments: attachments)
                     }
                 )
@@ -482,7 +508,7 @@ struct MacAssistantView: View {
     }
 
     private var contextUsagePill: some View {
-        let usage = assistant.estimatedContextUsage(for: activeConversation.id)
+        let usage = assistant.cachedContextUsage(for: activeConversation.id)
         let ratio = usage.budget > 0 ? Double(usage.usedTokens) / Double(usage.budget) : 0
         let tint: Color = ratio >= 0.90 ? .orange : (ratio >= 0.75 ? .yellow : .secondary)
         let bg: Color = ratio >= 0.75 ? tint.opacity(0.14) : Color.primary.opacity(0.05)
@@ -591,56 +617,8 @@ struct MacAssistantView: View {
     }
 
     private var providerAndModelMenu: some View {
-        Menu {
-            if appleReady {
-                Button {
-                    assistant.setActiveConversationProvider(.appleIntelligence)
-                } label: {
-                    Label("Apple Intelligence (On-Device)", systemImage: effectiveSelection == .appleIntelligence ? "checkmark" : "sparkles")
-                }
-            }
-            if pccReady {
-                Button {
-                    assistant.setActiveConversationProvider(.applePrivateCloudCompute)
-                } label: {
-                    Label("Apple Intelligence (PCC)", systemImage: effectiveSelection == .applePrivateCloudCompute ? "checkmark" : "cloud")
-                }
-            }
-            if !providerStore.enabledProviders.isEmpty {
-                Divider()
-                ForEach(providerStore.enabledProviders) { provider in
-                    let isSelectedProvider = effectiveSelection == .custom(providerId: provider.id)
-                    let activeModel = isSelectedProvider ? assistant.activeModelLabel() : provider.model
-                    let models = provider.mergedModels
-                    if models.count > 1 {
-                        Menu {
-                            ForEach(models, id: \.self) { m in
-                                Button {
-                                    assistant.setActiveConversationModel(m, for: provider.id)
-                                } label: {
-                                    Label(m, systemImage: (isSelectedProvider && activeModel == m) ? "checkmark" : "cpu")
-                                }
-                            }
-                        } label: {
-                            Label(
-                                "\(provider.name) (\(provider.model))",
-                                systemImage: isSelectedProvider ? "checkmark" : provider.kind.systemImage
-                            )
-                        }
-                    } else {
-                        Button {
-                            assistant.setActiveConversationProvider(.custom(providerId: provider.id), modelOverride: provider.model)
-                        } label: {
-                            Label(
-                                "\(provider.name) (\(provider.model))",
-                                systemImage: isSelectedProvider ? "checkmark" : provider.kind.systemImage
-                            )
-                        }
-                    }
-                }
-            }
-            Divider()
-            Button("Manage AI Providers…") { showProvidersSheet = true }
+        Button {
+            showProviderModelPopover.toggle()
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
@@ -658,13 +636,31 @@ struct MacAssistantView: View {
                         .padding(.vertical, 2)
                         .background(Color.primary.opacity(0.06), in: Capsule())
                 }
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.rxInkTertiary)
             }
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
             .background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
+        .buttonStyle(.plain)
+        .popover(isPresented: $showProviderModelPopover, arrowEdge: .bottom) {
+            MacProviderModelPopover(
+                providerStore: providerStore,
+                assistant: assistant,
+                appleReady: appleReady,
+                pccReady: pccReady,
+                effectiveSelection: effectiveSelection,
+                onManageProviders: {
+                    showProviderModelPopover = false
+                    showProvidersSheet = true
+                },
+                onDismiss: {
+                    showProviderModelPopover = false
+                }
+            )
+        }
     }
 
     // MARK: - Target Scope & Pinned Skills Bar
@@ -909,11 +905,20 @@ struct MacAssistantView: View {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.allowedContentTypes = [.plainText, .sourceCode, .json, .yaml, .log, .image]
-        guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
-            if let item = AssistantAttachmentLoader.load(from: url) {
-                pendingAttachments.append(item)
+        let handleSelection: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK else { return }
+            let urls = panel.urls
+            Task { @MainActor in
+                let loaded = await Task.detached(priority: .userInitiated) {
+                    urls.compactMap { AssistantAttachmentLoader.load(from: $0) }
+                }.value
+                pendingAttachments.append(contentsOf: loaded)
             }
+        }
+        if let window = NSApp.keyWindow ?? Mac.mainWindow {
+            panel.beginSheetModal(for: window, completionHandler: handleSelection)
+        } else {
+            panel.begin(completionHandler: handleSelection)
         }
     }
 
@@ -1233,6 +1238,291 @@ private struct MacHostScopePopover: View {
     }
 }
 
+// MARK: - Searchable Provider & Model Popover
+
+private struct MacProviderModelPopover: View {
+    @Bindable var providerStore: AIProviderStore
+    @Bindable var assistant: ServerAssistant
+    let appleReady: Bool
+    let pccReady: Bool
+    let effectiveSelection: AIActiveSelection
+    let onManageProviders: () -> Void
+    let onDismiss: () -> Void
+
+    @State private var expandedProviderID: String?
+    @State private var modelSearch = ""
+
+    private var activeCustomProviderID: String? {
+        if case .custom(let id) = effectiveSelection { return id }
+        return nil
+    }
+
+    private var selectedProviderForModels: AIProviderConfig? {
+        let targetID = expandedProviderID ?? activeCustomProviderID
+        return targetID.flatMap { providerStore.provider(id: $0) }
+    }
+
+    private var filteredModels: [String] {
+        guard let provider = selectedProviderForModels else { return [] }
+        let all = provider.mergedModels
+        let q = modelSearch.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return all }
+        return all.filter { $0.lowercased().contains(q) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                if appleReady {
+                    providerRow(
+                        title: String(localized: "Apple Intelligence (On-Device)"),
+                        subtitle: nil,
+                        icon: "sparkles",
+                        selected: effectiveSelection == .appleIntelligence
+                    ) {
+                        assistant.setActiveConversationProvider(.appleIntelligence)
+                        onDismiss()
+                    }
+                }
+                if pccReady {
+                    providerRow(
+                        title: String(localized: "Apple Intelligence (PCC)"),
+                        subtitle: nil,
+                        icon: "cloud",
+                        selected: effectiveSelection == .applePrivateCloudCompute
+                    ) {
+                        assistant.setActiveConversationProvider(.applePrivateCloudCompute)
+                        onDismiss()
+                    }
+                }
+
+                if !providerStore.enabledProviders.isEmpty {
+                    if appleReady || pccReady { Divider().padding(.vertical, 2) }
+                    ForEach(providerStore.enabledProviders) { provider in
+                        let isActive = effectiveSelection == .custom(providerId: provider.id)
+                        let isInspecting = selectedProviderForModels?.id == provider.id
+                        HStack(spacing: 6) {
+                            providerRow(
+                                title: provider.name,
+                                subtitle: provider.model,
+                                icon: provider.kind.systemImage,
+                                selected: isActive
+                            ) {
+                                assistant.setActiveConversationProvider(.custom(providerId: provider.id), modelOverride: provider.model)
+                                expandedProviderID = provider.id
+                                if provider.mergedModels.count <= 1 {
+                                    onDismiss()
+                                }
+                            }
+                            if provider.mergedModels.count > 1 {
+                                Button {
+                                    expandedProviderID = provider.id
+                                    modelSearch = ""
+                                } label: {
+                                    Text("\(provider.mergedModels.count)")
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(isInspecting ? Color.accentColor : .secondary)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(
+                                            isInspecting ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.06),
+                                            in: Capsule()
+                                        )
+                                }
+                                .buttonStyle(.plain)
+                                .help(String(localized: "Browse models"))
+                            }
+                        }
+                    }
+                }
+            }
+
+            if let provider = selectedProviderForModels, provider.mergedModels.count > 1 {
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("\(provider.name) Models")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.rxInkSecondary)
+                        Spacer()
+                        Text("\(filteredModels.count)")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.rxInkTertiary)
+                    }
+                    TextField("Search models…", text: $modelSearch)
+                        .textFieldStyle(.roundedBorder)
+                        .controlSize(.small)
+
+                    let activeModel = effectiveSelection == .custom(providerId: provider.id)
+                        ? assistant.activeModelLabel()
+                        : provider.model
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 2) {
+                            ForEach(filteredModels, id: \.self) { m in
+                                let isCurrent = effectiveSelection == .custom(providerId: provider.id) && activeModel == m
+                                Button {
+                                    assistant.setActiveConversationModel(m, for: provider.id)
+                                    onDismiss()
+                                } label: {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: isCurrent ? "checkmark" : "cpu")
+                                            .font(.system(size: 10.5, weight: .medium))
+                                            .foregroundStyle(isCurrent ? Color.accentColor : .secondary)
+                                            .frame(width: 14)
+                                        Text(m)
+                                            .font(.caption.monospaced())
+                                            .foregroundStyle(isCurrent ? Color.accentColor : .primary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                        Spacer(minLength: 4)
+                                    }
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        isCurrent ? Color.accentColor.opacity(0.12) : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    )
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .frame(maxHeight: 220)
+                }
+            }
+
+            Divider()
+
+            Button {
+                onManageProviders()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.caption)
+                    Text("Manage AI Providers…")
+                        .font(.subheadline)
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(12)
+        .frame(width: 320)
+    }
+
+    private func providerRow(
+        title: String,
+        subtitle: String?,
+        icon: String,
+        selected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                Image(systemName: selected ? "checkmark" : icon)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(selected ? Color.accentColor : .secondary)
+                    .frame(width: 16)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(.subheadline.weight(selected ? .semibold : .regular))
+                        .foregroundStyle(selected ? Color.accentColor : .primary)
+                    if let subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.rxInkSecondary)
+                    }
+                }
+                Spacer(minLength: 4)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(
+                selected ? Color.accentColor.opacity(0.12) : Color.clear,
+                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct MacModelPresetsPopover: View {
+    let models: [String]
+    let recommended: Set<String>
+    @Binding var selectedModel: String
+    let onSelect: () -> Void
+
+    @State private var search = ""
+
+    private var filtered: [String] {
+        let q = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return models }
+        return models.filter { $0.lowercased().contains(q) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Select Model")
+                    .font(.rxBodyStrong)
+                Spacer()
+                Text("\(filtered.count)")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.rxInkTertiary)
+            }
+
+            TextField("Filter models…", text: $search)
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.small)
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    ForEach(filtered, id: \.self) { m in
+                        let isCurrent = selectedModel == m
+                        Button {
+                            selectedModel = m
+                            onSelect()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: isCurrent ? "checkmark" : "cpu")
+                                    .font(.system(size: 10.5, weight: .medium))
+                                    .foregroundStyle(isCurrent ? Color.accentColor : .secondary)
+                                    .frame(width: 14)
+                                Text(m)
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(isCurrent ? Color.accentColor : .primary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 4)
+                                if recommended.contains(m) {
+                                    Text("Recommended")
+                                        .font(.caption2.weight(.medium))
+                                        .foregroundStyle(Color.accentColor)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1)
+                                        .background(Color.accentColor.opacity(0.12), in: Capsule())
+                                }
+                            }
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 4)
+                            .background(
+                                isCurrent ? Color.accentColor.opacity(0.12) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            )
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .frame(maxHeight: 280)
+        }
+        .padding(12)
+        .frame(width: 320)
+    }
+}
+
 // MARK: - AI Providers & Preferences Sheet
 
 private struct MacAIProviderSettingsSheet: View {
@@ -1248,13 +1538,15 @@ private struct MacAIProviderSettingsSheet: View {
     @State private var model = ""
     @State private var apiKey = ""
     @State private var discoveredModels: [String] = []
+    @State private var sortedModelChoices: [String] = []
+    @State private var showModelPresetsPopover = false
     @State private var isTesting = false
     @State private var isFetchingModels = false
     @State private var testResult: AIProviderTestResult?
     @State private var fetchError: String?
 
-    private var appleStatus: AppleIntelligenceStatus { .current }
-    private var pccStatus: ApplePrivateCloudComputeStatus { .current }
+    private var appleStatus: AppleIntelligenceStatus { store.appleIntelligenceStatus }
+    private var pccStatus: ApplePrivateCloudComputeStatus { store.privateCloudComputeStatus }
 
     private var draftConfig: AIProviderConfig {
         AIProviderConfig(
@@ -1388,14 +1680,28 @@ private struct MacAIProviderSettingsSheet: View {
 
                         HStack(spacing: 8) {
                             TextField("Model", text: $model).textFieldStyle(.roundedBorder)
-                            let choices = Array(Set(discoveredModels + kind.recommendedModels)).sorted()
-                            if !choices.isEmpty {
-                                Menu("Presets") {
-                                    ForEach(choices, id: \.self) { m in
-                                        Button(m) { model = m }
+                            if !sortedModelChoices.isEmpty {
+                                Button {
+                                    showModelPresetsPopover.toggle()
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Text("Presets")
+                                        Text("(\(sortedModelChoices.count))")
+                                            .font(.caption2.monospacedDigit())
+                                            .foregroundStyle(.rxInkSecondary)
                                     }
                                 }
+                                .buttonStyle(.rx)
                                 .fixedSize()
+                                .popover(isPresented: $showModelPresetsPopover, arrowEdge: .bottom) {
+                                    MacModelPresetsPopover(
+                                        models: sortedModelChoices,
+                                        recommended: Set(kind.recommendedModels),
+                                        selectedModel: $model
+                                    ) {
+                                        showModelPresetsPopover = false
+                                    }
+                                }
                             }
                             Button {
                                 fetchModels()
@@ -1488,11 +1794,25 @@ private struct MacAIProviderSettingsSheet: View {
                     model = kind.defaultModel
                     discoveredModels = kind.recommendedModels
                 }
+                rebuildModelChoices()
+            }
+            .task {
+                await store.refreshAppleIntelligenceAvailability()
+            }
+            .onChange(of: discoveredModels) { _, _ in
+                rebuildModelChoices()
+            }
+            .onChange(of: kind) { _, _ in
+                rebuildModelChoices()
             }
         } footer: {
             Spacer()
             Button("Done", action: close).buttonStyle(.rxPrimary)
         }
+    }
+
+    private func rebuildModelChoices() {
+        sortedModelChoices = Array(Set(discoveredModels + kind.recommendedModels)).sorted()
     }
 
     private func loadForEditing(_ provider: AIProviderConfig) {
@@ -1503,9 +1823,16 @@ private struct MacAIProviderSettingsSheet: View {
         appendV1Suffix = provider.appendV1Suffix
         model = provider.model
         discoveredModels = provider.availableModels
-        apiKey = store.apiKey(for: provider.id) ?? ""
+        rebuildModelChoices()
+        apiKey = ""
         testResult = nil
         fetchError = nil
+        let targetID = provider.id
+        Task { @MainActor in
+            let fetched = await store.apiKeyAsync(for: targetID)
+            guard editingID == targetID, apiKey.isEmpty else { return }
+            apiKey = fetched ?? ""
+        }
     }
 
     private func resetForm() {
@@ -1716,13 +2043,24 @@ private struct MacOpsSkillsSheet: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText, .plainText]
         panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            let text = try String(contentsOf: url, encoding: .utf8)
-            let skill = store.importFromMarkdown(text, sourceURL: url.lastPathComponent)
-            importStatus = String(localized: "Imported skill \"\(skill.name)\".")
-        } catch {
-            importStatus = error.localizedDescription
+        let handleSelection: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let url = panel.url else { return }
+            Task { @MainActor in
+                do {
+                    let text = try await Task.detached(priority: .userInitiated) {
+                        try String(contentsOf: url, encoding: .utf8)
+                    }.value
+                    let skill = store.importFromMarkdown(text, sourceURL: url.lastPathComponent)
+                    importStatus = String(localized: "Imported skill \"\(skill.name)\".")
+                } catch {
+                    importStatus = error.localizedDescription
+                }
+            }
+        }
+        if let window = NSApp.keyWindow ?? Mac.mainWindow {
+            panel.beginSheetModal(for: window, completionHandler: handleSelection)
+        } else {
+            panel.begin(completionHandler: handleSelection)
         }
     }
 

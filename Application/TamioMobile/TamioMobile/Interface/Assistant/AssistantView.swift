@@ -43,8 +43,8 @@ struct AssistantView: View {
     @State private var showFileImporter = false
     @State private var toastMessage: String?
 
-    private var appleReady: Bool { AppleIntelligenceStatus.current == .available }
-    private var pccReady: Bool { providerStore.privateCloudComputeEnabled && ApplePrivateCloudComputeStatus.current == .available }
+    private var appleReady: Bool { providerStore.isAppleIntelligenceReady }
+    private var pccReady: Bool { providerStore.isPrivateCloudComputeReady }
     private var activeConversation: AssistantConversation { assistant.activeConversation }
     private var activeSession: ConversationSession { assistant.activeSession }
 
@@ -74,6 +74,7 @@ struct AssistantView: View {
         activeSession.messages.contains(where: \.hasVisibleContent)
             || activeSession.approvalGate.hasPendingRequest
             || activeSession.isStreaming
+            || activeSession.isLoadingMessages
     }
 
     private var groups: [String] {

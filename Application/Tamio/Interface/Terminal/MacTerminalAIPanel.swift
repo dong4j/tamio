@@ -197,6 +197,7 @@ struct MacTerminalAIPanel: View {
         session.messages.contains(where: \.hasVisibleContent)
             || session.isStreaming
             || session.approvalGate.hasPendingRequest
+            || session.isLoadingMessages
     }
 
     var body: some View {
@@ -257,10 +258,12 @@ struct MacTerminalAIPanel: View {
                     placeholder: String(localized: "Ask AI or generate command…"),
                     compact: isCompactLayout,
                     onAttachTerminalSnapshot: {
-                        if let snap = captureTerminalSnapshot() {
-                            pendingAttachments.append(snap)
-                        } else {
-                            flashToast(String(localized: "Terminal screen is empty"))
+                        Task { @MainActor in
+                            if let snap = await captureTerminalSnapshotAsync() {
+                                pendingAttachments.append(snap)
+                            } else {
+                                flashToast(String(localized: "Terminal screen is empty"))
+                            }
                         }
                     },
                     onSend: { text, attachments in
@@ -557,34 +560,43 @@ struct MacTerminalAIPanel: View {
         .buttonStyle(.plain)
     }
 
-    private func captureTerminalSnapshot() -> AssistantAttachment? {
+    private func captureTerminalSnapshotAsync() async -> AssistantAttachment? {
         let transcript = context.termInterface.readTranscript().trimmingCharacters(in: .whitespacesAndNewlines)
         let viewport = (context.termInterface.readViewportText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let screen = transcript.isEmpty ? viewport : transcript
         guard !screen.isEmpty else { return nil }
         let tail = String(screen.suffix(24_000))
-        let redacted = SecretRedactor.redactIfEnabled(tail)
-        let lineCount = redacted.text.components(separatedBy: .newlines).count
-        let subtitle = redacted.didRedact
-            ? String(localized: "\(lineCount) lines · redacted \(redacted.redactionCount)")
-            : String(localized: "\(lineCount) lines")
-        return AssistantAttachment(
-            kind: .terminalSnapshot,
-            name: context.displayName,
-            textContent: redacted.text,
-            subtitle: subtitle
-        )
+        let displayName = context.displayName
+        // Run the 8-pattern SecretRedactor regex pass off @MainActor so sending in SSH Copilot never stalls the UI.
+        return await Task.detached(priority: .userInitiated) {
+            let redacted = SecretRedactor.redactIfEnabled(tail)
+            let lineCount = redacted.text.components(separatedBy: .newlines).count
+            let subtitle = redacted.didRedact
+                ? String(localized: "\(lineCount) lines · redacted \(redacted.redactionCount)")
+                : String(localized: "\(lineCount) lines")
+            return AssistantAttachment(
+                kind: .terminalSnapshot,
+                name: displayName,
+                textContent: redacted.text,
+                subtitle: subtitle
+            )
+        }.value
     }
 
     private func sendPrompt(_ raw: String, explicitAttachments: [AssistantAttachment]) {
-        var attachments = explicitAttachments
         if autoAttachScreenContext,
-           !attachments.contains(where: { $0.kind == .terminalSnapshot }),
-           let snap = captureTerminalSnapshot()
+           !explicitAttachments.contains(where: { $0.kind == .terminalSnapshot })
         {
-            attachments.append(snap)
+            Task { @MainActor in
+                var attachments = explicitAttachments
+                if let snap = await captureTerminalSnapshotAsync() {
+                    attachments.append(snap)
+                }
+                session.send(raw, attachments: attachments)
+            }
+            return
         }
-        session.send(raw, attachments: attachments)
+        session.send(raw, attachments: explicitAttachments)
     }
 
     private func saveSnippet(code: String, language: String?) {

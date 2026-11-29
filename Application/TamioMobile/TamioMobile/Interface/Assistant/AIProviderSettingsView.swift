@@ -28,10 +28,10 @@ struct AIProviderSettingsView: View {
     @State private var providerPendingDelete: AIProviderConfig?
     @Namespace private var zoomNamespace
 
-    private var appleStatus: AppleIntelligenceStatus { .current }
-    private var appleReady: Bool { appleStatus == .available }
-    private var pccStatus: ApplePrivateCloudComputeStatus { .current }
-    private var pccReady: Bool { store.privateCloudComputeEnabled && pccStatus == .available }
+    private var appleStatus: AppleIntelligenceStatus { store.appleIntelligenceStatus }
+    private var appleReady: Bool { store.isAppleIntelligenceReady }
+    private var pccStatus: ApplePrivateCloudComputeStatus { store.privateCloudComputeStatus }
+    private var pccReady: Bool { store.isPrivateCloudComputeReady }
     private var effectiveSelection: AIActiveSelection {
         store.effectiveSelection(appleIntelligenceAvailable: appleReady, pccAvailable: pccReady)
     }
@@ -55,6 +55,9 @@ struct AIProviderSettingsView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("AI Providers")
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await store.refreshAppleIntelligenceAvailability()
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
