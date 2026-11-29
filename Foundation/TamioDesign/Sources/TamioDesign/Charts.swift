@@ -143,31 +143,38 @@ public struct UsageBar: View {
     }
 
     public var body: some View {
-        GeometryReader { proxy in
-            HStack(spacing: 2) {
-                ForEach(segments) { segment in
-                    let fraction = max(0, min(1, segment.fraction.isFinite ? segment.fraction : 0))
-                    let width = proxy.size.width * fraction - 2
-                    // Segments thinner than the bar is tall read as dots; leave them out.
-                    if width >= height {
-                        Capsule()
-                            .fill(
-                                LinearGradient(
-                                    colors: [segment.color.opacity(0.84), segment.color],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(width: width)
-                    }
+        let barHeight = height
+        let items = segments
+        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
+            guard size.width > 0, size.height > 0 else { return }
+            let trackRect = CGRect(origin: .zero, size: size)
+            let trackPath = Path(roundedRect: trackRect, cornerRadius: size.height * 0.5)
+            context.fill(trackPath, with: .color(.rxSurfaceSunken))
+
+            context.clip(to: trackPath)
+            var cursorX: CGFloat = 0
+            for segment in items {
+                let fraction = max(0, min(1, segment.fraction.isFinite ? segment.fraction : 0))
+                let width = size.width * fraction - 2
+                // Segments thinner than the bar is tall read as dots; leave them out.
+                if width >= barHeight {
+                    let rect = CGRect(x: cursorX, y: 0, width: width, height: size.height)
+                    let segPath = Path(roundedRect: rect, cornerRadius: size.height * 0.5)
+                    let gradient = Gradient(colors: [segment.color.opacity(0.84), segment.color])
+                    context.fill(
+                        segPath,
+                        with: .linearGradient(
+                            gradient,
+                            startPoint: CGPoint(x: rect.minX, y: rect.midY),
+                            endPoint: CGPoint(x: rect.maxX, y: rect.midY)
+                        )
+                    )
+                    cursorX += width + 2
                 }
-                Spacer(minLength: 0)
             }
         }
         .frame(height: height)
-        .background(Capsule().fill(Color.rxSurfaceSunken))
-        .clipShape(Capsule())
-        .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: segments.map(\.fraction))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: segments.map(\.fraction))
     }
 }
 
@@ -182,33 +189,35 @@ public struct SplitBar: View {
     }
 
     public var body: some View {
-        GeometryReader { proxy in
-            let total = max(parts.map { max(0, $0.value) }.reduce(0, +), 0.0001)
-            let gaps = CGFloat(max(0, parts.count - 1)) * 4
-            HStack(spacing: 4) {
-                ForEach(parts.indices, id: \.self) { index in
-                    let width = (proxy.size.width - gaps) * CGFloat(max(0, parts[index].value) / total)
-                    if width >= 2 {
-                        let radius = width < 8 ? 1 : RX.Radius.sm
-                        RoundedRectangle(cornerRadius: radius, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [parts[index].color.opacity(0.95), parts[index].color.opacity(0.78)],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5)
-                            )
-                            .frame(width: width)
-                    }
+        let items = parts
+        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
+            guard size.width > 0, size.height > 0 else { return }
+            let total = max(items.map { max(0, $0.value) }.reduce(0, +), 0.0001)
+            let gaps = CGFloat(max(0, items.count - 1)) * 4
+            let usableWidth = max(0, size.width - gaps)
+            var cursorX: CGFloat = 0
+            for part in items {
+                let width = usableWidth * CGFloat(max(0, part.value) / total)
+                if width >= 2 {
+                    let radius: CGFloat = width < 8 ? 1 : RX.Radius.sm
+                    let rect = CGRect(x: cursorX, y: 0, width: width, height: size.height)
+                    let path = Path(roundedRect: rect, cornerRadius: radius, style: .continuous)
+                    let gradient = Gradient(colors: [part.color.opacity(0.95), part.color.opacity(0.78)])
+                    context.fill(
+                        path,
+                        with: .linearGradient(
+                            gradient,
+                            startPoint: CGPoint(x: rect.midX, y: rect.minY),
+                            endPoint: CGPoint(x: rect.midX, y: rect.maxY)
+                        )
+                    )
+                    context.stroke(path, with: .color(Color.white.opacity(0.10)), lineWidth: 0.5)
+                    cursorX += width + 4
                 }
             }
         }
         .frame(height: 20)
-        .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: parts.map(\.value))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: parts.map(\.value))
     }
 }
 
@@ -270,7 +279,9 @@ public struct Sparkline: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hoveredIndex: Int?
-    @State private var livePulse = false
+    #if os(macOS)
+    @State private var hoverWidth: CGFloat = 0
+    #endif
 
     public init(
         _ values: [Double],
@@ -293,102 +304,93 @@ public struct Sparkline: View {
     }
 
     public var body: some View {
-        GeometryReader { proxy in
-            let points = makePoints(in: proxy.size)
-            ZStack {
-                if showsBaseline {
-                    Path { path in
-                        let midY = proxy.size.height * 0.5
-                        path.move(to: CGPoint(x: 0, y: midY))
-                        path.addLine(to: CGPoint(x: proxy.size.width, y: midY))
-                    }
-                    .stroke(Color.rxHairline.opacity(0.45), style: StrokeStyle(lineWidth: 0.75, dash: [3, 4]))
-                }
+        let hovered = hoveredIndex
+        let strokeColor = color
+        let showBase = showsBaseline
+        let showDot = showsLiveDot
 
-                if points.count > 1 {
-                    areaPath(points: points, height: proxy.size.height)
-                        .fill(
-                            LinearGradient(
-                                colors: [color.opacity(0.28), color.opacity(0.02)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
+        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
+            guard size.width > 0, size.height > 0 else { return }
+            let points = makePoints(in: size)
 
-                    linePath(points: points)
-                        .stroke(
-                            color,
-                            style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
-                        )
-
-                    if let idx = hoveredIndex, idx >= 0, idx < points.count {
-                        let pt = points[idx]
-                        Path { path in
-                            path.move(to: CGPoint(x: pt.x, y: 2))
-                            path.addLine(to: CGPoint(x: pt.x, y: proxy.size.height))
-                        }
-                        .stroke(color.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-
-                        Circle()
-                            .fill(color)
-                            .frame(width: 7, height: 7)
-                            .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
-                            .position(pt)
-                    } else if showsLiveDot, let last = points.last {
-                        ZStack {
-                            if !reduceMotion {
-                                Circle()
-                                    .fill(color.opacity(0.32))
-                                    .frame(width: 14, height: 14)
-                                    .scaleEffect(livePulse ? 1.35 : 0.75)
-                                    .opacity(livePulse ? 0.0 : 0.85)
-                                    .onAppear {
-                                        withAnimation(.easeOut(duration: 1.5).repeatForever(autoreverses: false)) {
-                                            livePulse = true
-                                        }
-                                    }
-                                    .onDisappear { livePulse = false }
-                            }
-                            Circle()
-                                .fill(color)
-                                .frame(width: 6, height: 6)
-                                .overlay(Circle().stroke(Color.white.opacity(0.85), lineWidth: 1))
-                        }
-                        .position(x: min(proxy.size.width - 4, last.x), y: last.y)
-                    }
-                } else if showsBaseline {
-                    // Subtle resting flat baseline before the second sample arrives.
-                    Path { path in
-                        let y = proxy.size.height - 6
-                        path.move(to: CGPoint(x: 0, y: y))
-                        path.addLine(to: CGPoint(x: proxy.size.width, y: y))
-                    }
-                    .stroke(color.opacity(0.28), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 5]))
-                }
+            if showBase {
+                var mid = Path()
+                let midY = size.height * 0.5
+                mid.move(to: CGPoint(x: 0, y: midY))
+                mid.addLine(to: CGPoint(x: size.width, y: midY))
+                context.stroke(mid, with: .color(Color.rxHairline.opacity(0.45)), style: StrokeStyle(lineWidth: 0.75, dash: [3, 4]))
             }
-            #if os(macOS)
-            .contentShape(Rectangle())
-            .onContinuousHover { phase in
-                guard onHoverIndex != nil, points.count > 1, proxy.size.width > 0 else { return }
-                switch phase {
-                case .active(let location):
-                    let clampedX = max(0, min(proxy.size.width, location.x))
-                    let rawIndex = Int(round((clampedX / proxy.size.width) * CGFloat(points.count - 1)))
-                    let safeIndex = max(0, min(points.count - 1, rawIndex))
-                    if hoveredIndex != safeIndex {
-                        hoveredIndex = safeIndex
-                        onHoverIndex?(safeIndex)
-                    }
-                case .ended:
-                    if hoveredIndex != nil {
-                        hoveredIndex = nil
-                        onHoverIndex?(nil)
-                    }
+
+            if points.count > 1 {
+                let area = areaPath(points: points, height: size.height)
+                context.fill(
+                    area,
+                    with: .linearGradient(
+                        Gradient(colors: [strokeColor.opacity(0.28), strokeColor.opacity(0.02)]),
+                        startPoint: CGPoint(x: 0, y: 0),
+                        endPoint: CGPoint(x: 0, y: size.height)
+                    )
+                )
+
+                let line = linePath(points: points)
+                context.stroke(
+                    line,
+                    with: .color(strokeColor),
+                    style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
+                )
+
+                if let idx = hovered, idx >= 0, idx < points.count {
+                    let pt = points[idx]
+                    var guide = Path()
+                    guide.move(to: CGPoint(x: pt.x, y: 2))
+                    guide.addLine(to: CGPoint(x: pt.x, y: size.height))
+                    context.stroke(guide, with: .color(strokeColor.opacity(0.45)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+
+                    let dotRect = CGRect(x: pt.x - 3.5, y: pt.y - 3.5, width: 7, height: 7)
+                    let dotPath = Path(ellipseIn: dotRect)
+                    context.fill(dotPath, with: .color(strokeColor))
+                    context.stroke(dotPath, with: .color(.white), lineWidth: 1.5)
+                } else if showDot, let last = points.last {
+                    let x = min(size.width - 4, last.x)
+                    let y = last.y
+                    let halo = Path(ellipseIn: CGRect(x: x - 5.5, y: y - 5.5, width: 11, height: 11))
+                    context.fill(halo, with: .color(strokeColor.opacity(0.24)))
+                    let dot = Path(ellipseIn: CGRect(x: x - 3, y: y - 3, width: 6, height: 6))
+                    context.fill(dot, with: .color(strokeColor))
+                    context.stroke(dot, with: .color(Color.white.opacity(0.85)), lineWidth: 1)
                 }
+            } else if showBase {
+                var resting = Path()
+                let y = size.height - 6
+                resting.move(to: CGPoint(x: 0, y: y))
+                resting.addLine(to: CGPoint(x: size.width, y: y))
+                context.stroke(resting, with: .color(strokeColor.opacity(0.28)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 5]))
             }
-            #endif
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: values)
+        #if os(macOS)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in
+            if abs(w - hoverWidth) > 1 { hoverWidth = w }
+        }
+        .contentShape(Rectangle())
+        .onContinuousHover { phase in
+            guard onHoverIndex != nil, values.count > 1, hoverWidth > 0 else { return }
+            switch phase {
+            case .active(let location):
+                let clampedX = max(0, min(hoverWidth, location.x))
+                let rawIndex = Int(round((clampedX / hoverWidth) * CGFloat(values.count - 1)))
+                let safeIndex = max(0, min(values.count - 1, rawIndex))
+                if hoveredIndex != safeIndex {
+                    hoveredIndex = safeIndex
+                    onHoverIndex?(safeIndex)
+                }
+            case .ended:
+                if hoveredIndex != nil {
+                    hoveredIndex = nil
+                    onHoverIndex?(nil)
+                }
+            }
+        }
+        #endif
         .accessibilityHidden(true)
     }
 

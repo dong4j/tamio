@@ -24,11 +24,30 @@ public struct OSLogo: View {
     }
 
     public var body: some View {
-        let release = session.status.system.releaseName
-        if let asset = Self.asset(for: release) {
+        OSLogoView(release: session.status.system.releaseName, size: size)
+    }
+
+    /// Value-driven OS logo view that does not create an extra `MonitorSession` subscription.
+    @MainActor
+    public static func view(release: String, size: CGFloat = 13) -> some View {
+        OSLogoView(release: release, size: size)
+    }
+}
+
+public struct OSLogoView: View {
+    public let release: String
+    public var size: CGFloat = 13
+
+    public init(release: String, size: CGFloat = 13) {
+        self.release = release
+        self.size = size
+    }
+
+    public var body: some View {
+        if let asset = OSLogo.asset(for: release) {
             // An image kept per asset: Image(name) looks the asset up again
             // at every layout, which the sidebar's slide does per frame.
-            Self.image(asset)
+            OSLogo.image(asset)
                 .resizable()
                 .renderingMode(.template)
                 .scaledToFit()
@@ -38,6 +57,9 @@ public struct OSLogo: View {
                 .accessibilityLabel(release)
         }
     }
+}
+
+extension OSLogo {
 
     #if canImport(AppKit)
         nonisolated(unsafe) private static var images: [String: NSImage] = [:]
