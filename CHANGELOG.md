@@ -13,6 +13,10 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+### Fixed
+- **Eliminated main-thread freezes when configuring AI providers, switching models, or chatting in macOS AI Assistant and SSH AI Copilot.** Cached Keychain API key presence and `FoundationModels` availability asynchronously off the main thread, replaced massive multi-hundred-model `Menu` dropdowns with searchable virtualized popovers, debounced composer draft persistence, moved context token estimation, terminal snapshot secret redaction, and conversation disk loading off `@MainActor`, switched file pickers to non-blocking sheet modals, and moved MCP socket writes and client config scans off the main thread.
+- **Smoothed iOS & macOS Home scrolling and reduced GPU/CPU overhead across the app.** Loaded and graded NASA Earth textures asynchronously off the main thread (downsampled to 2K on iOS), paused RealityKit 3D globe frame updates when scrolled offscreen, fixed Fleet Overview `regions` over-publishing on every server tick, removed duplicate macOS `ViewThatFits` 3D globe/chart evaluation, consolidated per-card `MonitorSession` subscriptions and replaced `GeometryReader` metric bars and sparklines with single-pass `Canvas`, cached region detection and static renewal date formatting, batched GeoIP backfills, paused hidden Settings preview timers, cached external editor lookups and SFTP directory sorting, and added bounded LRU eviction to mobile server detail caches.
+
 ## [0.4.2] - 2026-11-29
 
 ### Added
