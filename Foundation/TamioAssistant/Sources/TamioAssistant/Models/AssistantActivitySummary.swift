@@ -61,6 +61,8 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
         public let durationMs: Int
         public let output: String
         public let isError: Bool
+        /// Precomputed line count of trimmed `output` so collapsed cards never split megabyte logs per frame.
+        public let outputLineCount: Int
 
         public init(
             id: String,
@@ -86,16 +88,122 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
             self.durationMs = durationMs
             self.output = output
             self.isError = isError
+            self.outputLineCount = Self.countTrimmedOutputLines(output)
         }
 
         public var isShellCommand: Bool {
             Self.shellToolNames.contains(toolName)
         }
 
+        public var hasOutput: Bool {
+            outputLineCount > 0
+        }
+
         public var outputLines: [String] {
             let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return [] }
             return trimmed.components(separatedBy: .newlines)
+        }
+
+        /// Lazily extracts at most `maxLines` lines from trimmed `output` without allocating an array
+        /// for the remaining lines.
+        public func outputPreview(maxLines: Int = 60) -> (text: String, remainingLines: Int) {
+            guard outputLineCount > 0, let trimmed = Self.trimmedSlice(output) else {
+                return ("", 0)
+            }
+            if outputLineCount <= maxLines {
+                return (String(trimmed), 0)
+            }
+            let scalars = trimmed.unicodeScalars
+            var idx = scalars.startIndex
+            var linesSeen = 0
+            while idx < scalars.endIndex {
+                let scalar = scalars[idx]
+                if Self.isNewlineScalar(scalar) {
+                    linesSeen += 1
+                    if linesSeen >= maxLines {
+                        return (String(trimmed[..<idx]), max(0, outputLineCount - maxLines))
+                    }
+                    let next = scalars.index(after: idx)
+                    if scalar == "\r", next < scalars.endIndex, scalars[next] == "\n" {
+                        idx = scalars.index(after: next)
+                        continue
+                    }
+                }
+                idx = scalars.index(after: idx)
+            }
+            return (String(trimmed), 0)
+        }
+
+        private static func isNewlineScalar(_ scalar: UnicodeScalar) -> Bool {
+            switch scalar.value {
+            case 0x0A, 0x0B, 0x0C, 0x0D, 0x85, 0x2028, 0x2029: true
+            default: false
+            }
+        }
+
+        private static func trimmedSlice(_ raw: String) -> Substring? {
+            guard !raw.isEmpty else { return nil }
+            let scalars = raw.unicodeScalars
+            let ws = CharacterSet.whitespacesAndNewlines
+            guard let start = scalars.firstIndex(where: { !ws.contains($0) }) else { return nil }
+            var end = scalars.endIndex
+            while end > start {
+                let prev = scalars.index(before: end)
+                if !ws.contains(scalars[prev]) { break }
+                end = prev
+            }
+            return raw[start ..< end]
+        }
+
+        private static func countTrimmedOutputLines(_ raw: String) -> Int {
+            guard let slice = trimmedSlice(raw) else { return 0 }
+            let scalars = slice.unicodeScalars
+            var idx = scalars.startIndex
+            var breaks = 0
+            while idx < scalars.endIndex {
+                let scalar = scalars[idx]
+                if isNewlineScalar(scalar) {
+                    breaks += 1
+                    let next = scalars.index(after: idx)
+                    if scalar == "\r", next < scalars.endIndex, scalars[next] == "\n" {
+                        idx = scalars.index(after: next)
+                        continue
+                    }
+                }
+                idx = scalars.index(after: idx)
+            }
+            return breaks + 1
+        }
+
+        public static func == (lhs: SSHOperation, rhs: SSHOperation) -> Bool {
+            lhs.id == rhs.id
+                && lhs.status == rhs.status
+                && lhs.durationMs == rhs.durationMs
+                && lhs.outputLineCount == rhs.outputLineCount
+                && lhs.isError == rhs.isError
+                && lhs.sudo == rhs.sudo
+                && lhs.toolName == rhs.toolName
+                && lhs.title == rhs.title
+                && lhs.reason == rhs.reason
+                && lhs.command == rhs.command
+                && lhs.hosts == rhs.hosts
+                && lhs.output == rhs.output
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(id)
+            hasher.combine(toolName)
+            hasher.combine(title)
+            hasher.combine(reason)
+            hasher.combine(command)
+            hasher.combine(sudo)
+            hasher.combine(hosts)
+            hasher.combine(status)
+            hasher.combine(durationMs)
+            hasher.combine(outputLineCount)
+            hasher.combine(isError)
+            hasher.combine(output)
         }
 
         public static let shellToolNames: Set<String> = [
@@ -176,10 +284,29 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
     }
 
     public let id: String
-    public var steps: [Step]
-    public var thinkingDuration: TimeInterval
-    public var isRunning: Bool
-    public var showsSteps: Bool
+    public var steps: [Step] {
+        didSet { recomputeDerived() }
+    }
+    public var thinkingDuration: TimeInterval {
+        didSet { recomputeDerived() }
+    }
+    public var isRunning: Bool {
+        didSet { recomputeDerived() }
+    }
+    public var showsSteps: Bool {
+        didSet { recomputeDerived() }
+    }
+
+    public private(set) var toolCount: Int = 0
+    public private(set) var runningToolCount: Int = 0
+    public private(set) var failedToolCount: Int = 0
+    public private(set) var hasThoughts: Bool = false
+    /// Precomputed localized header title so `ActivitySummaryRow.body` never triggers ICU number formatting per frame.
+    public private(set) var title: String = ""
+    /// Precomputed SSH/remote shell operations so `ActivitySummaryRow.body` never parses JSON per frame.
+    public private(set) var sshOperations: [SSHOperation] = []
+    /// Precomputed structured inline steps for disclosure and SSH operation cards.
+    public private(set) var allInlineSteps: [InlineStep] = []
 
     public init(
         id: String,
@@ -193,35 +320,175 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
         self.thinkingDuration = thinkingDuration
         self.isRunning = isRunning
         self.showsSteps = showsSteps
+        recomputeDerived()
     }
 
-    public var toolCount: Int {
-        steps.reduce(0) { count, step in
-            if case .tool = step { return count + 1 }
-            return count
-        }
+    private init(
+        id: String,
+        steps: [Step],
+        thinkingDuration: TimeInterval,
+        isRunning: Bool,
+        showsSteps: Bool,
+        toolCount: Int,
+        runningToolCount: Int,
+        failedToolCount: Int,
+        hasThoughts: Bool,
+        sshOperations: [SSHOperation],
+        allInlineSteps: [InlineStep]
+    ) {
+        self.id = id
+        self.steps = steps
+        self.thinkingDuration = thinkingDuration
+        self.isRunning = isRunning
+        self.showsSteps = showsSteps
+        self.toolCount = toolCount
+        self.runningToolCount = runningToolCount
+        self.failedToolCount = failedToolCount
+        self.hasThoughts = hasThoughts
+        self.sshOperations = sshOperations
+        self.allInlineSteps = allInlineSteps
+        self.title = Self.computeTitle(
+            isRunning: isRunning,
+            runningToolCount: runningToolCount,
+            toolCount: toolCount,
+            thinkingDuration: thinkingDuration,
+            hasThoughts: hasThoughts
+        )
     }
 
-    public var runningToolCount: Int {
-        steps.reduce(0) { count, step in
-            if case .tool(_, _, let exec) = step, exec.isRunning { return count + 1 }
-            return count
-        }
-    }
-
-    public var failedToolCount: Int {
-        steps.reduce(0) { count, step in
-            if case .tool(_, _, let exec) = step,
-               exec.status == .failed || exec.status == .denied
-            {
-                return count + 1
+    /// Fast-path clone used during live streaming: reuses already-parsed tool operations
+    /// from the settled trailing summary instead of re-running JSONSerialization on every token.
+    internal func withLiveState(
+        liveThought: Step?,
+        extraThinkingDuration: TimeInterval,
+        isRunning: Bool
+    ) -> AssistantActivitySummary {
+        var nextSteps = steps
+        var nextInline = allInlineSteps
+        var nextHasThoughts = hasThoughts
+        if let liveThought {
+            nextSteps.append(liveThought)
+            if case .thought(let thoughtID, let text, _) = liveThought {
+                nextInline.append(InlineStep(id: thoughtID, kind: .thought, text: text))
+                nextHasThoughts = true
             }
-            return count
         }
+        return AssistantActivitySummary(
+            id: id,
+            steps: nextSteps,
+            thinkingDuration: thinkingDuration + extraThinkingDuration,
+            isRunning: isRunning,
+            showsSteps: showsSteps,
+            toolCount: toolCount,
+            runningToolCount: runningToolCount,
+            failedToolCount: failedToolCount,
+            hasThoughts: nextHasThoughts,
+            sshOperations: sshOperations,
+            allInlineSteps: nextInline
+        )
     }
 
-    public var hasThoughts: Bool {
-        steps.contains { if case .thought = $0 { true } else { false } }
+    private mutating func recomputeDerived() {
+        var tools = 0
+        var runningTools = 0
+        var failedTools = 0
+        var thoughts = false
+        var sshOps: [SSHOperation] = []
+        var inline: [InlineStep] = []
+        inline.reserveCapacity(steps.count)
+
+        for step in steps {
+            switch step {
+            case .thought(let stepID, let text, _):
+                thoughts = true
+                inline.append(InlineStep(id: stepID, kind: .thought, text: text))
+            case .tool(let stepID, let stepTitle, let exec):
+                tools += 1
+                if exec.isRunning { runningTools += 1 }
+                if exec.status == .failed || exec.status == .denied { failedTools += 1 }
+                let label: String
+                if let reason = exec.reason?.trimmingCharacters(in: .whitespacesAndNewlines), !reason.isEmpty {
+                    label = Self.singleLine(reason)
+                } else {
+                    label = Self.singleLine(stepTitle)
+                }
+                let operation = SSHOperation.from(id: stepID, title: stepTitle, execution: exec)
+                if operation.isShellCommand {
+                    sshOps.append(operation)
+                }
+                inline.append(InlineStep(
+                    id: stepID,
+                    kind: .call(status: exec.status, durationMs: exec.durationMs, hosts: operation.hosts),
+                    text: label,
+                    operation: operation
+                ))
+            }
+        }
+
+        toolCount = tools
+        runningToolCount = runningTools
+        failedToolCount = failedTools
+        hasThoughts = thoughts
+        sshOperations = sshOps
+        allInlineSteps = inline
+        title = Self.computeTitle(
+            isRunning: isRunning,
+            runningToolCount: runningTools,
+            toolCount: tools,
+            thinkingDuration: thinkingDuration,
+            hasThoughts: thoughts
+        )
+    }
+
+    private static func computeTitle(
+        isRunning: Bool,
+        runningToolCount: Int,
+        toolCount: Int,
+        thinkingDuration: TimeInterval,
+        hasThoughts: Bool
+    ) -> String {
+        if isRunning {
+            guard runningToolCount > 0 else { return String(localized: "Thinking…") }
+            return runningToolCount == 1
+                ? String(localized: "Executing tool…")
+                : String(localized: "Executing \(runningToolCount) tools…")
+        }
+        let rounded = Int(thinkingDuration.rounded())
+        let sec = hasThoughts ? max(1, rounded) : rounded
+        if sec <= 0 {
+            return toolCount == 1
+                ? String(localized: "Called 1 tool")
+                : String(localized: "Called \(toolCount) tools")
+        }
+        if toolCount <= 0 {
+            return sec == 1
+                ? String(localized: "Thought for 1 second")
+                : String(localized: "Thought for \(sec) seconds")
+        }
+        if sec == 1 {
+            return toolCount == 1
+                ? String(localized: "Thought for 1 second and called 1 tool")
+                : String(localized: "Thought for 1 second and called \(toolCount) tools")
+        }
+        return toolCount == 1
+            ? String(localized: "Thought for \(sec) seconds and called 1 tool")
+            : String(localized: "Thought for \(sec) seconds and called \(toolCount) tools")
+    }
+
+    public static func == (lhs: AssistantActivitySummary, rhs: AssistantActivitySummary) -> Bool {
+        lhs.id == rhs.id
+            && lhs.isRunning == rhs.isRunning
+            && lhs.showsSteps == rhs.showsSteps
+            && lhs.thinkingDuration == rhs.thinkingDuration
+            && lhs.steps == rhs.steps
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(isRunning)
+        hasher.combine(showsSteps)
+        hasher.combine(thinkingDuration)
+        hasher.combine(steps)
     }
 
     /// Whole seconds spent thinking; at least 1 once there is any thought.
@@ -255,13 +522,16 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
     }
 
     /// Flattened trailing preview of the latest active thought (FlowDown ThinkingTile tail).
+    /// Bounded to a trailing slice so multi-KB thoughts stay O(1) per frame.
     public var liveReasoningTail: String? {
         guard isRunning else { return nil }
         for step in steps.reversed() {
             if case .thought(_, let text, _) = step {
-                let flattened = Self.singleLine(text)
+                let start = text.index(text.endIndex, offsetBy: -320, limitedBy: text.startIndex) ?? text.startIndex
+                let clippedPrefix = start > text.startIndex
+                let flattened = Self.singleLine(String(text[start...]))
                 guard !flattened.isEmpty else { continue }
-                if flattened.count > 96 {
+                if clippedPrefix || flattened.count > 96 {
                     return "…" + String(flattened.suffix(96))
                 }
                 return flattened
@@ -270,73 +540,9 @@ public nonisolated struct AssistantActivitySummary: Identifiable, Hashable, Send
         return nil
     }
 
-    /// All SSH/remote shell operations recorded in this activity summary.
-    public var sshOperations: [SSHOperation] {
-        steps.compactMap { step in
-            guard case .tool(let id, let title, let exec) = step else { return nil }
-            let op = SSHOperation.from(id: id, title: title, execution: exec)
-            return op.isShellCommand ? op : nil
-        }
-    }
-
-    /// Structured steps suitable for inline disclosure or SSH operation cards,
-    /// regardless of whether global `showsSteps` is enabled.
-    public var allInlineSteps: [InlineStep] {
-        steps.map { step in
-            switch step {
-            case .thought(let id, let text, _):
-                return InlineStep(id: id, kind: .thought, text: text)
-            case .tool(let id, let title, let exec):
-                let label: String
-                if let reason = exec.reason?.trimmingCharacters(in: .whitespacesAndNewlines), !reason.isEmpty {
-                    label = Self.singleLine(reason)
-                } else {
-                    label = Self.singleLine(title)
-                }
-                let operation = SSHOperation.from(id: id, title: title, execution: exec)
-                return InlineStep(
-                    id: id,
-                    kind: .call(status: exec.status, durationMs: exec.durationMs, hosts: operation.hosts),
-                    text: label,
-                    operation: operation
-                )
-            }
-        }
-    }
-
     public var inlineSteps: [InlineStep] {
         guard showsSteps else { return [] }
         return allInlineSteps
-    }
-
-    public var title: String {
-        if isRunning {
-            let running = runningToolCount
-            guard running > 0 else { return String(localized: "Thinking…") }
-            return running == 1
-                ? String(localized: "Executing tool…")
-                : String(localized: "Executing \(running) tools…")
-        }
-        let sec = seconds
-        let tools = toolCount
-        if sec <= 0 {
-            return tools == 1
-                ? String(localized: "Called 1 tool")
-                : String(localized: "Called \(tools) tools")
-        }
-        if tools <= 0 {
-            return sec == 1
-                ? String(localized: "Thought for 1 second")
-                : String(localized: "Thought for \(sec) seconds")
-        }
-        if sec == 1 {
-            return tools == 1
-                ? String(localized: "Thought for 1 second and called 1 tool")
-                : String(localized: "Thought for 1 second and called \(tools) tools")
-        }
-        return tools == 1
-            ? String(localized: "Thought for \(sec) seconds and called 1 tool")
-            : String(localized: "Thought for \(sec) seconds and called \(tools) tools")
     }
 
     public static func singleLine(_ text: String) -> String {
@@ -351,6 +557,25 @@ public nonisolated enum AssistantTranscriptBuilder {
         public let entries: [AssistantTranscriptEntry]
         public let trailingSummary: AssistantActivitySummary?
         public let latestDay: Date?
+        public let lastNoticeID: UUID?
+
+        public init(
+            entries: [AssistantTranscriptEntry],
+            trailingSummary: AssistantActivitySummary?,
+            latestDay: Date?,
+            lastNoticeID: UUID? = nil
+        ) {
+            self.entries = entries
+            self.trailingSummary = trailingSummary
+            self.latestDay = latestDay
+            self.lastNoticeID = lastNoticeID
+        }
+    }
+
+    private struct PendingSummary {
+        let id: String
+        var steps: [AssistantActivitySummary.Step] = []
+        var thinkingDuration: TimeInterval = 0
     }
 
     private static func formatDayKey(_ date: Date) -> String {
@@ -378,6 +603,7 @@ public nonisolated enum AssistantTranscriptBuilder {
         var entries: [AssistantTranscriptEntry] = []
         entries.reserveCapacity(messages.count + 4)
         var latestDay: Date?
+        var lastNoticeID: UUID?
 
         func addDateSeparatorIfNeeded(_ date: Date) {
             if let latestDay, Calendar.current.isDate(date, inSameDayAs: latestDay) {
@@ -390,28 +616,27 @@ public nonisolated enum AssistantTranscriptBuilder {
             ))
         }
 
-        var currentSummary: AssistantActivitySummary?
+        var pendingSummary: PendingSummary?
 
         func fold(step: AssistantActivitySummary.Step, at date: Date, anchorID: String, thinkingDuration: TimeInterval = 0) {
-            if currentSummary == nil {
+            if pendingSummary == nil {
                 addDateSeparatorIfNeeded(date)
-                currentSummary = AssistantActivitySummary(
-                    id: "activity.\(anchorID)",
-                    steps: [],
-                    thinkingDuration: 0,
-                    isRunning: false,
-                    showsSteps: showsInlineSteps
-                )
+                pendingSummary = PendingSummary(id: "activity.\(anchorID)")
             }
-            currentSummary?.steps.append(step)
-            currentSummary?.thinkingDuration += thinkingDuration
+            pendingSummary?.steps.append(step)
+            pendingSummary?.thinkingDuration += thinkingDuration
         }
 
         func flushSummary(running: Bool = false) {
-            guard var finished = currentSummary else { return }
-            finished.isRunning = running
-            entries.append(.activity(finished))
-            currentSummary = nil
+            guard let finished = pendingSummary else { return }
+            entries.append(.activity(AssistantActivitySummary(
+                id: finished.id,
+                steps: finished.steps,
+                thinkingDuration: finished.thinkingDuration,
+                isRunning: running,
+                showsSteps: showsInlineSteps
+            )))
+            pendingSummary = nil
         }
 
         for msg in messages {
@@ -456,6 +681,7 @@ public nonisolated enum AssistantTranscriptBuilder {
                 )
 
             case .notice:
+                lastNoticeID = msg.id
                 guard msg.hasVisibleContent else { continue }
                 flushSummary()
                 addDateSeparatorIfNeeded(msg.timestamp)
@@ -469,7 +695,101 @@ public nonisolated enum AssistantTranscriptBuilder {
             }
         }
 
-        return SettledSnapshot(entries: entries, trailingSummary: currentSummary, latestDay: latestDay)
+        let trailing = pendingSummary.map {
+            AssistantActivitySummary(
+                id: $0.id,
+                steps: $0.steps,
+                thinkingDuration: $0.thinkingDuration,
+                isRunning: false,
+                showsSteps: showsInlineSteps
+            )
+        }
+        return SettledSnapshot(
+            entries: entries,
+            trailingSummary: trailing,
+            latestDay: latestDay,
+            lastNoticeID: lastNoticeID
+        )
+    }
+
+    /// Builds ONLY the dynamic tail entries (trailing activity + live stream) so SwiftUI
+    /// can isolate live streaming updates from the settled historical transcript.
+    public static func buildLiveTail(
+        from settled: SettledSnapshot,
+        isStreaming: Bool,
+        streamText: String,
+        streamReasoning: String,
+        streamThinkingDuration: TimeInterval,
+        activeToolStatus: String?,
+        showsInlineSteps: Bool,
+        streamingMessageID: UUID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
+        streamingTimestamp: Date? = nil
+    ) -> [AssistantTranscriptEntry] {
+        var tail: [AssistantTranscriptEntry] = []
+        var latestDay = settled.latestDay
+        let now = streamingTimestamp ?? Date()
+
+        func addDateSeparatorIfNeeded(_ date: Date) {
+            if let latestDay, Calendar.current.isDate(date, inSameDayAs: latestDay) {
+                return
+            }
+            latestDay = date
+            tail.append(.dateSeparator(
+                id: formatDayKey(date),
+                title: formatDateTitle(date)
+            ))
+        }
+
+        if isStreaming {
+            let trimmedReasoning = streamReasoning.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedProse = streamText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let liveThoughtStep: AssistantActivitySummary.Step? = trimmedReasoning.isEmpty
+                ? nil
+                : .thought(id: "thought.live", text: trimmedReasoning, duration: streamThinkingDuration)
+
+            let summaryIsRunning = trimmedProse.isEmpty
+            let activeSummary: AssistantActivitySummary?
+            if let existing = settled.trailingSummary {
+                activeSummary = existing.withLiveState(
+                    liveThought: liveThoughtStep,
+                    extraThinkingDuration: liveThoughtStep == nil ? 0 : streamThinkingDuration,
+                    isRunning: summaryIsRunning
+                )
+            } else if let liveThoughtStep {
+                addDateSeparatorIfNeeded(now)
+                activeSummary = AssistantActivitySummary(
+                    id: "activity.live",
+                    steps: [liveThoughtStep],
+                    thinkingDuration: streamThinkingDuration,
+                    isRunning: summaryIsRunning,
+                    showsSteps: showsInlineSteps
+                )
+            } else {
+                activeSummary = nil
+            }
+
+            if let activeSummary {
+                tail.append(.activity(activeSummary))
+            }
+
+            if !trimmedProse.isEmpty {
+                addDateSeparatorIfNeeded(now)
+                let liveMessage = AssistantChatMessage(
+                    id: streamingMessageID,
+                    role: .assistant,
+                    text: trimmedProse,
+                    timestamp: now
+                )
+                tail.append(.assistantMessage(liveMessage, isStreaming: true))
+            } else if activeSummary == nil {
+                let status = activeToolStatus?.trimmingCharacters(in: .whitespacesAndNewlines)
+                tail.append(.activityReporting((status?.isEmpty == false ? status! : String(localized: "Thinking…"))))
+            }
+        } else if let trailing = settled.trailingSummary {
+            tail.append(.activity(trailing))
+        }
+
+        return tail
     }
 
     /// Appends live streaming entries onto a cached `SettledSnapshot`.
@@ -481,82 +801,23 @@ public nonisolated enum AssistantTranscriptBuilder {
         streamThinkingDuration: TimeInterval,
         activeToolStatus: String?,
         showsInlineSteps: Bool,
-        streamingMessageID: UUID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+        streamingMessageID: UUID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
+        streamingTimestamp: Date? = nil
     ) -> [AssistantTranscriptEntry] {
+        let tail = buildLiveTail(
+            from: settled,
+            isStreaming: isStreaming,
+            streamText: streamText,
+            streamReasoning: streamReasoning,
+            streamThinkingDuration: streamThinkingDuration,
+            activeToolStatus: activeToolStatus,
+            showsInlineSteps: showsInlineSteps,
+            streamingMessageID: streamingMessageID,
+            streamingTimestamp: streamingTimestamp
+        )
+        guard !tail.isEmpty else { return settled.entries }
         var entries = settled.entries
-        var currentSummary = settled.trailingSummary
-        var latestDay = settled.latestDay
-
-        func addDateSeparatorIfNeeded(_ date: Date) {
-            if let latestDay, Calendar.current.isDate(date, inSameDayAs: latestDay) {
-                return
-            }
-            latestDay = date
-            entries.append(.dateSeparator(
-                id: formatDayKey(date),
-                title: formatDateTitle(date)
-            ))
-        }
-
-        func fold(step: AssistantActivitySummary.Step, at date: Date, anchorID: String, thinkingDuration: TimeInterval = 0) {
-            if currentSummary == nil {
-                addDateSeparatorIfNeeded(date)
-                currentSummary = AssistantActivitySummary(
-                    id: "activity.\(anchorID)",
-                    steps: [],
-                    thinkingDuration: 0,
-                    isRunning: false,
-                    showsSteps: showsInlineSteps
-                )
-            }
-            currentSummary?.steps.append(step)
-            currentSummary?.thinkingDuration += thinkingDuration
-        }
-
-        func flushSummary(running: Bool = false) {
-            guard var finished = currentSummary else { return }
-            finished.isRunning = running
-            entries.append(.activity(finished))
-            currentSummary = nil
-        }
-
-        if isStreaming {
-            let trimmedReasoning = streamReasoning.trimmingCharacters(in: .whitespacesAndNewlines)
-            let trimmedProse = streamText.trimmingCharacters(in: .whitespacesAndNewlines)
-
-            if !trimmedReasoning.isEmpty {
-                fold(
-                    step: .thought(
-                        id: "thought.live",
-                        text: trimmedReasoning,
-                        duration: streamThinkingDuration
-                    ),
-                    at: Date(),
-                    anchorID: "live",
-                    thinkingDuration: streamThinkingDuration
-                )
-            }
-
-            if !trimmedProse.isEmpty {
-                flushSummary(running: false)
-                addDateSeparatorIfNeeded(Date())
-                let liveMessage = AssistantChatMessage(
-                    id: streamingMessageID,
-                    role: .assistant,
-                    text: trimmedProse,
-                    timestamp: Date()
-                )
-                entries.append(.assistantMessage(liveMessage, isStreaming: true))
-            } else if currentSummary != nil {
-                flushSummary(running: true)
-            } else {
-                let status = activeToolStatus?.trimmingCharacters(in: .whitespacesAndNewlines)
-                entries.append(.activityReporting((status?.isEmpty == false ? status! : String(localized: "Thinking…"))))
-            }
-        } else {
-            flushSummary(running: false)
-        }
-
+        entries.append(contentsOf: tail)
         return entries
     }
 

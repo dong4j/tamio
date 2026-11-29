@@ -149,8 +149,15 @@ public final class ConversationSession {
     public let approvalGate = AssistantApprovalGate()
 
     public private(set) var messages: [AssistantChatMessage] {
-        didSet { messageRevision &+= 1 }
+        didSet {
+            messageRevision &+= 1
+            refreshDerivedMessageState()
+        }
     }
+    /// Cached most-recent running SSH/remote-shell operation, updated only when `messages` changes.
+    public private(set) var activeSSHOperation: AssistantActivitySummary.SSHOperation?
+    /// Cached visibility flag so panel views do not scan `messages` on every render.
+    public private(set) var hasVisibleMessages = false
     public private(set) var streamText = ""
     public private(set) var streamReasoning = ""
     public private(set) var streamThinkingDuration: TimeInterval = 0
@@ -177,6 +184,7 @@ public final class ConversationSession {
     private let remoteClient: RemoteLLMClient
     private var activeTask: Task<Void, Never>?
     private var thinkingStartInstant: ContinuousClock.Instant?
+    @ObservationIgnored private var liveStreamStartDate = Date()
     private var onDeviceSessionBox: AnyObject?
     private var onDeviceExchangeCount = 0
 
@@ -198,6 +206,7 @@ public final class ConversationSession {
         self.manager = manager
         self.remoteClient = remoteClient
         self.isLoadingMessages = isLoadingMessages
+        refreshDerivedMessageState()
     }
 
     internal func hydrateMessagesFromDisk(_ loaded: [AssistantChatMessage]) {
@@ -207,26 +216,69 @@ public final class ConversationSession {
         }
     }
 
+    private func refreshDerivedMessageState() {
+        let nextVisible = messages.contains(where: \.hasVisibleContent)
+        if hasVisibleMessages != nextVisible {
+            hasVisibleMessages = nextVisible
+        }
+        var nextActiveOp: AssistantActivitySummary.SSHOperation?
+        for msg in messages.reversed() {
+            guard msg.role == .toolCall,
+                  let exec = msg.toolExecution,
+                  exec.isRunning,
+                  AssistantActivitySummary.SSHOperation.shellToolNames.contains(exec.toolName)
+            else { continue }
+            nextActiveOp = AssistantActivitySummary.SSHOperation.from(
+                id: "tool.\(msg.id.uuidString)",
+                title: msg.text.isEmpty ? exec.toolName : msg.text,
+                execution: exec
+            )
+            break
+        }
+        if activeSSHOperation != nextActiveOp {
+            activeSSHOperation = nextActiveOp
+        }
+    }
+
     // MARK: - Transcript View Model Projection
 
-    public func transcriptEntries(showsInlineSteps: Bool) -> [AssistantTranscriptEntry] {
-        let settled: AssistantTranscriptBuilder.SettledSnapshot
+    /// Cached projection of persisted historical messages only. Never observes streaming state.
+    public func settledSnapshot(showsInlineSteps: Bool) -> AssistantTranscriptBuilder.SettledSnapshot {
+        let currentMessages = messages
         if let cached = cachedSettledSnapshot,
            cachedSettledRevision == messageRevision,
            cachedSettledShowsInlineSteps == showsInlineSteps
         {
-            settled = cached
-        } else {
-            let built = AssistantTranscriptBuilder.buildSettled(
-                messages: messages,
-                showsInlineSteps: showsInlineSteps
-            )
-            cachedSettledSnapshot = built
-            cachedSettledRevision = messageRevision
-            cachedSettledShowsInlineSteps = showsInlineSteps
-            settled = built
+            return cached
         }
+        let built = AssistantTranscriptBuilder.buildSettled(
+            messages: currentMessages,
+            showsInlineSteps: showsInlineSteps
+        )
+        cachedSettledSnapshot = built
+        cachedSettledRevision = messageRevision
+        cachedSettledShowsInlineSteps = showsInlineSteps
+        return built
+    }
 
+    /// Dynamic tail entries only (trailing activity + active stream) for isolated SwiftUI updates.
+    public func liveTailEntries(showsInlineSteps: Bool) -> [AssistantTranscriptEntry] {
+        let settled = settledSnapshot(showsInlineSteps: showsInlineSteps)
+        return AssistantTranscriptBuilder.buildLiveTail(
+            from: settled,
+            isStreaming: isStreaming,
+            streamText: streamText,
+            streamReasoning: streamReasoning,
+            streamThinkingDuration: streamThinkingDuration,
+            activeToolStatus: activeToolStatus,
+            showsInlineSteps: showsInlineSteps,
+            streamingMessageID: liveStreamMessageID,
+            streamingTimestamp: liveStreamStartDate
+        )
+    }
+
+    public func transcriptEntries(showsInlineSteps: Bool) -> [AssistantTranscriptEntry] {
+        let settled = settledSnapshot(showsInlineSteps: showsInlineSteps)
         return AssistantTranscriptBuilder.appendLive(
             to: settled,
             isStreaming: isStreaming,
@@ -235,25 +287,9 @@ public final class ConversationSession {
             streamThinkingDuration: streamThinkingDuration,
             activeToolStatus: activeToolStatus,
             showsInlineSteps: showsInlineSteps,
-            streamingMessageID: liveStreamMessageID
+            streamingMessageID: liveStreamMessageID,
+            streamingTimestamp: liveStreamStartDate
         )
-    }
-
-    /// Most recent running SSH/remote-shell operation in this conversation, if any.
-    public var activeSSHOperation: AssistantActivitySummary.SSHOperation? {
-        for msg in messages.reversed() {
-            guard msg.role == .toolCall,
-                  let exec = msg.toolExecution,
-                  exec.isRunning
-            else { continue }
-            let op = AssistantActivitySummary.SSHOperation.from(
-                id: "tool.\(msg.id.uuidString)",
-                title: msg.text.isEmpty ? exec.toolName : msg.text,
-                execution: exec
-            )
-            if op.isShellCommand { return op }
-        }
-        return nil
     }
 
     /// Recent SSH/remote-shell operations in this session (newest last) for terminal visibility.
@@ -970,25 +1006,25 @@ public final class ConversationSession {
         messages: [LLMConversationTurn],
         tools: [LLMToolSchema]
     ) async throws -> LLMResponseTurn {
-        let reasoningEmitter = BalancedEmitter(duration: 0.24, frequency: 18, adaptiveToLength: true) { [weak self] chunk in
-            Task { @MainActor [weak self] in
-                guard let self, self.isStreaming else { return }
-                self.activeToolStatus = nil
-                if self.thinkingStartInstant == nil {
-                    self.thinkingStartInstant = .now
-                }
-                self.streamReasoning += chunk
-                self.updateThinkingDuration()
+        liveStreamStartDate = Date()
+
+        let reasoningEmitter = BalancedEmitter(duration: 0.24, frequency: 16, adaptiveToLength: true) { @MainActor [weak self] chunk in
+            guard let self, self.isStreaming else { return }
+            if self.activeToolStatus != nil { self.activeToolStatus = nil }
+            if self.thinkingStartInstant == nil {
+                self.thinkingStartInstant = .now
             }
+            self.streamReasoning += chunk
+            self.updateThinkingDuration(wholeSecondsOnly: true)
         }
 
-        let textEmitter = BalancedEmitter(duration: 0.28, frequency: 24, adaptiveToLength: true) { [weak self] chunk in
-            Task { @MainActor [weak self] in
-                guard let self, self.isStreaming else { return }
-                self.activeToolStatus = nil
-                self.updateThinkingDuration()
-                self.streamText += chunk
+        let textEmitter = BalancedEmitter(duration: 0.28, frequency: 20, adaptiveToLength: true) { @MainActor [weak self] chunk in
+            guard let self, self.isStreaming else { return }
+            if self.activeToolStatus != nil { self.activeToolStatus = nil }
+            if self.thinkingStartInstant != nil {
+                _ = self.finalizeThinkingDuration()
             }
+            self.streamText += chunk
         }
 
         do {
@@ -1016,14 +1052,22 @@ public final class ConversationSession {
         }
     }
 
-    private func updateThinkingDuration() {
+    private func updateThinkingDuration(wholeSecondsOnly: Bool = false) {
         guard let start = thinkingStartInstant else { return }
         let elapsed = start.duration(to: .now)
-        streamThinkingDuration = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
+        let seconds = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
+        if wholeSecondsOnly {
+            let whole = floor(seconds)
+            if whole > floor(streamThinkingDuration) {
+                streamThinkingDuration = whole
+            }
+        } else {
+            streamThinkingDuration = seconds
+        }
     }
 
     private func finalizeThinkingDuration() -> TimeInterval {
-        updateThinkingDuration()
+        updateThinkingDuration(wholeSecondsOnly: false)
         let result = streamThinkingDuration
         thinkingStartInstant = nil
         return result

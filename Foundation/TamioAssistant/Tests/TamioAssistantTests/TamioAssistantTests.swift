@@ -453,3 +453,57 @@ private final class StubTool: AssistantTool, @unchecked Sendable {
     #expect(conv.compactedUpToMessageID == nil)
     #expect(conv.title == "Prod audit")
 }
+
+@Test func sshOperation_precomputesLineCountAndBoundedPreview() {
+    let lines = (1 ... 120).map { "line-\($0)" }.joined(separator: "\n")
+    let exec = AssistantToolExecution(
+        callID: "c-big",
+        toolName: "run_command",
+        argumentsJSON: #"{"command":"journalctl -n 120"}"#,
+        output: "\n\n" + lines + "\n\n",
+        status: .succeeded
+    )
+    let op = AssistantActivitySummary.SSHOperation.from(id: "tool.big", title: "Run Command", execution: exec)
+    #expect(op.hasOutput)
+    #expect(op.outputLineCount == 120)
+    let preview = op.outputPreview(maxLines: 60)
+    #expect(preview.remainingLines == 60)
+    #expect(preview.text.hasPrefix("line-1\n"))
+    #expect(preview.text.hasSuffix("line-60"))
+}
+
+@Test func balancedEmitter_coalescesAndPreservesOrderUnderSlowConsumer() async {
+    actor Collector {
+        var chunks: [String] = []
+        var active = 0
+        var maxConcurrent = 0
+
+        func receive(_ chunk: String) async {
+            active += 1
+            maxConcurrent = max(maxConcurrent, active)
+            try? await Task.sleep(for: .milliseconds(20))
+            chunks.append(chunk)
+            active -= 1
+        }
+
+        func snapshot() -> (joined: String, maxConcurrent: Int, count: Int) {
+            (chunks.joined(), maxConcurrent, chunks.count)
+        }
+    }
+
+    let collector = Collector()
+    let emitter = BalancedEmitter(duration: 0.12, frequency: 20, adaptiveToLength: true) { chunk in
+        await collector.receive(chunk)
+    }
+
+    for i in 0 ..< 40 {
+        await emitter.add("tok\(i) ")
+    }
+    await emitter.flushAndWait()
+
+    let result = await collector.snapshot()
+    let expected = (0 ..< 40).map { "tok\($0) " }.joined()
+    #expect(result.joined == expected)
+    #expect(result.maxConcurrent == 1)
+    #expect(result.count < 40)
+}
