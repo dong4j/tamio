@@ -65,6 +65,22 @@ public final class ServerAssistant {
     public let skillStore: ServerOpsSkillStore
     public let bridge: AssistantAgentBridge
 
+    public struct ContextUsageSnapshot: Equatable, Sendable {
+        public let usedTokens: Int
+        public let budget: Int
+        public let isCompacted: Bool
+        public let didPrune: Bool
+
+        public init(usedTokens: Int, budget: Int, isCompacted: Bool, didPrune: Bool) {
+            self.usedTokens = usedTokens
+            self.budget = budget
+            self.isCompacted = isCompacted
+            self.didPrune = didPrune
+        }
+    }
+
+    public private(set) var contextUsageCache: [UUID: ContextUsageSnapshot] = [:]
+
     /// True while the user is actively typing in iOS compact composer.
     public var isComposerActive = false
 
@@ -72,6 +88,22 @@ public final class ServerAssistant {
     private let remoteClient: RemoteLLMClient
     private var sessions: [UUID: ConversationSession] = [:]
     private let builtInMCPTools: [TamioMCPBuiltinTool]
+    @ObservationIgnored private var draftBuffer: [UUID: String] = [:]
+    @ObservationIgnored private var draftPersistTask: Task<Void, Never>?
+    @ObservationIgnored private var contextUsageFingerprints: [UUID: Int] = [:]
+    @ObservationIgnored private var contextUsageTasks: [UUID: Task<Void, Never>] = [:]
+
+    private static let activityDateFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "MM-dd HH:mm"
+        return df
+    }()
+
+    private static let memoryDateFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "MMM d"
+        return df
+    }()
 
     public init(
         providerStore: AIProviderStore? = nil,
@@ -104,11 +136,34 @@ public final class ServerAssistant {
         if let first = Self.sorted(loaded).first {
             self.conversations = Self.sorted(loaded)
             self.activeConversationID = first.id
+            if first.messageCount > 0 {
+                preloadSessionAsync(for: first.id)
+            }
         } else {
             let initial = AssistantConversation()
             self.conversations = [initial]
             self.activeConversationID = initial.id
             diskStore.saveIndex([initial])
+        }
+    }
+
+    private func preloadSessionAsync(for id: UUID) {
+        guard sessions[id] == nil else { return }
+        let expectsMessages = (conversation(id: id)?.messageCount ?? 0) > 0
+        let created = ConversationSession(
+            conversationID: id,
+            messages: [],
+            manager: self,
+            remoteClient: remoteClient,
+            isLoadingMessages: expectsMessages
+        )
+        sessions[id] = created
+        guard expectsMessages else { return }
+        let store = diskStore
+        Task { @MainActor [weak self, weak created] in
+            let msgs = await store.loadMessagesAsync(for: id)
+            guard let self, let created, self.sessions[id] === created else { return }
+            created.hydrateMessagesFromDisk(msgs)
         }
     }
 
@@ -178,13 +233,42 @@ public final class ServerAssistant {
     }
 
     public var draftText: String {
-        get { activeConversation.draftText }
+        get {
+            if let buffered = draftBuffer[activeConversationID] {
+                return buffered
+            }
+            return activeConversation.draftText
+        }
         set {
-            guard let idx = conversations.firstIndex(where: { $0.id == activeConversationID }),
-                  conversations[idx].draftText != newValue
-            else { return }
-            conversations[idx].draftText = newValue
+            let cid = activeConversationID
+            let current = draftBuffer[cid] ?? conversation(id: cid)?.draftText ?? ""
+            guard current != newValue else { return }
+            // Keep keystroke edits off the observable `conversations` array and coalesce disk
+            // writes so typing never triggers full-page SwiftUI invalidation or JSON encoding.
+            draftBuffer[cid] = newValue
+            scheduleDraftPersist(for: cid)
+        }
+    }
+
+    public func flushDraft(for conversationID: UUID? = nil) {
+        let cid = conversationID ?? activeConversationID
+        draftPersistTask?.cancel()
+        draftPersistTask = nil
+        guard let buffered = draftBuffer[cid],
+              let idx = conversations.firstIndex(where: { $0.id == cid })
+        else { return }
+        if conversations[idx].draftText != buffered {
+            conversations[idx].draftText = buffered
             diskStore.saveIndex(conversations)
+        }
+    }
+
+    private func scheduleDraftPersist(for cid: UUID) {
+        draftPersistTask?.cancel()
+        draftPersistTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled, let self else { return }
+            self.flushDraft(for: cid)
         }
     }
 
@@ -289,8 +373,8 @@ public final class ServerAssistant {
     // MARK: - Provider Resolution
 
     public func effectiveSelection(for conversationID: UUID? = nil) -> AIActiveSelection {
-        let appleReady = AppleIntelligenceStatus.current == .available
-        let pccReady = providerStore.privateCloudComputeEnabled && ApplePrivateCloudComputeStatus.current == .available
+        let appleReady = providerStore.isAppleIntelligenceReady
+        let pccReady = providerStore.isPrivateCloudComputeReady
         if let cid = conversationID ?? Optional(activeConversationID),
            let override = conversation(id: cid)?.providerSelection
         {
@@ -319,9 +403,9 @@ public final class ServerAssistant {
     public var isReadyToChat: Bool {
         switch effectiveSelection(for: activeConversationID) {
         case .appleIntelligence:
-            return AppleIntelligenceStatus.current == .available
+            return providerStore.isAppleIntelligenceReady
         case .applePrivateCloudCompute:
-            return providerStore.privateCloudComputeEnabled && ApplePrivateCloudComputeStatus.current == .available
+            return providerStore.isPrivateCloudComputeReady
         case .custom(let providerId):
             guard let config = resolvedProviderConfig(for: activeConversationID, providerId: providerId) else { return false }
             return providerStore.hasCredential(for: config) && !config.model.isEmpty
@@ -329,7 +413,7 @@ public final class ServerAssistant {
     }
 
     public var activeProviderLabel: String {
-        let appleReady = AppleIntelligenceStatus.current == .available
+        let appleReady = providerStore.isAppleIntelligenceReady
         switch effectiveSelection(for: activeConversationID) {
         case .appleIntelligence:
             return String(localized: "Apple Intelligence")
@@ -401,8 +485,9 @@ public final class ServerAssistant {
 
     public func selectConversation(_ id: UUID) {
         guard conversations.contains(where: { $0.id == id }) else { return }
+        flushDraft(for: activeConversationID)
         activeConversationID = id
-        _ = session(for: id)
+        preloadSessionAsync(for: id)
     }
 
     public func renameConversation(_ id: UUID, title: String, icon: String? = nil) {
@@ -515,18 +600,25 @@ public final class ServerAssistant {
         activeConversationID = fresh.id
 
         let newSession = session(for: fresh.id)
-        let apiKey = providerStore.apiKey(for: config.id)
-        newSession.runCompressionStream(
-            sourceTitle: source.title,
-            sourceTranscript: transcript,
-            config: config,
-            apiKey: apiKey
-        )
+        Task { @MainActor in
+            let apiKey = await providerStore.apiKeyAsync(for: config.id)
+            newSession.runCompressionStream(
+                sourceTitle: source.title,
+                sourceTranscript: transcript,
+                config: config,
+                apiKey: apiKey
+            )
+        }
     }
 
     public func deleteConversation(_ id: UUID) {
         sessions[id]?.stopGenerating()
         sessions.removeValue(forKey: id)
+        draftBuffer.removeValue(forKey: id)
+        contextUsageCache.removeValue(forKey: id)
+        contextUsageFingerprints.removeValue(forKey: id)
+        contextUsageTasks[id]?.cancel()
+        contextUsageTasks.removeValue(forKey: id)
         executingConversationIDs.remove(id)
         conversations.removeAll { $0.id == id }
         diskStore.deleteMessages(for: id)
@@ -547,6 +639,11 @@ public final class ServerAssistant {
             sess.stopGenerating()
         }
         sessions.removeAll()
+        draftBuffer.removeAll()
+        contextUsageCache.removeAll()
+        contextUsageFingerprints.removeAll()
+        for (_, task) in contextUsageTasks { task.cancel() }
+        contextUsageTasks.removeAll()
         executingConversationIDs.removeAll()
         diskStore.eraseAll()
 
@@ -621,6 +718,80 @@ public final class ServerAssistant {
         }
     }
 
+    /// Returns the most recently computed context usage snapshot in O(1) time without running
+    /// full prompt/Unicode-scalar normalization inside SwiftUI `body`.
+    public func cachedContextUsage(for conversationID: UUID) -> ContextUsageSnapshot {
+        if let hit = contextUsageCache[conversationID], hit.budget == contextTokenBudget {
+            return hit
+        }
+        let conv = conversation(id: conversationID)
+        let sess = sessionIfLoaded(for: conversationID)
+        return ContextUsageSnapshot(
+            usedTokens: sess?.lastEstimatedTokens ?? 0,
+            budget: contextTokenBudget,
+            isCompacted: conv?.compactedSummary != nil,
+            didPrune: sess?.didPruneContext ?? false
+        )
+    }
+
+    /// Recomputes `contextUsageCache[conversationID]` off `@MainActor` only when inputs change.
+    public func scheduleContextUsageRefresh(for conversationID: UUID) {
+        let conv = conversation(id: conversationID)
+        let sess = sessionIfLoaded(for: conversationID)
+        let messages = sess?.messages ?? []
+
+        var hasher = Hasher()
+        hasher.combine(sess?.messageRevision ?? 0)
+        hasher.combine(contextTokenBudget)
+        hasher.combine(conv?.compactedUpToMessageID)
+        hasher.combine(conv?.compactedSummary?.count ?? 0)
+        hasher.combine(conv?.effectiveToolsEnabled ?? true)
+        hasher.combine(conv?.effectiveMode)
+        hasher.combine(conv?.targetScope)
+        hasher.combine(conv?.pinnedSkillIDs.count ?? 0)
+        hasher.combine(enabledToolGroups.count)
+        hasher.combine(crossSessionMemoryEnabled)
+        hasher.combine(TamioStore.shared.machineGroup.machines.count)
+        let fingerprint = hasher.finalize()
+
+        if contextUsageFingerprints[conversationID] == fingerprint,
+           contextUsageCache[conversationID] != nil
+        {
+            return
+        }
+        contextUsageFingerprints[conversationID] = fingerprint
+        contextUsageTasks[conversationID]?.cancel()
+
+        let base = buildInstructions(for: conversationID, compactForOnDevice: false)
+        let tools = makeToolSet(for: conversationID).schemas
+        let budget = contextTokenBudget
+        let summary = conv?.compactedSummary
+        let boundary = conv?.compactedUpToMessageID
+
+        contextUsageTasks[conversationID] = Task { @MainActor [weak self] in
+            let prepared = await Task.detached(priority: .utility) {
+                ConversationContextBuilder.build(
+                    messages: messages,
+                    baseSystemPrompt: base,
+                    tools: tools,
+                    tokenBudget: budget,
+                    compactedSummary: summary,
+                    compactedUpToMessageID: boundary
+                )
+            }.value
+            guard !Task.isCancelled, let self else { return }
+            let snapshot = ContextUsageSnapshot(
+                usedTokens: prepared.estimatedTokens,
+                budget: budget,
+                isCompacted: prepared.didCompact,
+                didPrune: prepared.didPrune
+            )
+            if self.contextUsageCache[conversationID] != snapshot {
+                self.contextUsageCache[conversationID] = snapshot
+            }
+        }
+    }
+
     public func estimatedContextUsage(for conversationID: UUID) -> (usedTokens: Int, budget: Int, isCompacted: Bool, didPrune: Bool) {
         let conv = conversation(id: conversationID)
         let sess = session(for: conversationID)
@@ -634,7 +805,14 @@ public final class ServerAssistant {
             compactedSummary: conv?.compactedSummary,
             compactedUpToMessageID: conv?.compactedUpToMessageID
         )
-        return (prepared.estimatedTokens, contextTokenBudget, prepared.didCompact, prepared.didPrune)
+        let snapshot = ContextUsageSnapshot(
+            usedTokens: prepared.estimatedTokens,
+            budget: contextTokenBudget,
+            isCompacted: prepared.didCompact,
+            didPrune: prepared.didPrune
+        )
+        contextUsageCache[conversationID] = snapshot
+        return (snapshot.usedTokens, snapshot.budget, snapshot.isCompacted, snapshot.didPrune)
     }
 
     func updateMetadata(_ id: UUID, touchUpdatedAt: Bool = false, _ mutate: (inout AssistantConversation) -> Void) {
@@ -760,8 +938,7 @@ public final class ServerAssistant {
                     .filter { entry in entry.hosts.contains(where: { scopedIDs.contains($0) }) }
                     .suffix(5)
                 if !recentActivity.isEmpty {
-                    let df = DateFormatter()
-                    df.dateFormat = "MM-dd HH:mm"
+                    let df = Self.activityDateFormatter
                     let activityLines = recentActivity.reversed().map { entry in
                         let hosts = entry.hostNames.prefix(3).joined(separator: ", ")
                         let task = entry.task.map { " [\($0)]" } ?? ""
@@ -819,8 +996,7 @@ public final class ServerAssistant {
         let remaining = candidates.filter { !overlapsScope($0.targetScope) }
         let items = (prioritized + remaining).prefix(12)
 
-        let df = DateFormatter()
-        df.dateFormat = "MMM d"
+        let df = Self.memoryDateFormatter
         var lines = ["Recent server ops conversation summaries (background context only):"]
         for (i, item) in items.enumerated() {
             lines.append("\(i + 1). [\(df.string(from: item.updatedAt))] \(item.title): \(item.summary ?? "")")

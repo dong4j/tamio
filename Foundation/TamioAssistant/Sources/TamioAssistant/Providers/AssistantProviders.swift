@@ -15,6 +15,67 @@ import Keychain
 import Observation
 import SwiftUI
 
+// MARK: - Thread-Safe Availability Cache
+
+private final class AppleAvailabilityCache: @unchecked Sendable {
+    static let shared = AppleAvailabilityCache()
+
+    private let lock = NSLock()
+    private var appleStatus: AppleIntelligenceStatus?
+    private var appleUpdatedAt: Date?
+    private var pccStatus: ApplePrivateCloudComputeStatus?
+    private var pccUpdatedAt: Date?
+    private var appleRefreshInFlight = false
+    private var pccRefreshInFlight = false
+    private let ttl: TimeInterval = 30
+
+    func cachedApple() -> (status: AppleIntelligenceStatus?, stale: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        let stale = appleUpdatedAt.map { Date().timeIntervalSince($0) > ttl } ?? true
+        return (appleStatus, stale)
+    }
+
+    func storeApple(_ status: AppleIntelligenceStatus) {
+        lock.lock()
+        appleStatus = status
+        appleUpdatedAt = Date()
+        appleRefreshInFlight = false
+        lock.unlock()
+    }
+
+    func beginAppleRefreshIfNeeded() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !appleRefreshInFlight else { return false }
+        appleRefreshInFlight = true
+        return true
+    }
+
+    func cachedPCC() -> (status: ApplePrivateCloudComputeStatus?, stale: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        let stale = pccUpdatedAt.map { Date().timeIntervalSince($0) > ttl } ?? true
+        return (pccStatus, stale)
+    }
+
+    func storePCC(_ status: ApplePrivateCloudComputeStatus) {
+        lock.lock()
+        pccStatus = status
+        pccUpdatedAt = Date()
+        pccRefreshInFlight = false
+        lock.unlock()
+    }
+
+    func beginPCCRefreshIfNeeded() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !pccRefreshInFlight else { return false }
+        pccRefreshInFlight = true
+        return true
+    }
+}
+
 // MARK: - Apple Intelligence Availability
 
 public enum AppleIntelligenceStatus: Equatable, Sendable {
@@ -25,7 +86,57 @@ public enum AppleIntelligenceStatus: Equatable, Sendable {
     case modelNotReady
     case unavailable
 
+    /// Non-blocking read of the cached availability state. Never performs synchronous
+    /// `FoundationModels` XPC on the main thread; triggers a background refresh when stale.
     public static var current: AppleIntelligenceStatus {
+        #if canImport(FoundationModels)
+        if #available(macOS 26.0, iOS 26.0, *) {
+            let snapshot = AppleAvailabilityCache.shared.cachedApple()
+            if let status = snapshot.status {
+                if snapshot.stale {
+                    scheduleBackgroundRefresh()
+                }
+                return status
+            }
+            if Thread.isMainThread {
+                scheduleBackgroundRefresh()
+                return .unavailable
+            }
+            let live = queryLive()
+            AppleAvailabilityCache.shared.storeApple(live)
+            return live
+        }
+        #endif
+        return .requiresNewerOS
+    }
+
+    /// Probes `SystemLanguageModel.default.availability` off the main thread and updates the cache.
+    @discardableResult
+    public static func refresh() async -> AppleIntelligenceStatus {
+        #if canImport(FoundationModels)
+        if #available(macOS 26.0, iOS 26.0, *) {
+            let live = await Task.detached(priority: .utility) {
+                queryLive()
+            }.value
+            AppleAvailabilityCache.shared.storeApple(live)
+            return live
+        }
+        #endif
+        return .requiresNewerOS
+    }
+
+    private static func scheduleBackgroundRefresh() {
+        guard AppleAvailabilityCache.shared.beginAppleRefreshIfNeeded() else { return }
+        Task.detached(priority: .utility) {
+            let live = queryLive()
+            AppleAvailabilityCache.shared.storeApple(live)
+            await MainActor.run {
+                AIProviderStore.shared.applyCachedAppleStatus(live)
+            }
+        }
+    }
+
+    fileprivate static func queryLive() -> AppleIntelligenceStatus {
         #if canImport(FoundationModels)
         if #available(macOS 26.0, iOS 26.0, *) {
             switch SystemLanguageModel.default.availability {
@@ -109,7 +220,56 @@ public enum ApplePrivateCloudComputeStatus: Equatable, Sendable {
     case systemNotReady
     case unavailable
 
+    /// Non-blocking read of the cached PCC availability state.
     public static var current: ApplePrivateCloudComputeStatus {
+        #if canImport(FoundationModels) && compiler(>=6.4)
+        if #available(macOS 27.0, iOS 27.0, *) {
+            let snapshot = AppleAvailabilityCache.shared.cachedPCC()
+            if let status = snapshot.status {
+                if snapshot.stale {
+                    scheduleBackgroundRefresh()
+                }
+                return status
+            }
+            if Thread.isMainThread {
+                scheduleBackgroundRefresh()
+                return .unavailable
+            }
+            let live = queryLive()
+            AppleAvailabilityCache.shared.storePCC(live)
+            return live
+        }
+        #endif
+        return .requiresNewerOS
+    }
+
+    /// Probes `PrivateCloudComputeLanguageModel().availability` off the main thread and updates the cache.
+    @discardableResult
+    public static func refresh() async -> ApplePrivateCloudComputeStatus {
+        #if canImport(FoundationModels) && compiler(>=6.4)
+        if #available(macOS 27.0, iOS 27.0, *) {
+            let live = await Task.detached(priority: .utility) {
+                queryLive()
+            }.value
+            AppleAvailabilityCache.shared.storePCC(live)
+            return live
+        }
+        #endif
+        return .requiresNewerOS
+    }
+
+    private static func scheduleBackgroundRefresh() {
+        guard AppleAvailabilityCache.shared.beginPCCRefreshIfNeeded() else { return }
+        Task.detached(priority: .utility) {
+            let live = queryLive()
+            AppleAvailabilityCache.shared.storePCC(live)
+            await MainActor.run {
+                AIProviderStore.shared.applyCachedPCCStatus(live)
+            }
+        }
+    }
+
+    fileprivate static func queryLive() -> ApplePrivateCloudComputeStatus {
         #if canImport(FoundationModels) && compiler(>=6.4)
         if #available(macOS 27.0, iOS 27.0, *) {
             guard PrivateCloudComputeEntitlement.isGranted else {
@@ -474,10 +634,17 @@ public final class AIProviderStore {
     private static let providersStorageKey = "sb.moe.tamio.ai.providers.v1"
     private static let activeSelectionStorageKey = "sb.moe.tamio.ai.activeSelection.v1"
     private static let pccEnabledStorageKey = "sb.moe.tamio.ai.pccEnabled.v1"
+    private static let credentialHintsStorageKey = "sb.moe.tamio.ai.credentialHints.v1"
     private static let keychainService = "sb.moe.tamio.ai.apikeys"
 
     public private(set) var providers: [AIProviderConfig] = []
     public private(set) var activeSelection: AIActiveSelection = .appleIntelligence
+    /// Observable set of provider IDs known to have a non-empty API key in Keychain.
+    /// Backed by an in-memory cache + background Keychain preloading so SwiftUI `body`
+    /// never blocks `@MainActor` on `SecItemCopyMatching`.
+    public private(set) var credentialProviderIDs: Set<String> = []
+    public private(set) var appleIntelligenceStatus: AppleIntelligenceStatus = .requiresNewerOS
+    public private(set) var privateCloudComputeStatus: ApplePrivateCloudComputeStatus = .requiresNewerOS
     public var privateCloudComputeEnabled: Bool = true {
         didSet {
             defaults.set(privateCloudComputeEnabled, forKey: Self.pccEnabledStorageKey)
@@ -487,6 +654,10 @@ public final class AIProviderStore {
     private let defaults: UserDefaults
     private let keychain: Keychain
     private let session: URLSession
+    @ObservationIgnored private let keychainQueue = DispatchQueue(label: "sb.moe.tamio.ai.keychain", qos: .userInitiated)
+    @ObservationIgnored private var apiKeyCache: [String: String] = [:]
+    @ObservationIgnored private var loadedCredentialIDs: Set<String> = []
+    @ObservationIgnored private var loadingCredentialIDs: Set<String> = []
 
     public init(
         defaults: UserDefaults = .standard,
@@ -498,7 +669,42 @@ public final class AIProviderStore {
         if let storedPCC = defaults.object(forKey: Self.pccEnabledStorageKey) as? Bool {
             self.privateCloudComputeEnabled = storedPCC
         }
+        self.appleIntelligenceStatus = AppleIntelligenceStatus.current
+        self.privateCloudComputeStatus = ApplePrivateCloudComputeStatus.current
         loadFromDisk()
+        preloadCredentials(for: providers.map(\.id))
+        Task { [weak self] in
+            await self?.refreshAppleIntelligenceAvailability()
+        }
+    }
+
+    fileprivate func applyCachedAppleStatus(_ status: AppleIntelligenceStatus) {
+        if appleIntelligenceStatus != status {
+            appleIntelligenceStatus = status
+        }
+    }
+
+    fileprivate func applyCachedPCCStatus(_ status: ApplePrivateCloudComputeStatus) {
+        if privateCloudComputeStatus != status {
+            privateCloudComputeStatus = status
+        }
+    }
+
+    /// Refreshes on-device Apple Intelligence & Private Cloud Compute availability off the main thread.
+    public func refreshAppleIntelligenceAvailability() async {
+        async let apple = AppleIntelligenceStatus.refresh()
+        async let pcc = ApplePrivateCloudComputeStatus.refresh()
+        let (nextApple, nextPCC) = await (apple, pcc)
+        applyCachedAppleStatus(nextApple)
+        applyCachedPCCStatus(nextPCC)
+    }
+
+    public var isAppleIntelligenceReady: Bool {
+        appleIntelligenceStatus == .available
+    }
+
+    public var isPrivateCloudComputeReady: Bool {
+        privateCloudComputeEnabled && privateCloudComputeStatus == .available
     }
 
     public var enabledProviders: [AIProviderConfig] {
@@ -511,9 +717,9 @@ public final class AIProviderStore {
 
     public func effectiveSelection(
         appleIntelligenceAvailable: Bool,
-        pccAvailable: Bool = ApplePrivateCloudComputeStatus.current == .available
+        pccAvailable: Bool? = nil
     ) -> AIActiveSelection {
-        let pccUsable = privateCloudComputeEnabled && pccAvailable
+        let pccUsable = privateCloudComputeEnabled && (pccAvailable ?? (privateCloudComputeStatus == .available))
         switch activeSelection {
         case .custom(let id):
             if providers.contains(where: { $0.id == id && $0.isEnabled }) {
@@ -558,14 +764,114 @@ public final class AIProviderStore {
         }
     }
 
+    /// Reads the cached API key when already preloaded; falls back to Keychain only if explicitly
+    /// called before background warmup completes (never invoked from `hasCredential` / SwiftUI `body`).
     public func apiKey(for providerId: String) -> String? {
-        try? keychain.getString(providerId)
+        if loadedCredentialIDs.contains(providerId) {
+            return apiKeyCache[providerId]
+        }
+        let fetched = (try? keychain.getString(providerId))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalized = (fetched?.isEmpty == false) ? fetched : nil
+        loadedCredentialIDs.insert(providerId)
+        apiKeyCache[providerId] = normalized
+        syncCredentialPresence(for: providerId, hasKey: normalized != nil)
+        return normalized
     }
 
+    /// Non-blocking API key read executed on the serial Keychain background queue.
+    public func apiKeyAsync(for providerId: String) async -> String? {
+        if loadedCredentialIDs.contains(providerId) {
+            return apiKeyCache[providerId]
+        }
+        let service = Self.keychainService
+        let fetched: String? = await withCheckedContinuation { continuation in
+            keychainQueue.async {
+                let kc = Keychain(service: service)
+                let raw = try? kc.getString(providerId)
+                let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
+                continuation.resume(returning: (trimmed?.isEmpty == false) ? trimmed : nil)
+            }
+        }
+        loadedCredentialIDs.insert(providerId)
+        loadingCredentialIDs.remove(providerId)
+        apiKeyCache[providerId] = fetched
+        syncCredentialPresence(for: providerId, hasKey: fetched != nil)
+        return fetched
+    }
+
+    /// Pure in-memory check safe to call during SwiftUI `body` evaluation.
     public func hasCredential(for config: AIProviderConfig) -> Bool {
         if !config.kind.requiresAPIKey { return true }
-        guard let key = apiKey(for: config.id) else { return false }
-        return !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if !loadedCredentialIDs.contains(config.id) && !loadingCredentialIDs.contains(config.id) {
+            preloadCredentials(for: [config.id])
+        }
+        return credentialProviderIDs.contains(config.id)
+    }
+
+    private func preloadCredentials(for providerIDs: [String]) {
+        let missing = providerIDs.filter { !loadedCredentialIDs.contains($0) && !loadingCredentialIDs.contains($0) }
+        guard !missing.isEmpty else { return }
+        for id in missing { loadingCredentialIDs.insert(id) }
+        let service = Self.keychainService
+        keychainQueue.async { [weak self] in
+            let kc = Keychain(service: service)
+            var loaded: [String: String?] = [:]
+            for id in missing {
+                let raw = try? kc.getString(id)
+                let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
+                loaded[id] = (trimmed?.isEmpty == false) ? trimmed : nil
+            }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                var changed = false
+                for (id, key) in loaded {
+                    self.loadingCredentialIDs.remove(id)
+                    // Do not clobber a newer in-memory write that happened while preloading.
+                    if self.loadedCredentialIDs.contains(id) { continue }
+                    self.loadedCredentialIDs.insert(id)
+                    self.apiKeyCache[id] = key
+                    let present = key != nil
+                    if present {
+                        if self.credentialProviderIDs.insert(id).inserted { changed = true }
+                    } else {
+                        if self.credentialProviderIDs.remove(id) != nil { changed = true }
+                    }
+                }
+                if changed || self.defaults.object(forKey: Self.credentialHintsStorageKey) == nil {
+                    self.persistCredentialHints()
+                }
+            }
+        }
+    }
+
+    private func syncCredentialPresence(for providerId: String, hasKey: Bool) {
+        let changed: Bool
+        if hasKey {
+            changed = credentialProviderIDs.insert(providerId).inserted
+        } else {
+            changed = credentialProviderIDs.remove(providerId) != nil
+        }
+        if changed {
+            persistCredentialHints()
+        }
+    }
+
+    private func persistCredentialHints() {
+        let validIDs = Set(providers.map(\.id))
+        let hints = Array(credentialProviderIDs.intersection(validIDs)).sorted()
+        defaults.set(hints, forKey: Self.credentialHintsStorageKey)
+    }
+
+    private func writeKeychainAsync(value: String?, for providerId: String) {
+        let service = Self.keychainService
+        keychainQueue.async {
+            let kc = Keychain(service: service)
+            if let value, !value.isEmpty {
+                try? kc.set(value, key: providerId)
+            } else {
+                try? kc.remove(providerId)
+            }
+        }
     }
 
     public func addProvider(_ config: AIProviderConfig, apiKey: String?, makeActive: Bool = true) throws {
@@ -574,14 +880,22 @@ public final class AIProviderStore {
         clean.baseURL = clean.baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
         clean.model = clean.model.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if let key = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty {
-            try keychain.set(key, key: clean.id)
+        let trimmedKey = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedKey = (trimmedKey?.isEmpty == false) ? trimmedKey : nil
+        loadedCredentialIDs.insert(clean.id)
+        apiKeyCache[clean.id] = normalizedKey
+        if let normalizedKey {
+            credentialProviderIDs.insert(clean.id)
+            writeKeychainAsync(value: normalizedKey, for: clean.id)
+        } else {
+            credentialProviderIDs.remove(clean.id)
         }
         providers.append(clean)
         if makeActive {
             activeSelection = .custom(providerId: clean.id)
         }
         persist()
+        persistCredentialHints()
     }
 
     public func updateProvider(_ config: AIProviderConfig, apiKey: String?) throws {
@@ -593,26 +907,36 @@ public final class AIProviderStore {
 
         if let key = apiKey {
             let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty {
-                try? keychain.remove(clean.id)
+            let normalized: String? = trimmed.isEmpty ? nil : trimmed
+            loadedCredentialIDs.insert(clean.id)
+            apiKeyCache[clean.id] = normalized
+            if normalized != nil {
+                credentialProviderIDs.insert(clean.id)
             } else {
-                try keychain.set(trimmed, key: clean.id)
+                credentialProviderIDs.remove(clean.id)
             }
+            writeKeychainAsync(value: normalized, for: clean.id)
         }
         providers[index] = clean
         if !clean.isEnabled, activeSelection == .custom(providerId: clean.id) {
             activeSelection = enabledProviders.first.map { .custom(providerId: $0.id) } ?? .appleIntelligence
         }
         persist()
+        persistCredentialHints()
     }
 
     public func deleteProvider(id: String) {
         providers.removeAll { $0.id == id }
-        try? keychain.remove(id)
+        loadedCredentialIDs.remove(id)
+        loadingCredentialIDs.remove(id)
+        apiKeyCache.removeValue(forKey: id)
+        credentialProviderIDs.remove(id)
+        writeKeychainAsync(value: nil, for: id)
         if activeSelection == .custom(providerId: id) {
             activeSelection = enabledProviders.first.map { .custom(providerId: $0.id) } ?? .appleIntelligence
         }
         persist()
+        persistCredentialHints()
     }
 
     public func selectActive(_ selection: AIActiveSelection) {
@@ -639,7 +963,10 @@ public final class AIProviderStore {
     ) {
         if replaceExisting {
             for existing in providers {
-                try? keychain.remove(existing.id)
+                loadedCredentialIDs.remove(existing.id)
+                apiKeyCache.removeValue(forKey: existing.id)
+                credentialProviderIDs.remove(existing.id)
+                writeKeychainAsync(value: nil, for: existing.id)
             }
             providers = imported
         } else {
@@ -654,7 +981,10 @@ public final class AIProviderStore {
         for (providerID, rawKey) in apiKeys {
             let trimmed = rawKey.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty {
-                try? keychain.set(trimmed, key: providerID)
+                loadedCredentialIDs.insert(providerID)
+                apiKeyCache[providerID] = trimmed
+                credentialProviderIDs.insert(providerID)
+                writeKeychainAsync(value: trimmed, for: providerID)
             }
         }
         if let importedSelection {
@@ -670,11 +1000,17 @@ public final class AIProviderStore {
             }
         }
         persist()
+        persistCredentialHints()
     }
 
     public func fetchModels(for config: AIProviderConfig, apiKeyOverride: String? = nil) async throws -> [String] {
-        let effectiveKey = (apiKeyOverride ?? apiKey(for: config.id))?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let fetchedKey: String?
+        if let apiKeyOverride {
+            fetchedKey = apiKeyOverride
+        } else {
+            fetchedKey = await apiKeyAsync(for: config.id)
+        }
+        let effectiveKey = fetchedKey?.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard let url = AIURLBuilder.endpointURL(
             baseURL: config.baseURL,
@@ -708,8 +1044,13 @@ public final class AIProviderStore {
 
     public func testConnection(for config: AIProviderConfig, apiKeyOverride: String? = nil) async -> AIProviderTestResult {
         let start = ContinuousClock.now
-        let effectiveKey = (apiKeyOverride ?? apiKey(for: config.id))?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let fetchedKey: String?
+        if let apiKeyOverride {
+            fetchedKey = apiKeyOverride
+        } else {
+            fetchedKey = await apiKeyAsync(for: config.id)
+        }
+        let effectiveKey = fetchedKey?.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if config.kind.requiresAPIKey, (effectiveKey ?? "").isEmpty {
             return AIProviderTestResult(
@@ -851,6 +1192,12 @@ public final class AIProviderStore {
            let decoded = try? JSONDecoder().decode(AIActiveSelection.self, from: data)
         {
             activeSelection = decoded
+        }
+        if let storedHints = defaults.stringArray(forKey: Self.credentialHintsStorageKey) {
+            credentialProviderIDs = Set(storedHints)
+        } else {
+            // First launch after upgrade: optimistically seed until background Keychain warmup reconciles.
+            credentialProviderIDs = Set(providers.map(\.id))
         }
     }
 

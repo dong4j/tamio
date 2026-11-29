@@ -234,22 +234,35 @@ private final class AssistantMarkdownContentCache {
     private var order: [Key] = []
     private let limit = 160
 
-    func content(for text: String, compact: Bool, colorScheme: ColorScheme, theme: MarkdownTheme) -> MarkdownContent {
+    func cachedContent(for text: String, compact: Bool, colorScheme: ColorScheme) -> MarkdownContent? {
         let key = Key(text: text, compact: compact, isDark: colorScheme == .dark)
-        if let hit = storage[key] {
-            if let idx = order.firstIndex(of: key), idx != order.count - 1 {
-                order.remove(at: idx)
-                order.append(key)
-            }
-            return hit
+        guard let hit = storage[key] else { return nil }
+        if let idx = order.firstIndex(of: key), idx != order.count - 1 {
+            order.remove(at: idx)
+            order.append(key)
         }
-        let built = MarkdownContent(markdown: text, theme: theme, isStreaming: false)
-        storage[key] = built
+        return hit
+    }
+
+    func store(_ content: MarkdownContent, for text: String, compact: Bool, colorScheme: ColorScheme) {
+        let key = Key(text: text, compact: compact, isDark: colorScheme == .dark)
+        storage[key] = content
+        if let idx = order.firstIndex(of: key) {
+            order.remove(at: idx)
+        }
         order.append(key)
         if order.count > limit {
             let evicted = order.removeFirst()
             storage.removeValue(forKey: evicted)
         }
+    }
+
+    func content(for text: String, compact: Bool, colorScheme: ColorScheme, theme: MarkdownTheme) -> MarkdownContent {
+        if let hit = cachedContent(for: text, compact: compact, colorScheme: colorScheme) {
+            return hit
+        }
+        let built = MarkdownContent(markdown: text, theme: theme, isStreaming: false)
+        store(built, for: text, compact: compact, colorScheme: colorScheme)
         return built
     }
 }
@@ -384,6 +397,50 @@ final class AssistantMarkdownCoordinator {
             asyncParseTask?.cancel()
             asyncParseTask = nil
             parseGeneration &+= 1
+            if let hit = AssistantMarkdownContentCache.shared.cachedContent(
+                for: text,
+                compact: compact,
+                colorScheme: colorScheme
+            ) {
+                lastParsedText = text
+                lastParseResult = nil
+                lastTheme = theme
+                view.setContentImmediately(hit, theme: theme)
+                return
+            }
+            // Reuse the already-parsed AST when finishing a stream on identical text.
+            if !identityChanged, lastParsedText == text, let reused = lastParseResult {
+                let content = MarkdownContent(parserResult: reused, theme: theme)
+                AssistantMarkdownContentCache.shared.store(content, for: text, compact: compact, colorScheme: colorScheme)
+                lastTheme = theme
+                view.setContentImmediately(content, theme: theme)
+                return
+            }
+            // Offload heavy completed replies off @MainActor when uncached to avoid post-stream hitches.
+            if text.count >= Self.asyncParseThreshold, !identityChanged, lastTheme != nil {
+                let generation = parseGeneration
+                let themeCopy = theme
+                let textToParse = text
+                asyncParseTask = Task { [weak self, weak view] in
+                    let result = await Task.detached(priority: .userInitiated) {
+                        MarkdownParser().parse(textToParse)
+                    }.value
+                    guard !Task.isCancelled,
+                          let self,
+                          let view,
+                          self.parseGeneration == generation,
+                          !self.lastIsStreaming
+                    else { return }
+                    let content = MarkdownContent(parserResult: result, theme: themeCopy)
+                    AssistantMarkdownContentCache.shared.store(content, for: textToParse, compact: compact, colorScheme: colorScheme)
+                    self.lastParsedText = textToParse
+                    self.lastParseResult = result
+                    self.lastTheme = themeCopy
+                    view.setContentImmediately(content, theme: themeCopy)
+                    view.invalidateIntrinsicContentSize()
+                }
+                return
+            }
             let content = AssistantMarkdownContentCache.shared.content(
                 for: text,
                 compact: compact,

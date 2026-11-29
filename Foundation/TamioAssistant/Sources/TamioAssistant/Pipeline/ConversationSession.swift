@@ -164,6 +164,8 @@ public final class ConversationSession {
     public private(set) var pendingAgentModeReason: String?
     /// Non-nil while an in-place `AssistantRewriteAction` is streaming into a message.
     public private(set) var rewritingMessageID: UUID?
+    /// True while historical messages for this conversation are loading asynchronously from disk.
+    public private(set) var isLoadingMessages = false
 
     /// Stable message ID for the live streaming assistant prose row.
     public let liveStreamMessageID = UUID()
@@ -179,7 +181,7 @@ public final class ConversationSession {
     private var onDeviceExchangeCount = 0
 
     // Cached settled projection to avoid rescanning historical messages on every streaming token.
-    @ObservationIgnored private var messageRevision: Int = 0
+    @ObservationIgnored internal var messageRevision: Int = 0
     @ObservationIgnored private var cachedSettledRevision: Int = -1
     @ObservationIgnored private var cachedSettledShowsInlineSteps: Bool = false
     @ObservationIgnored private var cachedSettledSnapshot: AssistantTranscriptBuilder.SettledSnapshot?
@@ -188,12 +190,21 @@ public final class ConversationSession {
         conversationID: UUID,
         messages: [AssistantChatMessage],
         manager: ServerAssistant,
-        remoteClient: RemoteLLMClient = RemoteLLMClient()
+        remoteClient: RemoteLLMClient = RemoteLLMClient(),
+        isLoadingMessages: Bool = false
     ) {
         self.conversationID = conversationID
         self.messages = messages
         self.manager = manager
         self.remoteClient = remoteClient
+        self.isLoadingMessages = isLoadingMessages
+    }
+
+    internal func hydrateMessagesFromDisk(_ loaded: [AssistantChatMessage]) {
+        isLoadingMessages = false
+        if messages.isEmpty, !loaded.isEmpty {
+            messages = loaded
+        }
     }
 
     // MARK: - Transcript View Model Projection
@@ -406,7 +417,6 @@ public final class ConversationSession {
 
         let originalText = messages[index].text
         guard !originalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        let apiKey = manager.providerStore.apiKey(for: config.id)
 
         isStreaming = true
         rewritingMessageID = id
@@ -414,6 +424,7 @@ public final class ConversationSession {
 
         activeTask = Task { [weak self] in
             guard let self else { return }
+            let apiKey = await manager.providerStore.apiKeyAsync(for: config.id)
             var rewritten = ""
             do {
                 let turn = try await self.remoteClient.streamCompletion(
@@ -608,7 +619,7 @@ public final class ConversationSession {
         canContinueAfterToolLimit = false
         manager.markExecuting(conversationID, running: true)
 
-        let apiKey = manager.providerStore.apiKey(for: config.id)
+        let apiKey = await manager.providerStore.apiKeyAsync(for: config.id)
         // FlowDown `ModelToolSet`: freeze offered tools at the start of the turn.
         let toolSet = manager.makeToolSet(for: conversationID)
         let budget = manager.contextTokenBudget
@@ -624,14 +635,20 @@ public final class ConversationSession {
 
                 let baseSystem = manager.buildInstructions(for: conversationID, compactForOnDevice: false)
                 var convMeta = manager.conversation(id: conversationID)
-                var prepared = ConversationContextBuilder.build(
-                    messages: messages,
-                    baseSystemPrompt: baseSystem,
-                    tools: toolSet.schemas,
-                    tokenBudget: budget,
-                    compactedSummary: convMeta?.compactedSummary,
-                    compactedUpToMessageID: convMeta?.compactedUpToMessageID
-                )
+                let currentMessages = messages
+                let toolSchemas = toolSet.schemas
+                let initialSummary = convMeta?.compactedSummary
+                let initialBoundary = convMeta?.compactedUpToMessageID
+                var prepared = await Task.detached(priority: .userInitiated) {
+                    ConversationContextBuilder.build(
+                        messages: currentMessages,
+                        baseSystemPrompt: baseSystem,
+                        tools: toolSchemas,
+                        tokenBudget: budget,
+                        compactedSummary: initialSummary,
+                        compactedUpToMessageID: initialBoundary
+                    )
+                }.value
 
                 if !hasAutoCompactedThisTurn,
                    manager.autoCompactContextEnabled,
@@ -640,14 +657,19 @@ public final class ConversationSession {
                     hasAutoCompactedThisTurn = true
                     if await compactHistoryInPlace(config: config, apiKey: apiKey, announceNotice: true) {
                         convMeta = manager.conversation(id: conversationID)
-                        prepared = ConversationContextBuilder.build(
-                            messages: messages,
-                            baseSystemPrompt: baseSystem,
-                            tools: toolSet.schemas,
-                            tokenBudget: budget,
-                            compactedSummary: convMeta?.compactedSummary,
-                            compactedUpToMessageID: convMeta?.compactedUpToMessageID
-                        )
+                        let updatedMessages = messages
+                        let updatedSummary = convMeta?.compactedSummary
+                        let updatedBoundary = convMeta?.compactedUpToMessageID
+                        prepared = await Task.detached(priority: .userInitiated) {
+                            ConversationContextBuilder.build(
+                                messages: updatedMessages,
+                                baseSystemPrompt: baseSystem,
+                                tools: toolSchemas,
+                                tokenBudget: budget,
+                                compactedSummary: updatedSummary,
+                                compactedUpToMessageID: updatedBoundary
+                            )
+                        }.value
                     }
                 }
 
@@ -725,14 +747,19 @@ public final class ConversationSession {
                     thinkingStartInstant = nil
                     let wrapBase = manager.buildInstructions(for: conversationID, compactForOnDevice: false)
                     let wrapMeta = manager.conversation(id: conversationID)
-                    let wrapPrepared = ConversationContextBuilder.build(
-                        messages: messages,
-                        baseSystemPrompt: wrapBase,
-                        tools: [],
-                        tokenBudget: budget,
-                        compactedSummary: wrapMeta?.compactedSummary,
-                        compactedUpToMessageID: wrapMeta?.compactedUpToMessageID
-                    )
+                    let wrapMessages = messages
+                    let wrapSummary = wrapMeta?.compactedSummary
+                    let wrapBoundary = wrapMeta?.compactedUpToMessageID
+                    let wrapPrepared = await Task.detached(priority: .userInitiated) {
+                        ConversationContextBuilder.build(
+                            messages: wrapMessages,
+                            baseSystemPrompt: wrapBase,
+                            tools: [],
+                            tokenBudget: budget,
+                            compactedSummary: wrapSummary,
+                            compactedUpToMessageID: wrapBoundary
+                        )
+                    }.value
                     if let summaryTurn = try? await streamCompletionWithRetry(
                         config: config,
                         apiKey: apiKey,
@@ -1033,8 +1060,9 @@ public final class ConversationSession {
         guard let manager else { return }
         #if canImport(FoundationModels)
         if #available(macOS 26.0, iOS 26.0, *) {
-            guard AppleIntelligenceStatus.current == .available else {
-                appendMessage(AssistantChatMessage(role: .error, text: AppleIntelligenceStatus.current.localizedDescription))
+            let status = await AppleIntelligenceStatus.refresh()
+            guard status == .available else {
+                appendMessage(AssistantChatMessage(role: .error, text: status.localizedDescription))
                 return
             }
             guard let prompt = messages.last(where: { $0.role == .user })?.text else { return }
@@ -1103,7 +1131,7 @@ public final class ConversationSession {
         guard let manager else { return }
         #if canImport(FoundationModels) && compiler(>=6.4)
         if #available(macOS 27.0, iOS 27.0, *) {
-            let status = ApplePrivateCloudComputeStatus.current
+            let status = await ApplePrivateCloudComputeStatus.refresh()
             guard status == .available else {
                 appendMessage(AssistantChatMessage(role: .error, text: status.localizedDescription))
                 return
@@ -1302,10 +1330,10 @@ public final class ConversationSession {
         guard case .custom(let providerId) = manager.effectiveSelection(for: conversationID),
               let config = manager.resolvedProviderConfig(for: conversationID, providerId: providerId)
         else { return }
-        let apiKey = manager.providerStore.apiKey(for: config.id)
         activeTask?.cancel()
         activeTask = Task { [weak self] in
             guard let self else { return }
+            let apiKey = await manager.providerStore.apiKeyAsync(for: config.id)
             _ = await self.compactHistoryInPlace(config: config, apiKey: apiKey, announceNotice: true)
             self.activeTask = nil
         }

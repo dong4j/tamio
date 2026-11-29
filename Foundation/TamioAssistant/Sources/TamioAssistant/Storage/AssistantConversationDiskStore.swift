@@ -10,13 +10,17 @@
 
 import Foundation
 
-public nonisolated final class AssistantConversationDiskStore: Sendable {
+public nonisolated final class AssistantConversationDiskStore: @unchecked Sendable {
     public static let shared = AssistantConversationDiskStore()
 
     private let baseDirectory: URL
     private let conversationsDirectory: URL
     private let indexURL: URL
     private let ioQueue = DispatchQueue(label: "sb.moe.tamio.assistant.disk", qos: .utility)
+    private let searchQueue = DispatchQueue(label: "sb.moe.tamio.assistant.disk.search", qos: .utility, attributes: .concurrent)
+    private let stateLock = NSLock()
+    private var pendingIndexWork: DispatchWorkItem?
+    private var latestIndexSnapshot: [AssistantConversation]?
 
     public init(baseDirectory: URL? = nil) {
         let base: URL
@@ -49,13 +53,31 @@ public nonisolated final class AssistantConversationDiskStore: Sendable {
         }
     }
 
-    public func saveIndex(_ conversations: [AssistantConversation]) {
-        ioQueue.async { [indexURL, conversationsDirectory] in
-            try? FileManager.default.createDirectory(at: conversationsDirectory, withIntermediateDirectories: true)
+    public func saveIndex(_ conversations: [AssistantConversation], immediate: Bool = false) {
+        stateLock.lock()
+        latestIndexSnapshot = conversations
+        pendingIndexWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.stateLock.lock()
+            let snapshot = self.latestIndexSnapshot
+            self.latestIndexSnapshot = nil
+            self.pendingIndexWork = nil
+            self.stateLock.unlock()
+            guard let snapshot else { return }
+            try? FileManager.default.createDirectory(at: self.conversationsDirectory, withIntermediateDirectories: true)
             let encoder = JSONEncoder()
             encoder.dateEncodingStrategy = .iso8601
-            guard let data = try? encoder.encode(conversations) else { return }
-            try? data.write(to: indexURL, options: .atomic)
+            guard let data = try? encoder.encode(snapshot) else { return }
+            try? data.write(to: self.indexURL, options: .atomic)
+        }
+        pendingIndexWork = work
+        stateLock.unlock()
+
+        if immediate {
+            ioQueue.async(execute: work)
+        } else {
+            ioQueue.asyncAfter(deadline: .now() + .milliseconds(200), execute: work)
         }
     }
 
@@ -66,6 +88,23 @@ public nonisolated final class AssistantConversationDiskStore: Sendable {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             return (try? decoder.decode([AssistantChatMessage].self, from: data)) ?? []
+        }
+    }
+
+    /// Loads conversation messages asynchronously on the disk queue without blocking the caller thread.
+    public func loadMessagesAsync(for id: UUID) async -> [AssistantChatMessage] {
+        let url = messagesURL(for: id)
+        return await withCheckedContinuation { continuation in
+            ioQueue.async {
+                guard let data = try? Data(contentsOf: url) else {
+                    continuation.resume(returning: [])
+                    return
+                }
+                let decoder = JSONDecoder()
+                decoder.dateDecodingStrategy = .iso8601
+                let decoded = (try? decoder.decode([AssistantChatMessage].self, from: data)) ?? []
+                continuation.resume(returning: decoded)
+            }
         }
     }
 
@@ -88,6 +127,11 @@ public nonisolated final class AssistantConversationDiskStore: Sendable {
     }
 
     public func eraseAll() {
+        stateLock.lock()
+        pendingIndexWork?.cancel()
+        pendingIndexWork = nil
+        latestIndexSnapshot = nil
+        stateLock.unlock()
         ioQueue.async { [indexURL, conversationsDirectory] in
             try? FileManager.default.removeItem(at: indexURL)
             try? FileManager.default.removeItem(at: conversationsDirectory)
@@ -95,14 +139,15 @@ public nonisolated final class AssistantConversationDiskStore: Sendable {
         }
     }
 
-    /// Searches titles, previews, summaries, message prose, tool names, reasons, and hosts.
+    /// Searches titles, previews, summaries, message prose, tool names, reasons, and hosts
+    /// on a dedicated concurrent queue so searches never stall active conversation reads or writes.
     public func matchingConversationIDs(query: String, in conversations: [AssistantConversation]) async -> Set<UUID> {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !trimmed.isEmpty else { return Set(conversations.map(\.id)) }
         let tokens = trimmed.split(whereSeparator: \.isWhitespace).map(String.init)
 
         return await withCheckedContinuation { continuation in
-            ioQueue.async { [weak self] in
+            searchQueue.async { [weak self] in
                 guard let self else {
                     continuation.resume(returning: [])
                     return
