@@ -91,7 +91,22 @@ final class PaneModel: ObservableObject {
     /// Counts the times the page asked this pane to take the keyboard.
     @Published var focusRequest = 0
 
-    enum SortColumn { case name, modified, size, kind }
+    private struct EntriesCacheKey: Equatable {
+        let count: Int
+        let firstPath: String?
+        let lastPath: String?
+        let firstModified: Date?
+        let lastSize: Int64?
+        let filter: String
+        let sort: SortColumn
+        let ascending: Bool
+        let showsHidden: Bool
+    }
+
+    private var cachedEntriesKey: EntriesCacheKey?
+    private var cachedEntries: [FileEntry] = []
+
+    enum SortColumn: Equatable { case name, modified, size, kind }
 
     init(browser: FileBrowser?) {
         self.browser = browser
@@ -101,15 +116,31 @@ final class PaneModel: ObservableObject {
     func show(_ browser: FileBrowser?) {
         selection = []
         filter = ""
+        cachedEntriesKey = nil
+        cachedEntries = []
         self.browser = browser
         browser?.reload()
     }
 
     func entries(_ all: [FileEntry], showsHidden: Bool) -> [FileEntry] {
+        let key = EntriesCacheKey(
+            count: all.count,
+            firstPath: all.first?.path,
+            lastPath: all.last?.path,
+            firstModified: all.first?.modified,
+            lastSize: all.last?.size,
+            filter: filter,
+            sort: sort,
+            ascending: ascending,
+            showsHidden: showsHidden
+        )
+        if cachedEntriesKey == key {
+            return cachedEntries
+        }
         let needle = filter.trimmingCharacters(in: .whitespaces).lowercased()
         let visible = showsHidden ? all : all.filter { !$0.name.hasPrefix(".") }
         let shown = needle.isEmpty ? visible : visible.filter { $0.name.lowercased().contains(needle) }
-        return shown.sorted { lhs, rhs in
+        let sorted = shown.sorted { lhs, rhs in
             if lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
             let ordered: Bool
             switch sort {
@@ -120,6 +151,9 @@ final class PaneModel: ObservableObject {
             }
             return ascending ? ordered : !ordered
         }
+        cachedEntriesKey = key
+        cachedEntries = sorted
+        return sorted
     }
 }
 

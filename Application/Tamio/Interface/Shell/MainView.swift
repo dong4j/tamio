@@ -160,7 +160,7 @@ struct MainView: View {
                 if settingsOpened || router.route == .settings {
                     // Told directly, not through the environment: a change of
                     // environment reaches every row of every category.
-                    SettingsView(active: router.route == .settings)
+                    SettingsView(navigation: router.settingsNavigation, active: router.route == .settings)
                         .keepsSize(whileHidden: router.route != .settings)
                         .opacity(router.route == .settings ? 1 : 0)
                         .animation(router.route == .settings ? .easeOut(duration: 0.16) : nil, value: router.route == .settings)

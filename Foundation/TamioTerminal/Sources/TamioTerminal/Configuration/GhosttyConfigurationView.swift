@@ -118,7 +118,7 @@ public struct GhosttyConfigurationView: View {
                         .frame(minWidth: 440, maxWidth: .infinity, maxHeight: .infinity)
                     ConfigPreviewBeside(
                         categories: categories, navigation: navigation, model: model,
-                        visible: showPreview && previewBeside && search.isEmpty
+                        visible: active && showPreview && previewBeside && search.isEmpty
                     )
                 }
                 ConfigErrorBar(model: model)
@@ -142,9 +142,9 @@ public struct GhosttyConfigurationView: View {
             if !categories.contains(where: { $0.id == navigation.selection }) {
                 navigation.go(categories.first?.id ?? "text")
             }
-            pageState.previewAbove = showPreview && !previewBeside
+            pageState.previewAbove = active && showPreview && !previewBeside
         }
-        .onChange(of: showPreview && !previewBeside) { pageState.previewAbove = $0 }
+        .onChange(of: active && showPreview && !previewBeside) { pageState.previewAbove = $0 }
         // Settings stays in the window; a search left behind would cover the
         // category it is next opened at.
         .onChange(of: active) {

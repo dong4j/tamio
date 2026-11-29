@@ -44,12 +44,12 @@ enum ExternalRemoteEditor: String, CaseIterable, Identifiable, Sendable {
     }
 
     var isInstalled: Bool {
-        guard let bundleIdentifier else { return true }
-        return NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) != nil
+        guard bundleIdentifier != nil else { return true }
+        return ExternalEditorAvailabilityCache.shared.isInstalled(self)
     }
 
     static var installedOptions: [ExternalRemoteEditor] {
-        allCases.filter(\.isInstalled)
+        ExternalEditorAvailabilityCache.shared.installedOptions()
     }
 
     static var configured: ExternalRemoteEditor {
@@ -59,6 +59,78 @@ enum ExternalRemoteEditor: String, CaseIterable, Identifiable, Sendable {
               editor.isInstalled
         else { return .none }
         return editor
+    }
+}
+
+/// Caches LaunchServices lookups (`NSWorkspace.urlForApplication`) so SwiftUI `body`
+/// evaluations in Settings and SFTP panes never trigger synchronous IPC on every render.
+private final class ExternalEditorAvailabilityCache: @unchecked Sendable {
+    static let shared = ExternalEditorAvailabilityCache()
+
+    private let lock = NSLock()
+    private var installedMap: [ExternalRemoteEditor: Bool] = [:]
+    private var lastRefreshedAt: Date?
+    private let ttl: TimeInterval = 60
+
+    private init() {
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            self?.invalidate()
+        }
+    }
+
+    func invalidate() {
+        lock.lock()
+        lastRefreshedAt = nil
+        lock.unlock()
+    }
+
+    func isInstalled(_ editor: ExternalRemoteEditor) -> Bool {
+        guard let bundleID = editor.bundleIdentifier else { return true }
+        lock.lock()
+        if let last = lastRefreshedAt,
+           Date().timeIntervalSince(last) < ttl,
+           let cached = installedMap[editor]
+        {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+
+        let found = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) != nil
+        lock.lock()
+        installedMap[editor] = found
+        if lastRefreshedAt == nil { lastRefreshedAt = Date() }
+        lock.unlock()
+        return found
+    }
+
+    func installedOptions() -> [ExternalRemoteEditor] {
+        lock.lock()
+        if let last = lastRefreshedAt,
+           Date().timeIntervalSince(last) < ttl,
+           installedMap.count >= ExternalRemoteEditor.allCases.count - 1
+        {
+            let map = installedMap
+            lock.unlock()
+            return ExternalRemoteEditor.allCases.filter { $0 == .none || (map[$0] ?? false) }
+        }
+        lock.unlock()
+
+        var map: [ExternalRemoteEditor: Bool] = [:]
+        for editor in ExternalRemoteEditor.allCases where editor != .none {
+            if let bundleID = editor.bundleIdentifier {
+                map[editor] = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) != nil
+            }
+        }
+        lock.lock()
+        installedMap = map
+        lastRefreshedAt = Date()
+        lock.unlock()
+        return ExternalRemoteEditor.allCases.filter { $0 == .none || (map[$0] ?? false) }
     }
 }
 

@@ -15,12 +15,15 @@ import AppKit
 import SwiftUI
 
 struct SettingsView: View {
-    @EnvironmentObject var store: TamioStore
-    @ObservedObject var router = AppRouter.shared
+    /// Passed without `@ObservedObject` / `@EnvironmentObject` at the root so keeping
+    /// Settings mounted while hidden never rebuilds all 12 host section closures on
+    /// unrelated store or route updates; individual category rows subscribe to `TamioStore`.
+    let navigation: ConfigNavigation
     /// False while Settings is kept out of sight.
     var active = true
 
     var body: some View {
+        let store = TamioStore.shared
         GhosttyConfigurationView(
             embedded: true,
             // Each category's page is hosted on its own, so the rows carry the
@@ -66,12 +69,17 @@ struct SettingsView: View {
                     AcknowledgementSettings().environmentObject(store)
                 },
             ],
-            navigation: router.settingsNavigation,
+            navigation: navigation,
             active: active,
             onApplied: { size in
                 // One font size: the terminal's Font Size setting also sets the
                 // size ⌘+ and ⌘− start from.
-                if let size { store.terminalFontSize = Int(size.rounded()) }
+                if let size {
+                    let rounded = Int(size.rounded())
+                    if store.terminalFontSize != rounded {
+                        store.terminalFontSize = rounded
+                    }
+                }
             }
         )
     }
