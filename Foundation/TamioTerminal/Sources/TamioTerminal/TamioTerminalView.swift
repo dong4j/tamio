@@ -63,7 +63,7 @@ import SwiftUI
 
 /// One native terminal per SSH context. Copies of this SwiftUI value share the
 /// same view/session, preserving scrollback when a terminal moves between windows.
-public struct TamioTerminalView {
+public struct TamioTerminalView: Sendable {
     nonisolated let session: TamioTerminalSession
 
     nonisolated public init() { session = TamioTerminalSession() }

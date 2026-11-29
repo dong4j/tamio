@@ -23,7 +23,6 @@ struct TerminalPage: View {
     @StateObject private var findState = TerminalFindState()
     @ObservedObject private var floatingAI = MacTerminalAIFloatingController.shared
     @ObservedObject private var flightCoordinator = SSHFlightCoordinator.shared
-    @State private var assistant = ServerAssistant.shared
     @Environment(\.isActivePage) private var isActive
     /// The snippets panel beside the terminal, shown or hidden for every terminal.
     @AppStorage(TerminalSnippetPanel.shownKey) private var snippetsShown = false
@@ -47,18 +46,6 @@ struct TerminalPage: View {
         return min(maxDockedAIWidth, max(MacTerminalAIPanel.minWidth, CGFloat(aiPanelWidth)))
     }
 
-    /// Shows a non-intrusive live banner over the terminal while AI runs an SSH command on this host.
-    private var liveSSHOperationForTerminal: AssistantActivitySummary.SSHOperation? {
-        guard let op = assistant.activeSession.activeSSHOperation else { return nil }
-        if context.remoteType == .machine, context.machine.isNotPlaceholder() {
-            if op.hosts.isEmpty || op.hosts.contains(context.machine.name) || op.hosts.contains(String(localized: "All Hosts")) {
-                return op
-            }
-            return nil
-        }
-        return aiPanelShown || isAIPoppedOutHere ? op : nil
-    }
-
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             VStack(spacing: 0) {
@@ -66,18 +53,20 @@ struct TerminalPage: View {
                     if context.closed {
                         disconnectedBanner
                     }
-                    if let activeOp = liveSSHOperationForTerminal {
-                        TerminalLiveAIBanner(operation: activeOp) {
-                            if isAIPoppedOutHere {
-                                floatingAI.focusFloatingWindow()
-                            } else {
-                                withAnimation(.snappy(duration: 0.22)) {
-                                    aiPanelShown = true
-                                    snippetsShown = false
-                                }
+                    TerminalLiveAIBannerHost(
+                        context: context,
+                        isActive: isActive,
+                        aiPanelShown: aiPanelShown,
+                        isAIPoppedOutHere: isAIPoppedOutHere
+                    ) {
+                        if isAIPoppedOutHere {
+                            floatingAI.focusFloatingWindow()
+                        } else {
+                            withAnimation(.snappy(duration: 0.22)) {
+                                aiPanelShown = true
+                                snippetsShown = false
                             }
                         }
-                        .transition(.move(edge: .top).combined(with: .opacity))
                     }
                     ZStack(alignment: .topTrailing) {
                         surface
@@ -172,7 +161,6 @@ struct TerminalPage: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
             if abs(width - pageWidth) > 1 { pageWidth = width }
         }
-        .animation(.spring(response: 0.28, dampingFraction: 0.86), value: liveSSHOperationForTerminal?.id)
         .padding(.horizontal, RX.Space.s6)
         .padding(.top, RX.Space.s3)
         .pageChrome()
@@ -307,31 +295,71 @@ struct TerminalPage: View {
     }
 }
 
+/// Isolates live SSH operation observation to the active terminal page so inactive
+/// mounted terminals never re-evaluate when AI streams or runs tools.
+private struct TerminalLiveAIBannerHost: View {
+    @ObservedObject var context: TerminalManager.Context
+    let isActive: Bool
+    let aiPanelShown: Bool
+    let isAIPoppedOutHere: Bool
+    let onInspect: () -> Void
+
+    @State private var assistant = ServerAssistant.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var activeOperation: AssistantActivitySummary.SSHOperation? {
+        guard isActive, let op = assistant.activeSession.activeSSHOperation else { return nil }
+        if context.remoteType == .machine, context.machine.isNotPlaceholder() {
+            if op.hosts.isEmpty || op.hosts.contains(context.machine.name) || op.hosts.contains(String(localized: "All Hosts")) {
+                return op
+            }
+            return nil
+        }
+        return aiPanelShown || isAIPoppedOutHere ? op : nil
+    }
+
+    var body: some View {
+        let op = activeOperation
+        Group {
+            if let op {
+                TerminalLiveAIBanner(operation: op, onInspect: onInspect)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86), value: op?.id)
+    }
+}
+
 /// Non-intrusive live banner above the SSH terminal while AI executes a remote command.
 private struct TerminalLiveAIBanner: View {
     let operation: AssistantActivitySummary.SSHOperation
     let onInspect: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var pulse = false
 
     var body: some View {
         let bannerBackground: Color = Color.accentColor.opacity(0.12)
         return HStack(spacing: 8) {
             ZStack {
-                Circle()
-                    .fill(Color.accentColor.opacity(0.32))
-                    .frame(width: 14, height: 14)
-                    .scaleEffect(pulse ? 1.35 : 0.85)
-                    .opacity(pulse ? 0.15 : 0.85)
-                    .onAppear {
-                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
-                            pulse = true
+                if !reduceMotion && scenePhase == .active {
+                    Circle()
+                        .fill(Color.accentColor.opacity(0.32))
+                        .frame(width: 14, height: 14)
+                        .scaleEffect(pulse ? 1.35 : 0.85)
+                        .opacity(pulse ? 0.15 : 0.85)
+                        .onAppear {
+                            withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
+                                pulse = true
+                            }
                         }
-                    }
-                    .onDisappear { pulse = false }
+                        .onDisappear { pulse = false }
+                }
                 Circle()
                     .fill(Color.accentColor)
                     .frame(width: 7, height: 7)
             }
+            .frame(width: 14, height: 14)
 
             Image(systemName: "sparkles")
                 .font(.caption.weight(.semibold))

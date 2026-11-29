@@ -237,20 +237,8 @@ private struct TerminalSessionHost: View {
     @ObservedObject private var store = TamioStore.shared
     @ObservedObject private var monitors = MonitorCenter.shared
     @ObservedObject private var flightCoordinator = SSHFlightCoordinator.shared
-    @State private var assistant = ServerAssistant.shared
     @Environment(\.colorScheme) private var colorScheme
     @State private var themeRevision = 0
-
-    private var liveSSHOperationForTerminal: AssistantActivitySummary.SSHOperation? {
-        guard let op = assistant.activeSession.activeSSHOperation else { return nil }
-        if activeContext.remoteType == .machine, activeContext.machine.isNotPlaceholder() {
-            if op.hosts.isEmpty || op.hosts.contains(activeContext.machine.name) || op.hosts.contains(String(localized: "All Hosts")) {
-                return op
-            }
-            return nil
-        }
-        return showsAICopilot ? op : nil
-    }
 
     private var showsTopTabStrip: Bool {
         sizeClass == .regular && mountedTerminals.count > 1
@@ -295,12 +283,12 @@ private struct TerminalSessionHost: View {
                 lockedBanner
             }
 
-            if let activeOp = liveSSHOperationForTerminal {
-                MobileTerminalLiveAIBanner(operation: activeOp) {
-                    HapticsPreference.impact()
-                    showsAICopilot = true
-                }
-                .transition(.move(edge: .top).combined(with: .opacity))
+            MobileTerminalLiveAIBannerHost(
+                activeContext: activeContext,
+                showsAICopilot: showsAICopilot
+            ) {
+                HapticsPreference.impact()
+                showsAICopilot = true
             }
 
             ZStack(alignment: .bottom) {
@@ -870,31 +858,69 @@ private struct TerminalLiveMetricsStrip: View {
     }
 }
 
+/// Isolates live SSH operation observation so the outer mobile terminal stack does
+/// not re-evaluate on unrelated assistant updates.
+private struct MobileTerminalLiveAIBannerHost: View {
+    @ObservedObject var activeContext: TerminalContext
+    let showsAICopilot: Bool
+    let onInspect: () -> Void
+
+    @State private var assistant = ServerAssistant.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var activeOperation: AssistantActivitySummary.SSHOperation? {
+        guard let op = assistant.activeSession.activeSSHOperation else { return nil }
+        if activeContext.remoteType == .machine, activeContext.machine.isNotPlaceholder() {
+            if op.hosts.isEmpty || op.hosts.contains(activeContext.machine.name) || op.hosts.contains(String(localized: "All Hosts")) {
+                return op
+            }
+            return nil
+        }
+        return showsAICopilot ? op : nil
+    }
+
+    var body: some View {
+        let op = activeOperation
+        Group {
+            if let op {
+                MobileTerminalLiveAIBanner(operation: op, onInspect: onInspect)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86), value: op?.id)
+    }
+}
+
 /// Non-intrusive live banner above the SSH terminal while AI executes a remote command.
 private struct MobileTerminalLiveAIBanner: View {
     let operation: AssistantActivitySummary.SSHOperation
     let onInspect: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var pulse = false
 
     var body: some View {
         let bannerBg: Color = Color.accentColor.opacity(0.14)
         return HStack(spacing: 8) {
             ZStack {
-                Circle()
-                    .fill(Color.accentColor.opacity(0.32))
-                    .frame(width: 14, height: 14)
-                    .scaleEffect(pulse ? 1.35 : 0.85)
-                    .opacity(pulse ? 0.15 : 0.85)
-                    .onAppear {
-                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
-                            pulse = true
+                if !reduceMotion && scenePhase == .active {
+                    Circle()
+                        .fill(Color.accentColor.opacity(0.32))
+                        .frame(width: 14, height: 14)
+                        .scaleEffect(pulse ? 1.35 : 0.85)
+                        .opacity(pulse ? 0.15 : 0.85)
+                        .onAppear {
+                            withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
+                                pulse = true
+                            }
                         }
-                    }
-                    .onDisappear { pulse = false }
+                        .onDisappear { pulse = false }
+                }
                 Circle()
                     .fill(Color.accentColor)
                     .frame(width: 7, height: 7)
             }
+            .frame(width: 14, height: 14)
 
             Image(systemName: "sparkles")
                 .font(.caption.weight(.semibold))

@@ -31,12 +31,11 @@ struct TerminalAICopilotSheet: View {
     @State private var pendingAttachments: [AssistantAttachment] = []
     @State private var autoAttachScreenContext = true
     @State private var injectedToast: String?
-    @State private var livePulse = false
 
     private var session: ConversationSession { assistant.activeSession }
 
     private var hasContent: Bool {
-        session.messages.contains(where: \.hasVisibleContent)
+        session.hasVisibleMessages
             || session.isStreaming
             || session.approvalGate.hasPendingRequest
     }
@@ -89,11 +88,7 @@ struct TerminalAICopilotSheet: View {
                         )
                     }
 
-                    if let activeOp = session.activeSSHOperation {
-                        liveSSHOperationStrip(activeOp)
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-                        Divider()
-                    }
+                    MobileLiveSSHOperationStripHost(session: session)
 
                     UnifiedComposerView(
                         assistant: assistant,
@@ -103,10 +98,12 @@ struct TerminalAICopilotSheet: View {
                         placeholder: String(localized: "Ask AI or generate SSH command…"),
                         compact: true,
                         onAttachTerminalSnapshot: {
-                            if let snap = captureTerminalSnapshot() {
-                                pendingAttachments.append(snap)
-                            } else {
-                                flashToast(String(localized: "Terminal screen is empty"))
+                            Task { @MainActor in
+                                if let snap = await captureTerminalSnapshotAsync() {
+                                    pendingAttachments.append(snap)
+                                } else {
+                                    flashToast(String(localized: "Terminal screen is empty"))
+                                }
                             }
                         },
                         onSend: { text, attachments in
@@ -157,52 +154,6 @@ struct TerminalAICopilotSheet: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-    }
-
-    private func liveSSHOperationStrip(_ op: AssistantActivitySummary.SSHOperation) -> some View {
-        let stripBg: Color = Color.accentColor.opacity(0.08)
-        return HStack(spacing: 8) {
-            ZStack {
-                Circle()
-                    .fill(Color.accentColor.opacity(0.28))
-                    .frame(width: 14, height: 14)
-                    .scaleEffect(livePulse ? 1.35 : 0.85)
-                    .opacity(livePulse ? 0.15 : 0.85)
-                    .onAppear {
-                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
-                            livePulse = true
-                        }
-                    }
-                    .onDisappear { livePulse = false }
-                Circle()
-                    .fill(Color.accentColor)
-                    .frame(width: 7, height: 7)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 5) {
-                    Text(String(localized: "Running on SSH"))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                    if let firstHost = op.hosts.first {
-                        Text(firstHost)
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                if let cmd = op.command, !cmd.isEmpty {
-                    Text("$ \(cmd)")
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(stripBg)
     }
 
     private var contextHeaderBar: some View {
@@ -296,37 +247,56 @@ struct TerminalAICopilotSheet: View {
         .buttonStyle(.plain)
     }
 
-    private func captureTerminalSnapshot() -> AssistantAttachment? {
-        let transcript = terminal.readTranscript().trimmingCharacters(in: .whitespacesAndNewlines)
-        let viewport = (terminal.readViewportText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let screen = transcript.isEmpty ? viewport : transcript
-        guard !screen.isEmpty else { return nil }
-        let tail = String(screen.suffix(24_000))
-        let redacted = SecretRedactor.redactIfEnabled(tail)
-        if redacted.didRedact {
-            flashToast(String(localized: "Redacted \(redacted.redactionCount) secret(s) from terminal context"))
+    private func captureTerminalSnapshotAsync() async -> AssistantAttachment? {
+        let term = terminal
+        let title = terminalTitle
+        let transcript = await Task.detached(priority: .userInitiated) {
+            term.readTranscript().trimmingCharacters(in: .whitespacesAndNewlines)
+        }.value
+        let screen: String
+        if !transcript.isEmpty {
+            screen = transcript
+        } else {
+            screen = (term.readViewportText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        let lineCount = redacted.text.components(separatedBy: .newlines).count
-        let subtitle = redacted.didRedact
-            ? String(localized: "\(lineCount) lines · redacted \(redacted.redactionCount)")
-            : String(localized: "\(lineCount) lines")
-        return AssistantAttachment(
-            kind: .terminalSnapshot,
-            name: terminalTitle,
-            textContent: redacted.text,
-            subtitle: subtitle
-        )
+        guard !screen.isEmpty else { return nil }
+        let (attachment, redactionCount) = await Task.detached(priority: .userInitiated) {
+            let tail = String(screen.suffix(24_000))
+            let redacted = SecretRedactor.redactIfEnabled(tail)
+            let lineCount = redacted.text.components(separatedBy: .newlines).count
+            let subtitle = redacted.didRedact
+                ? String(localized: "\(lineCount) lines · redacted \(redacted.redactionCount)")
+                : String(localized: "\(lineCount) lines")
+            return (
+                AssistantAttachment(
+                    kind: .terminalSnapshot,
+                    name: title,
+                    textContent: redacted.text,
+                    subtitle: subtitle
+                ),
+                redacted.redactionCount
+            )
+        }.value
+        if redactionCount > 0 {
+            flashToast(String(localized: "Redacted \(redactionCount) secret(s) from terminal context"))
+        }
+        return attachment
     }
 
     private func sendPrompt(_ raw: String, explicitAttachments: [AssistantAttachment]) {
-        var attachments = explicitAttachments
         if autoAttachScreenContext,
-           !attachments.contains(where: { $0.kind == .terminalSnapshot }),
-           let snap = captureTerminalSnapshot()
+           !explicitAttachments.contains(where: { $0.kind == .terminalSnapshot })
         {
-            attachments.append(snap)
+            Task { @MainActor in
+                var attachments = explicitAttachments
+                if let snap = await captureTerminalSnapshotAsync() {
+                    attachments.append(snap)
+                }
+                session.send(raw, attachments: attachments)
+            }
+            return
         }
-        session.send(raw, attachments: attachments)
+        session.send(raw, attachments: explicitAttachments)
     }
 
     private func saveSnippet(code: String, language: String?) {
@@ -351,5 +321,71 @@ struct TerminalAICopilotSheet: View {
                 if injectedToast == message { injectedToast = nil }
             }
         }
+    }
+}
+
+private struct MobileLiveSSHOperationStripHost: View {
+    let session: ConversationSession
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var livePulse = false
+
+    var body: some View {
+        let activeOp = session.activeSSHOperation
+        Group {
+            if let op = activeOp {
+                let stripBg: Color = Color.accentColor.opacity(0.08)
+                VStack(spacing: 0) {
+                    HStack(spacing: 8) {
+                        ZStack {
+                            if !reduceMotion && scenePhase == .active {
+                                Circle()
+                                    .fill(Color.accentColor.opacity(0.28))
+                                    .frame(width: 14, height: 14)
+                                    .scaleEffect(livePulse ? 1.35 : 0.85)
+                                    .opacity(livePulse ? 0.15 : 0.85)
+                                    .onAppear {
+                                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
+                                            livePulse = true
+                                        }
+                                    }
+                                    .onDisappear { livePulse = false }
+                            }
+                            Circle()
+                                .fill(Color.accentColor)
+                                .frame(width: 7, height: 7)
+                        }
+                        .frame(width: 14, height: 14)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 5) {
+                                Text(String(localized: "Running on SSH"))
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(Color.accentColor)
+                                if let firstHost = op.hosts.first {
+                                    Text(firstHost)
+                                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            if let cmd = op.command, !cmd.isEmpty {
+                                Text("$ \(cmd)")
+                                    .font(.system(size: 11, design: .monospaced))
+                                    .foregroundStyle(.primary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(stripBg)
+                    Divider()
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86), value: activeOp?.id)
     }
 }

@@ -185,7 +185,6 @@ struct MacTerminalAIPanel: View {
     @State private var pendingAttachments: [AssistantAttachment] = []
     @State private var autoAttachScreenContext = true
     @State private var toastMessage: String?
-    @State private var livePulse = false
 
     private var session: ConversationSession { assistant.activeSession }
 
@@ -194,7 +193,7 @@ struct MacTerminalAIPanel: View {
     }
 
     private var hasContent: Bool {
-        session.messages.contains(where: \.hasVisibleContent)
+        session.hasVisibleMessages
             || session.isStreaming
             || session.approvalGate.hasPendingRequest
             || session.isLoadingMessages
@@ -213,11 +212,7 @@ struct MacTerminalAIPanel: View {
 
                 Hairline()
 
-                if let activeOp = session.activeSSHOperation {
-                    liveSSHOperationStrip(activeOp)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                    Hairline()
-                }
+                MacLiveSSHOperationStripHost(session: session)
 
                 if !hasContent {
                     emptyQuickActions
@@ -231,6 +226,7 @@ struct MacTerminalAIPanel: View {
                         bottomPadding: isCompactLayout ? 12 : 16,
                         defaultExpandSSHOperations: showSSHOperations,
                         codeActions: AssistantMarkdownCodeActions(
+                            contextID: context.id,
                             onInsertShellCommand: { cmd in
                                 context.termInterface.sendInputText(cmd)
                                 flashToast(String(localized: "Inserted into terminal"))
@@ -274,7 +270,6 @@ struct MacTerminalAIPanel: View {
                 .padding(isCompactLayout ? 10 : 14)
             }
         }
-        .animation(.spring(response: 0.28, dampingFraction: 0.86), value: session.activeSSHOperation?.id)
         .overlay(alignment: .top) {
             if let toastMessage {
                 Text(toastMessage)
@@ -457,52 +452,6 @@ struct MacTerminalAIPanel: View {
         .padding(.vertical, 7)
     }
 
-    private func liveSSHOperationStrip(_ op: AssistantActivitySummary.SSHOperation) -> some View {
-        let stripBackground: Color = Color.accentColor.opacity(0.08)
-        return HStack(spacing: 8) {
-            ZStack {
-                Circle()
-                    .fill(Color.accentColor.opacity(0.28))
-                    .frame(width: 14, height: 14)
-                    .scaleEffect(livePulse ? 1.35 : 0.85)
-                    .opacity(livePulse ? 0.15 : 0.85)
-                    .onAppear {
-                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
-                            livePulse = true
-                        }
-                    }
-                    .onDisappear { livePulse = false }
-                Circle()
-                    .fill(Color.accentColor)
-                    .frame(width: 7, height: 7)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 5) {
-                    Text(String(localized: "Running on SSH"))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                    if let firstHost = op.hosts.first {
-                        Text(firstHost)
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                if let cmd = op.command, !cmd.isEmpty {
-                    Text("$ \(cmd)")
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(.rxInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(stripBackground)
-    }
-
     private var configureProviderState: some View {
         VStack(spacing: 10) {
             Spacer()
@@ -561,14 +510,21 @@ struct MacTerminalAIPanel: View {
     }
 
     private func captureTerminalSnapshotAsync() async -> AssistantAttachment? {
-        let transcript = context.termInterface.readTranscript().trimmingCharacters(in: .whitespacesAndNewlines)
-        let viewport = (context.termInterface.readViewportText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let screen = transcript.isEmpty ? viewport : transcript
-        guard !screen.isEmpty else { return nil }
-        let tail = String(screen.suffix(24_000))
+        let termInterface = context.termInterface
         let displayName = context.displayName
-        // Run the 8-pattern SecretRedactor regex pass off @MainActor so sending in SSH Copilot never stalls the UI.
+        // Read transcript and redact off @MainActor; only query Ghostty's viewport on @MainActor if transcript is empty.
+        let transcript = await Task.detached(priority: .userInitiated) {
+            termInterface.readTranscript().trimmingCharacters(in: .whitespacesAndNewlines)
+        }.value
+        let screen: String
+        if !transcript.isEmpty {
+            screen = transcript
+        } else {
+            screen = (termInterface.readViewportText() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        guard !screen.isEmpty else { return nil }
         return await Task.detached(priority: .userInitiated) {
+            let tail = String(screen.suffix(24_000))
             let redacted = SecretRedactor.redactIfEnabled(tail)
             let lineCount = redacted.text.components(separatedBy: .newlines).count
             let subtitle = redacted.didRedact
@@ -620,6 +576,74 @@ struct MacTerminalAIPanel: View {
                 if toastMessage == message { toastMessage = nil }
             }
         }
+    }
+}
+
+// MARK: - Isolated Live SSH Strip
+
+private struct MacLiveSSHOperationStripHost: View {
+    let session: ConversationSession
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var livePulse = false
+
+    var body: some View {
+        let activeOp = session.activeSSHOperation
+        Group {
+            if let op = activeOp {
+                let stripBackground: Color = Color.accentColor.opacity(0.08)
+                VStack(spacing: 0) {
+                    HStack(spacing: 8) {
+                        ZStack {
+                            if !reduceMotion && scenePhase == .active {
+                                Circle()
+                                    .fill(Color.accentColor.opacity(0.28))
+                                    .frame(width: 14, height: 14)
+                                    .scaleEffect(livePulse ? 1.35 : 0.85)
+                                    .opacity(livePulse ? 0.15 : 0.85)
+                                    .onAppear {
+                                        withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) {
+                                            livePulse = true
+                                        }
+                                    }
+                                    .onDisappear { livePulse = false }
+                            }
+                            Circle()
+                                .fill(Color.accentColor)
+                                .frame(width: 7, height: 7)
+                        }
+                        .frame(width: 14, height: 14)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 5) {
+                                Text(String(localized: "Running on SSH"))
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(Color.accentColor)
+                                if let firstHost = op.hosts.first {
+                                    Text(firstHost)
+                                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            if let cmd = op.command, !cmd.isEmpty {
+                                Text("$ \(cmd)")
+                                    .font(.system(size: 11, design: .monospaced))
+                                    .foregroundStyle(.rxInk)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(stripBackground)
+                    Hairline()
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86), value: activeOp?.id)
     }
 }
 
