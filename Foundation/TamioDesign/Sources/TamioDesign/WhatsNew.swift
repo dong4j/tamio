@@ -79,7 +79,7 @@ public struct WhatsNewRelease: Identifiable, Sendable {
 
 public enum WhatsNewCatalog {
     public static var currentAppVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.2"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.3"
     }
 
     public static func releaseNotesURL(for version: String = currentAppVersion) -> URL {
@@ -100,6 +100,51 @@ public enum WhatsNewCatalog {
 
     public static var releases: [WhatsNewRelease] {
         [
+            WhatsNewRelease(
+                version: "0.4.3",
+                releaseNotesURL: releaseNotesURL(for: "0.4.3"),
+                features: [
+                    WhatsNewFeature(
+                        id: "responsive-ai-assistant-mac",
+                        symbol: "bolt.horizontal.circle.fill",
+                        tint: .purple,
+                        title: String(localized: "Hang-Free AI Settings & SSH Copilot"),
+                        description: String(localized: "Moved Keychain checks, FoundationModels probes, context estimation, terminal snapshot redaction, and conversation loading off the main thread, and replaced huge model menus with searchable popovers."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "responsive-ai-assistant-ios",
+                        symbol: "bolt.horizontal.circle.fill",
+                        tint: .purple,
+                        title: String(localized: "Faster, Non-Blocking AI Assistant"),
+                        description: String(localized: "Cached Apple Intelligence readiness and Keychain lookups off the main thread, debounced draft saves, and moved conversation loading and Markdown parsing to the background."),
+                        platform: .iOS
+                    ),
+                    WhatsNewFeature(
+                        id: "silky-ios-home",
+                        symbol: "gauge.with.dots.needle.67percent",
+                        tint: .blue,
+                        title: String(localized: "Silky-Smooth Home Feed & 2K 3D Globe"),
+                        description: String(localized: "Consolidated per-card live status subscriptions, switched metric bars and sparklines to single-pass Canvas, loaded 2K Earth textures off the main thread, and paused offscreen 3D globe rendering."),
+                        platform: .iOS
+                    ),
+                    WhatsNewFeature(
+                        id: "faster-macos-home-settings",
+                        symbol: "gauge.with.dots.needle.67percent",
+                        tint: .blue,
+                        title: String(localized: "Lighter Home Dashboard, Settings & SFTP"),
+                        description: String(localized: "Removed duplicate 3D globe and chart evaluation, paused offscreen globe and hidden Settings preview timers, cached external editor lookups and SFTP sorting, and moved MCP scans off the main thread."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "smarter-caches-memory",
+                        symbol: "memorychip.fill",
+                        tint: .teal,
+                        title: String(localized: "Lower CPU & Memory Footprint Across Sessions"),
+                        description: String(localized: "Cached VPS region detection and static date formatting, batched GeoIP backfills, guarded redundant status broadcasts, and added bounded LRU eviction to mobile server detail caches.")
+                    ),
+                ]
+            ),
             WhatsNewRelease(
                 version: "0.4.2",
                 releaseNotesURL: releaseNotesURL(for: "0.4.2"),

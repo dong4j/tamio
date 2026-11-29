@@ -69866,6 +69866,550 @@
           }
         }
       }
+    },
+    "Hang-Free AI Settings & SSH Copilot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hang-Free AI Settings & SSH Copilot"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 設定と SSH Copilot のフリーズを解消"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 설정 및 SSH Copilot 멈춤 현상 해소"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 设置与 SSH 助手彻底告别卡顿"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 設定與 SSH 助手徹底告別卡頓"
+          }
+        }
+      }
+    },
+    "Moved Keychain checks, FoundationModels probes, context estimation, terminal snapshot redaction, and conversation loading off the main thread, and replaced huge model menus with searchable popovers.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moved Keychain checks, FoundationModels probes, context estimation, terminal snapshot redaction, and conversation loading off the main thread, and replaced huge model menus with searchable popovers."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keychain 確認、FoundationModels 判定、コンテキスト見積り、ターミナルスナップショットの機密マスキング、会話読み込みをメインスレッドから分離し、巨大なモデルメニューを検索可能なポップオーバーに刷新しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keychain 확인, FoundationModels 감지, 컨텍스트 추정, 터미널 스냅샷 마스킹, 대화 로드를 메인 스레드에서 분리하고 방대한 모델 메뉴를 검색 가능한 팝오버로 교체했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 Keychain 校验、FoundationModels 可用性检测、上下文估算、终端快照脱敏与对话加载移出主线程，并将海量模型菜单替换为可搜索弹窗。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將 Keychain 校驗、FoundationModels 可用性偵測、上下文估算、終端快照去敏與對話載入移出主執行緒，並將海量模型選單替換為可搜尋彈窗。"
+          }
+        }
+      }
+    },
+    "Faster, Non-Blocking AI Assistant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faster, Non-Blocking AI Assistant"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "より高速でブロッキングのない AI アシスタント"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 빠르고 끊김 없는 AI 어시스턴트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更流畅的无阻塞 AI 助手"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更流暢的無阻塞 AI 助手"
+          }
+        }
+      }
+    },
+    "Cached Apple Intelligence readiness and Keychain lookups off the main thread, debounced draft saves, and moved conversation loading and Markdown parsing to the background.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached Apple Intelligence readiness and Keychain lookups off the main thread, debounced draft saves, and moved conversation loading and Markdown parsing to the background."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence の利用可否と Keychain 参照をバックグラウンドでキャッシュし、下書き保存をデバウンスして、会話読み込みと Markdown 解析をバックグラウンド化しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence 준비 상태와 Keychain 조회를 백그라운드에서 캐시하고, 초안 저장을 디바운스하며, 대화 로드와 Markdown 파싱을 백그라운드로 이동했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在后台异步缓存 Apple Intelligence 可用性与 Keychain 查询，合并草稿保存频率，并将对话加载与长文本 Markdown 解析移至后台执行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在背景非同步快取 Apple Intelligence 可用性與 Keychain 查詢，合併草稿儲存頻率，並將對話載入與長文本 Markdown 解析移至背景執行。"
+          }
+        }
+      }
+    },
+    "Silky-Smooth Home Feed & 2K 3D Globe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silky-Smooth Home Feed & 2K 3D Globe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑らかなホーム一覧と 2K 3D 地球儀"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부드러운 홈 피드 및 2K 3D 지구본"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丝滑首页列表与 2K 3D 地球"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "絲滑首頁列表與 2K 3D 地球"
+          }
+        }
+      }
+    },
+    "Consolidated per-card live status subscriptions, switched metric bars and sparklines to single-pass Canvas, loaded 2K Earth textures off the main thread, and paused offscreen 3D globe rendering.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consolidated per-card live status subscriptions, switched metric bars and sparklines to single-pass Canvas, loaded 2K Earth textures off the main thread, and paused offscreen 3D globe rendering."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードごとの状態購読を統合し、メトリクスバーとスパークラインを単一パス Canvas に切り替え、2K 地球テクスチャを非同期読み込みして画面外の 3D 描画を自動一時停止します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드별 실시간 상태 구독을 통합하고, 지표 막대와 스파크라인을 단일 패스 Canvas로 전환했으며, 2K 지구 텍스처를 백그라운드에서 로드하고 화면 밖 3D 렌더링을 일시 중지합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合并每张卡片的实时状态订阅，将指标条与折线图改为单次 Canvas 绘制，后台加载 2K 地球贴图并在滑出屏幕时自动暂停 3D 渲染。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合併每張卡片的即時狀態訂閱，將指標條與折線圖改為單次 Canvas 繪製，背景載入 2K 地球貼圖並在滑出螢幕時自動暫停 3D 算繪。"
+          }
+        }
+      }
+    },
+    "Lighter Home Dashboard, Settings & SFTP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighter Home Dashboard, Settings & SFTP"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "軽快になったホーム・設定・SFTP"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 가벼워진 홈 대시보드, 설정 및 SFTP"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更轻快的首页仪表盘、设置与 SFTP"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更輕快的首頁儀表板、設定與 SFTP"
+          }
+        }
+      }
+    },
+    "Removed duplicate 3D globe and chart evaluation, paused offscreen globe and hidden Settings preview timers, cached external editor lookups and SFTP sorting, and moved MCP scans off the main thread.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed duplicate 3D globe and chart evaluation, paused offscreen globe and hidden Settings preview timers, cached external editor lookups and SFTP sorting, and moved MCP scans off the main thread."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重複した 3D 地球儀とチャートの生成を解消し、画面外の地球儀や非表示の設定プレビュータイマーを停止、外部エディタ検出と SFTP ソートをキャッシュし、MCP スキャンもメインスレッドから分離しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중복 3D 지구본 및 차트 평가를 제거하고, 화면 밖 지구본과 숨겨진 설정 미리보기 타이머를 중지했으며, 외부 편집기 조회와 SFTP 정렬을 캐시하고 MCP 스캔을 메인 스레드에서 분리했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除重复的 3D 地球与图表实例化，暂停离屏地球与隐藏设置页预览计时器，缓存外部编辑器探测与 SFTP 排序，并将 MCP 检测移出主线程。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除重複的 3D 地球與圖表實例化，暫停離屏地球與隱藏設定頁預覽計時器，快取外部編輯器偵測與 SFTP 排序，並將 MCP 掃描移出主執行緒。"
+          }
+        }
+      }
+    },
+    "Lower CPU & Memory Footprint Across Sessions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower CPU & Memory Footprint Across Sessions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッション全体の CPU・メモリ消費を削減"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션 전반의 CPU 및 메모리 사용량 절감"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更低的跨会话 CPU 与内存占用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更低的跨工作階段 CPU 與記憶體佔用"
+          }
+        }
+      }
+    },
+    "Cached VPS region detection and static date formatting, batched GeoIP backfills, guarded redundant status broadcasts, and added bounded LRU eviction to mobile server detail caches.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached VPS region detection and static date formatting, batched GeoIP backfills, guarded redundant status broadcasts, and added bounded LRU eviction to mobile server detail caches."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPS リージョン判定と日付フォーマッターをキャッシュし、GeoIP 補完を一括化、不要な状態ブロードキャストを抑制して、モバイル詳細キャッシュに上限付き LRU 退避を導入しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VPS 지역 감지 및 날짜 포매터를 캐시하고, GeoIP 보완을 일괄 처리하며, 중복 상태 브로드캐스트를 차단하고 모바일 서버 상세 캐시에 제한된 LRU 제거를 추가했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缓存 VPS 地区识别与静态日期格式化器，合并 GeoIP 批量回填，过滤冗余状态广播，并为移动端服务器详情缓存增加有界 LRU 回收。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快取 VPS 地區識別與靜態日期格式化器，合併 GeoIP 批次補全，過濾冗餘狀態廣播，並為行動端伺服器詳情快取加入有界 LRU 回收。"
+          }
+        }
+      }
+    },
+    "Search models…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search models…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルを検索…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 검색…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索模型…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋模型…"
+          }
+        }
+      }
+    },
+    "Filter models…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter models…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルを絞り込む…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 필터…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筛选模型…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "篩選模型…"
+          }
+        }
+      }
+    },
+    "Select Model": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Model"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルを選択"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 선택"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择模型"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇模型"
+          }
+        }
+      }
+    },
+    "Browse models": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse models"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデル一覧を表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 찾아보기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览模型"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽模型"
+          }
+        }
+      }
+    },
+    "Recommended": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おすすめ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추천"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推荐"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推薦"
+          }
+        }
+      }
+    },
+    "%@ Models": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Models"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ モデル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 모델"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 模型"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 模型"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
