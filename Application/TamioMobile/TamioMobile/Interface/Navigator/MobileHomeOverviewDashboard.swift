@@ -174,8 +174,7 @@ final class MobileFleetOverviewModel: ObservableObject {
 
     private func sampleNow(throttled: Bool) {
         let now = Date()
-        if throttled, now.timeIntervalSince(lastSampledAt) < 1.2 {
-            recomputeRegions()
+        if throttled, now.timeIntervalSince(lastSampledAt) < 2.0 {
             return
         }
         lastSampledAt = now
@@ -241,7 +240,7 @@ final class MobileFleetOverviewModel: ObservableObject {
         if snapshots.count > Self.maxStoredSnapshots {
             snapshots.removeFirst(snapshots.count - Self.maxStoredSnapshots)
         }
-        if let latestUpdate {
+        if let latestUpdate, lastHeartbeatAt != latestUpdate {
             lastHeartbeatAt = latestUpdate
         }
         recomputeRegions()
@@ -259,7 +258,7 @@ final class MobileFleetOverviewModel: ObservableObject {
             counts[code] = entry
         }
 
-        regions = counts.map { code, value in
+        let nextRegions = counts.map { code, value in
             let coords = FleetRegionCatalog.coordinates(for: code)
             return FleetRegionSummary(
                 code: code,
@@ -275,6 +274,9 @@ final class MobileFleetOverviewModel: ObservableObject {
             if lhs.totalCount != rhs.totalCount { return lhs.totalCount > rhs.totalCount }
             if lhs.onlineCount != rhs.onlineCount { return lhs.onlineCount > rhs.onlineCount }
             return lhs.code < rhs.code
+        }
+        if nextRegions != regions {
+            regions = nextRegions
         }
     }
 
@@ -375,15 +377,9 @@ struct MobileHomeOverviewDashboard: View {
             .background(Color(uiColor: .secondarySystemGroupedBackground), in: shape)
             .overlay(
                 shape.strokeBorder(
-                    Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05),
+                    Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.07),
                     lineWidth: 0.5
                 )
-            )
-            .shadow(
-                color: colorScheme == .dark ? .clear : Color.black.opacity(0.03),
-                radius: 4,
-                x: 0,
-                y: 1
             )
     }
 
@@ -419,19 +415,8 @@ struct MobileHomeOverviewDashboard: View {
 
                 Spacer(minLength: 6)
 
-                TimelineView(.periodic(from: .now, by: 1.0)) { timeline in
-                    let caption: String = {
-                        guard let hb = model.lastHeartbeatAt else { return String(localized: "Waiting…") }
-                        let secs = max(0, Int(timeline.date.timeIntervalSince(hb)))
-                        return secs <= 1
-                            ? String(localized: "Updated just now")
-                            : String(localized: "Updated \(secs)s ago")
-                    }()
-                    Text(caption)
-                        .font(.system(size: 10).monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.bottom, 5)
+                MobileHeartbeatCaption(lastHeartbeatAt: model.lastHeartbeatAt)
+                    .padding(.bottom, 5)
 
                 UsageBar(fraction: ratio, color: statusTint, height: 5)
             }
@@ -961,6 +946,25 @@ struct MobileHomeOverviewDashboard: View {
                     }
                 }
             }
+        }
+    }
+}
+
+private struct MobileHeartbeatCaption: View {
+    let lastHeartbeatAt: Date?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1.0)) { timeline in
+            let caption: String = {
+                guard let hb = lastHeartbeatAt else { return String(localized: "Waiting…") }
+                let secs = max(0, Int(timeline.date.timeIntervalSince(hb)))
+                return secs <= 1
+                    ? String(localized: "Updated just now")
+                    : String(localized: "Updated \(secs)s ago")
+            }()
+            Text(caption)
+                .font(.system(size: 10).monospacedDigit())
+                .foregroundStyle(.secondary)
         }
     }
 }

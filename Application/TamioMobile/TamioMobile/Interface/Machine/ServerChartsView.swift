@@ -17,13 +17,50 @@ import TamioModule
 
 @MainActor
 final class MobileTelemetryChartsStore: ObservableObject {
+    private static let maxCachedMachines = 10
     private static var cache: [RDMachine.ID: MobileTelemetryChartsStore] = [:]
+    private static var accessOrder: [RDMachine.ID] = []
+    private static var memoryObserver: NSObjectProtocol?
 
     static func of(_ id: RDMachine.ID) -> MobileTelemetryChartsStore {
-        if let existing = cache[id] { return existing }
+        installMemoryObserverIfNeeded()
+        if let existing = cache[id] {
+            touch(id)
+            return existing
+        }
         let created = MobileTelemetryChartsStore()
         cache[id] = created
+        touch(id)
+        evictIfNeeded()
         return created
+    }
+
+    private static func touch(_ id: RDMachine.ID) {
+        if let idx = accessOrder.firstIndex(of: id) {
+            accessOrder.remove(at: idx)
+        }
+        accessOrder.append(id)
+    }
+
+    private static func evictIfNeeded() {
+        while accessOrder.count > maxCachedMachines {
+            let oldest = accessOrder.removeFirst()
+            cache.removeValue(forKey: oldest)
+        }
+    }
+
+    private static func installMemoryObserverIfNeeded() {
+        guard memoryObserver == nil else { return }
+        memoryObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in
+                cache.removeAll()
+                accessOrder.removeAll()
+            }
+        }
     }
 
     struct Sample: Identifiable, Equatable {

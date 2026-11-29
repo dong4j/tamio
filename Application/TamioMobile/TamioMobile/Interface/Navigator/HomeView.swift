@@ -205,6 +205,7 @@ struct HomeView: View {
                                 MobileServerListTableCard(
                                     machines: machines,
                                     live: live,
+                                    redacted: store.machineRedacted,
                                     selectedMachine: sideBySide ? selectedMachine : nil,
                                     isWide: sizeClass == .regular,
                                     zoomNamespace: zoomNamespace,
@@ -219,6 +220,9 @@ struct HomeView: View {
                                                 machine: machine,
                                                 session: live.session(for: machine.id),
                                                 liveEnabled: live.isEnabled,
+                                                redacted: store.machineRedacted,
+                                                showServerNotes: store.showServerNotes,
+                                                showRenewalReminder: store.showRenewalReminder,
                                                 isSelected: sideBySide && selectedMachine == machine.id,
                                                 onOpenDetail: { selectedMachine = machine.id }
                                             )
@@ -228,6 +232,7 @@ struct HomeView: View {
                                                 machine: machine,
                                                 session: live.session(for: machine.id),
                                                 liveEnabled: live.isEnabled,
+                                                redacted: store.machineRedacted,
                                                 isSelected: sideBySide && selectedMachine == machine.id,
                                                 onOpenDetail: { selectedMachine = machine.id }
                                             )
@@ -237,6 +242,7 @@ struct HomeView: View {
                                                 machine: machine,
                                                 session: live.session(for: machine.id),
                                                 liveEnabled: live.isEnabled,
+                                                redacted: store.machineRedacted,
                                                 isSelected: sideBySide && selectedMachine == machine.id,
                                                 onOpenDetail: { selectedMachine = machine.id }
                                             )
@@ -439,11 +445,12 @@ private struct ServerStatusCard: View {
     let machine: RDMachine
     let session: MonitorSession?
     let liveEnabled: Bool
+    let redacted: RDMachine.RedactedLevel
+    let showServerNotes: Bool
+    let showRenewalReminder: Bool
     let isSelected: Bool
     let onOpenDetail: () -> Void
 
-    @EnvironmentObject private var store: TamioStore
-    @Environment(\.serverActions) private var actions
     @Environment(\.colorScheme) private var colorScheme
 
     private var cardShape: RoundedRectangle {
@@ -451,89 +458,23 @@ private struct ServerStatusCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Compact header: status dot, flag, title, subtitle + quick terminal trigger
-            HStack(alignment: .center, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        CardStatusDot(session: session)
-                            .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + 3 }
-
-                        if let flag = machine.countryFlag {
-                            Text(flag)
-                                .font(.footnote)
-                                .fixedSize()
-                                .accessibilityHidden(true)
-                        }
-
-                        RedactableText(machine.name, redacted: store.machineRedacted == .all)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        if store.showRenewalReminder,
-                           let badge = machine.renewalBadgeText(),
-                           let urgency = machine.renewalUrgency()
-                        {
-                            let tint: Color = switch urgency {
-                            case .expired: .red
-                            case .urgent: .orange
-                            case .soon: .yellow
-                            case .normal: .secondary
-                            }
-                            Text(badge)
-                                .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                                .foregroundStyle(urgency == .soon ? .orange : tint)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(tint.opacity(0.14), in: Capsule())
-                                .fixedSize()
-                        }
-                    }
-
-                    CardSubtitle(machine: machine, session: session)
-
-                    if store.showServerNotes, !machine.trimmedComment.isEmpty {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Image(systemName: "note.text")
-                                .font(.system(size: 10))
-                                .foregroundStyle(.tertiary)
-                            Text(machine.trimmedComment)
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.top, 2)
-                    }
-                }
-
-                Spacer(minLength: 6)
-
-                Button {
-                    actions.openTerminal(machine.id)
-                } label: {
-                    Image(systemName: "terminal")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .frame(width: 30, height: 30)
-                        .background(
-                            Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
-                            in: RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        )
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Open Terminal")
-            }
-            .padding(.horizontal, 14)
-            .padding(.top, 12)
-            .padding(.bottom, 10)
-
-            // Body + Footer
+        Group {
             if let session {
-                CardLiveBody(session: session, machine: machine)
+                ObservedContent(
+                    machine: machine,
+                    session: session,
+                    redacted: redacted,
+                    showServerNotes: showServerNotes,
+                    showRenewalReminder: showRenewalReminder
+                )
             } else {
-                CardUnmonitoredBody(machine: machine, liveEnabled: liveEnabled)
+                StaticContent(
+                    machine: machine,
+                    liveEnabled: liveEnabled,
+                    redacted: redacted,
+                    showServerNotes: showServerNotes,
+                    showRenewalReminder: showRenewalReminder
+                )
             }
         }
         .frame(maxWidth: .infinity, minHeight: 148, maxHeight: .infinity, alignment: .topLeading)
@@ -543,17 +484,11 @@ private struct ServerStatusCard: View {
                 cardShape.strokeBorder(Color.accentColor.opacity(0.65), lineWidth: 1.5)
             } else {
                 cardShape.strokeBorder(
-                    Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05),
+                    Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.07),
                     lineWidth: 0.5
                 )
             }
         }
-        .shadow(
-            color: colorScheme == .dark ? .clear : Color.black.opacity(0.03),
-            radius: 4,
-            x: 0,
-            y: 1
-        )
         .contentShape(cardShape)
         .onTapGesture(perform: onOpenDetail)
         .contextMenu {
@@ -561,115 +496,226 @@ private struct ServerStatusCard: View {
         }
         .accessibilityElement(children: .contain)
     }
-}
 
-// MARK: - Header Helpers
+    /// Single `MonitorSession` observer for the entire card (dot, OS logo, subtitle, and metrics)
+    /// instead of 4 separate subscriptions firing on every telemetry tick.
+    private struct ObservedContent: View {
+        let machine: RDMachine
+        @ObservedObject var session: MonitorSession
+        let redacted: RDMachine.RedactedLevel
+        let showServerNotes: Bool
+        let showRenewalReminder: Bool
 
-private struct CardStatusDot: View {
-    let session: MonitorSession?
-
-    var body: some View {
-        if let session {
-            Observed(session: session)
-        } else {
-            MobileStatusDot(state: .idle)
+        var body: some View {
+            let dotState = CardHeaderHelper.dotState(for: session)
+            let isConnected = session.phase == .connected && session.status.hasData
+            VStack(alignment: .leading, spacing: 0) {
+                CardHeaderRow(
+                    machine: machine,
+                    dotState: dotState,
+                    releaseName: isConnected ? session.status.system.releaseName : nil,
+                    uptimeSec: isConnected ? session.status.system.uptimeSec : 0,
+                    redacted: redacted,
+                    showServerNotes: showServerNotes,
+                    showRenewalReminder: showRenewalReminder
+                )
+                CardLiveBody(session: session, machine: machine)
+            }
         }
     }
 
-    private struct Observed: View {
-        @ObservedObject var session: MonitorSession
+    private struct StaticContent: View {
+        let machine: RDMachine
+        let liveEnabled: Bool
+        let redacted: RDMachine.RedactedLevel
+        let showServerNotes: Bool
+        let showRenewalReminder: Bool
 
         var body: some View {
-            MobileStatusDot(state: dotState)
-        }
-
-        private var dotState: MobileStatusDot.State {
-            switch session.phase {
-            case .connected:
-                return session.status.hasData ? .online : .connecting
-            case .connecting:
-                return .connecting
-            case .failed, .closed:
-                return .offline
+            VStack(alignment: .leading, spacing: 0) {
+                CardHeaderRow(
+                    machine: machine,
+                    dotState: .idle,
+                    releaseName: nil,
+                    uptimeSec: 0,
+                    redacted: redacted,
+                    showServerNotes: showServerNotes,
+                    showRenewalReminder: showRenewalReminder
+                )
+                CardUnmonitoredBody(machine: machine, liveEnabled: liveEnabled)
             }
         }
     }
 }
 
-private struct CardSubtitle: View {
-    let machine: RDMachine
-    let session: MonitorSession?
+// MARK: - Header Helpers
 
-    @EnvironmentObject private var store: TamioStore
-
-    var body: some View {
-        if let session {
-            Observed(machine: machine, session: session)
-        } else {
-            addressLine
+private enum CardHeaderHelper {
+    static func dotState(for session: MonitorSession) -> MobileStatusDot.State {
+        switch session.phase {
+        case .connected:
+            return session.status.hasData ? .online : .connecting
+        case .connecting:
+            return .connecting
+        case .failed, .closed:
+            return .offline
         }
     }
 
-    private var addressLine: some View {
-        let portSuffix = (machine.remotePort.isEmpty || machine.remotePort == "22") ? "" : ":\(machine.remotePort)"
-        return RedactableText("\(machine.remoteAddress)\(portSuffix)", redacted: store.machineRedacted != .none)
-            .font(.caption.monospaced())
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+    static func railColor(for session: MonitorSession) -> Color {
+        switch session.phase {
+        case .connected: session.status.hasData ? .rxSuccess : .orange
+        case .connecting: .orange
+        case .failed, .closed: .red
+        }
     }
+}
 
-    private struct Observed: View {
-        let machine: RDMachine
-        @ObservedObject var session: MonitorSession
-        @EnvironmentObject private var store: TamioStore
+private struct CardHeaderRow: View {
+    let machine: RDMachine
+    let dotState: MobileStatusDot.State
+    let releaseName: String?
+    let uptimeSec: Double
+    let redacted: RDMachine.RedactedLevel
+    let showServerNotes: Bool
+    let showRenewalReminder: Bool
 
-        var body: some View {
-            if session.phase == .connected, session.status.hasData {
-                let release = shortOSRelease(session.status.system.releaseName)
-                let uptimeSec = session.status.system.uptimeSec
-                let uptime = uptimeSec > 0 ? String(localized: "up \(RXFormat.duration(uptimeSec))") : ""
+    @Environment(\.serverActions) private var actions
+    @Environment(\.colorScheme) private var colorScheme
 
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    MobileStatusDot(state: dotState)
+                        .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + 3 }
+
+                    if let flag = machine.countryFlag {
+                        Text(flag)
+                            .font(.footnote)
+                            .fixedSize()
+                            .accessibilityHidden(true)
+                    }
+
+                    RedactableText(machine.name, redacted: redacted == .all)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if showRenewalReminder, let renewal = machine.renewalBadge() {
+                        let tint: Color = switch renewal.urgency {
+                        case .expired: .red
+                        case .urgent: .orange
+                        case .soon: .yellow
+                        case .normal: .secondary
+                        }
+                        Text(renewal.text)
+                            .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(renewal.urgency == .soon ? .orange : tint)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(tint.opacity(0.14), in: Capsule())
+                            .fixedSize()
+                    }
+                }
+
+                CardSubtitleLine(
+                    machine: machine,
+                    releaseName: releaseName,
+                    uptimeSec: uptimeSec,
+                    redacted: redacted
+                )
+
+                if showServerNotes, !machine.trimmedComment.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Image(systemName: "note.text")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.tertiary)
+                        Text(machine.trimmedComment)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, 2)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            Button {
+                actions.openTerminal(machine.id)
+            } label: {
+                Image(systemName: "terminal")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 30, height: 30)
+                    .background(
+                        Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
+                        in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    )
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open Terminal")
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 12)
+        .padding(.bottom, 10)
+    }
+}
+
+private struct CardSubtitleLine: View {
+    let machine: RDMachine
+    let releaseName: String?
+    let uptimeSec: Double
+    let redacted: RDMachine.RedactedLevel
+
+    var body: some View {
+        if let rawRelease = releaseName {
+            let release = shortOSRelease(rawRelease)
+            let uptime = uptimeSec > 0 ? String(localized: "up \(RXFormat.duration(uptimeSec))") : ""
+
+            if !release.isEmpty || !uptime.isEmpty {
                 HStack(spacing: 5) {
-                    OSLogo(session: session, size: 12)
-                    FirstThatFits {
-                        if !release.isEmpty, !uptime.isEmpty {
+                    OSLogo.view(release: rawRelease, size: 12)
+                    if !release.isEmpty, !uptime.isEmpty {
+                        FirstThatFits {
                             metaText("\(release) · \(uptime)")
-                        }
-                        if !release.isEmpty {
                             metaText(release)
-                        }
-                        if !uptime.isEmpty {
                             metaText(uptime)
                         }
-                        addressFallback
+                    } else {
+                        metaText(release.isEmpty ? uptime : release)
                     }
                 }
             } else {
                 addressFallback
             }
+        } else {
+            addressFallback
         }
+    }
 
-        private func metaText(_ text: String) -> some View {
-            Text(text)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize()
-        }
+    private func metaText(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize()
+    }
 
-        private var addressFallback: some View {
-            let portSuffix = (machine.remotePort.isEmpty || machine.remotePort == "22") ? "" : ":\(machine.remotePort)"
-            return RedactableText("\(machine.remoteAddress)\(portSuffix)", redacted: store.machineRedacted != .none)
-                .font(.caption.monospaced())
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+    private var addressFallback: some View {
+        let portSuffix = (machine.remotePort.isEmpty || machine.remotePort == "22") ? "" : ":\(machine.remotePort)"
+        return RedactableText("\(machine.remoteAddress)\(portSuffix)", redacted: redacted != .none)
+            .font(.caption.monospaced())
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-// MARK: - Live Telemetry Body (3 Symmetrical Rings + Compact Footer)
+// MARK: - Live Telemetry Body (3 Symmetrical Bars + Compact Footer)
 
 private struct CardLiveBody: View {
-    @ObservedObject var session: MonitorSession
+    let session: MonitorSession
     let machine: RDMachine
 
     @Environment(\.colorScheme) private var colorScheme
@@ -793,39 +839,21 @@ private struct CardLiveBody: View {
                 Text(percentText)
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(empty ? .tertiary : .primary)
-                    .contentTransition(.numericText())
                     .lineLimit(1)
             }
 
-            GeometryReader { geo in
-                let width = geo.size.width
-                let primaryWidth = width * clampedPrimary
-                let totalWidth = width * min(1, clampedPrimary + clampedSecondary)
-
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08))
-
-                    if clampedSecondary > 0.01 {
-                        Capsule()
-                            .fill(tint.opacity(colorScheme == .dark ? 0.34 : 0.26))
-                            .frame(width: max(4, totalWidth))
-                    }
-
-                    if !empty, clampedPrimary > 0.005 {
-                        Capsule()
-                            .fill(tint)
-                            .frame(width: max(4, primaryWidth))
-                    }
-                }
-                .animation(.easeOut(duration: 0.35), value: clampedPrimary)
-            }
+            MetricCapsuleBar(
+                primary: empty ? 0 : clampedPrimary,
+                secondary: clampedSecondary,
+                tint: tint,
+                trackColor: Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08),
+                secondaryOpacity: colorScheme == .dark ? 0.34 : 0.26
+            )
             .frame(height: 5)
 
             Text(detail)
                 .font(.system(size: 10).monospacedDigit())
                 .foregroundStyle(.tertiary)
-                .contentTransition(.numericText())
                 .minimumScaleFactor(0.8)
                 .lineLimit(1)
         }
@@ -873,6 +901,8 @@ private struct CardLiveBody: View {
             Spacer(minLength: 4)
 
             // Load average + optional process count, stepping down cleanly without ellipsis
+            let load1Text = String(format: "%.2f", load1)
+            let loadAllText = String(format: "%.2f · %.2f · %.2f", load1, load5, load15)
             FirstThatFits {
                 if procs > 0 {
                     HStack(spacing: 8) {
@@ -885,24 +915,12 @@ private struct CardLiveBody: View {
                                 .foregroundStyle(.secondary)
                         }
                         .fixedSize()
-                        loadText(
-                            prefix: String(localized: "Load"),
-                            values: String(format: "%.2f · %.2f · %.2f", load1, load5, load15),
-                            color: loadColor
-                        )
+                        loadText(prefix: String(localized: "Load"), values: loadAllText, color: loadColor)
                     }
                 }
-                loadText(
-                    prefix: String(localized: "Load"),
-                    values: String(format: "%.2f · %.2f · %.2f", load1, load5, load15),
-                    color: loadColor
-                )
-                loadText(
-                    prefix: String(localized: "Load"),
-                    values: String(format: "%.2f", load1),
-                    color: loadColor
-                )
-                Text(String(format: "%.2f", load1))
+                loadText(prefix: String(localized: "Load"), values: loadAllText, color: loadColor)
+                loadText(prefix: String(localized: "Load"), values: load1Text, color: loadColor)
+                Text(load1Text)
                     .font(.caption2.weight(.medium).monospacedDigit())
                     .foregroundStyle(loadColor)
                     .fixedSize()
@@ -918,7 +936,6 @@ private struct CardLiveBody: View {
             Text(text)
                 .font(.caption2.weight(.medium).monospacedDigit())
                 .foregroundStyle(active ? Color.primary : Color.secondary)
-                .contentTransition(.numericText())
                 .fixedSize()
         }
     }
@@ -931,7 +948,6 @@ private struct CardLiveBody: View {
             Text(values)
                 .font(.caption2.weight(.medium).monospacedDigit())
                 .foregroundStyle(color)
-                .contentTransition(.numericText())
         }
         .fixedSize()
     }
@@ -991,11 +1007,41 @@ private struct CardLiveBody: View {
     }
 }
 
-// MARK: - Animated Connecting Skeleton (Matches Compact Connected Card Geometry)
+// MARK: - Single-Pass Capsule Metric Track (No GeometryReader)
+
+private struct MetricCapsuleBar: View {
+    let primary: Double
+    let secondary: Double
+    let tint: Color
+    let trackColor: Color
+    let secondaryOpacity: Double
+
+    var body: some View {
+        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
+            guard size.width > 0, size.height > 0 else { return }
+            let radius = size.height * 0.5
+            let track = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: radius)
+            context.fill(track, with: .color(trackColor))
+
+            if secondary > 0.01 {
+                let totalW = max(4, size.width * min(1, primary + secondary))
+                let secPath = Path(roundedRect: CGRect(x: 0, y: 0, width: totalW, height: size.height), cornerRadius: radius)
+                context.fill(secPath, with: .color(tint.opacity(secondaryOpacity)))
+            }
+            if primary > 0.005 {
+                let primW = max(4, size.width * primary)
+                let primPath = Path(roundedRect: CGRect(x: 0, y: 0, width: primW, height: size.height), cornerRadius: radius)
+                context.fill(primPath, with: .color(tint))
+            }
+        }
+    }
+}
+
+// MARK: - Lightweight Connecting Skeleton (Zero GeometryReader)
 
 private struct CardConnectingSkeleton: View {
     @Environment(\.colorScheme) private var colorScheme
-    @State private var sweepPhase = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shimmerPhase = false
 
     private var trackColor: Color {
@@ -1008,7 +1054,6 @@ private struct CardConnectingSkeleton: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Compact 3-column animated bar placeholders matching connectedBody
             HStack(alignment: .top, spacing: 10) {
                 skeletonColumn(title: String(localized: "CPU"), detailWidth: 40)
                 skeletonColumn(title: String(localized: "Memory"), detailWidth: 56)
@@ -1023,7 +1068,6 @@ private struct CardConnectingSkeleton: View {
                 .opacity(colorScheme == .dark ? 0.5 : 0.45)
                 .padding(.horizontal, 14)
 
-            // Footer strip matching connectedBody height & alignment
             HStack(alignment: .center, spacing: 8) {
                 HStack(spacing: 8) {
                     networkSkeletonPill(symbol: "arrow.up", width: 38)
@@ -1046,17 +1090,17 @@ private struct CardConnectingSkeleton: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.25).repeatForever(autoreverses: true)) {
-                sweepPhase = true
-            }
-            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) {
                 shimmerPhase = true
             }
         }
+        .onDisappear { shimmerPhase = false }
     }
 
     private func skeletonColumn(title: String, detailWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
+        let pulseOpacity = shimmerPhase ? 0.85 : 0.38
+        return VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(title)
                     .font(.caption2.weight(.medium))
@@ -1066,38 +1110,19 @@ private struct CardConnectingSkeleton: View {
                 Capsule()
                     .fill(pillBaseColor)
                     .frame(width: 24, height: 11)
-                    .opacity(shimmerPhase ? 0.95 : 0.40)
+                    .opacity(pulseOpacity)
             }
 
-            GeometryReader { geo in
-                let width = geo.size.width
-                let barWidth = max(18, width * 0.42)
-                ZStack(alignment: .leading) {
-                    Capsule().fill(trackColor)
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.accentColor.opacity(0.05),
-                                    Color.accentColor.opacity(0.50),
-                                    Color.accentColor.opacity(0.05),
-                                ],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: barWidth)
-                        .offset(x: sweepPhase ? width - barWidth : 0)
-                }
-                .clipShape(Capsule())
-            }
-            .frame(height: 5)
+            Capsule()
+                .fill(trackColor)
+                .frame(height: 5)
+                .opacity(pulseOpacity)
 
             Capsule()
                 .fill(pillBaseColor)
                 .frame(width: detailWidth, height: 9)
                 .padding(.vertical, 1)
-                .opacity(shimmerPhase ? 0.95 : 0.40)
+                .opacity(pulseOpacity)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1110,7 +1135,7 @@ private struct CardConnectingSkeleton: View {
             Capsule()
                 .fill(pillBaseColor)
                 .frame(width: width, height: 9)
-                .opacity(shimmerPhase ? 0.95 : 0.40)
+                .opacity(shimmerPhase ? 0.85 : 0.38)
         }
     }
 }
@@ -1198,11 +1223,10 @@ private struct ServerTelemetryCard: View {
     let machine: RDMachine
     let session: MonitorSession?
     let liveEnabled: Bool
+    let redacted: RDMachine.RedactedLevel
     let isSelected: Bool
     let onOpenDetail: () -> Void
 
-    @EnvironmentObject private var store: TamioStore
-    @Environment(\.serverActions) private var actions
     @Environment(\.colorScheme) private var colorScheme
 
     private var cardShape: RoundedRectangle {
@@ -1210,48 +1234,22 @@ private struct ServerTelemetryCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        CardStatusDot(session: session)
-                            .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + 3 }
-                        if let flag = machine.countryFlag {
-                            Text(flag).font(.footnote).fixedSize().accessibilityHidden(true)
-                        }
-                        RedactableText(machine.name, redacted: store.machineRedacted == .all)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    CardSubtitle(machine: machine, session: session)
-                }
-
-                Spacer(minLength: 6)
-
-                Button {
-                    actions.openTerminal(machine.id)
-                } label: {
-                    Image(systemName: "terminal")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .frame(width: 30, height: 30)
-                        .background(
-                            Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
-                            in: RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        )
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Open Terminal")
-            }
-            .padding(.horizontal, 14)
-            .padding(.top, 12)
-            .padding(.bottom, 10)
-
+        Group {
             if let session {
-                TelemetryBody(session: session, machine: machine)
+                ObservedTelemetryContent(machine: machine, session: session, redacted: redacted)
             } else {
-                CardUnmonitoredBody(machine: machine, liveEnabled: liveEnabled)
+                VStack(alignment: .leading, spacing: 0) {
+                    CardHeaderRow(
+                        machine: machine,
+                        dotState: .idle,
+                        releaseName: nil,
+                        uptimeSec: 0,
+                        redacted: redacted,
+                        showServerNotes: false,
+                        showRenewalReminder: false
+                    )
+                    CardUnmonitoredBody(machine: machine, liveEnabled: liveEnabled)
+                }
             }
         }
         .frame(maxWidth: .infinity, minHeight: 222, maxHeight: .infinity, alignment: .topLeading)
@@ -1260,17 +1258,38 @@ private struct ServerTelemetryCard: View {
             if isSelected {
                 cardShape.strokeBorder(Color.accentColor.opacity(0.65), lineWidth: 1.5)
             } else {
-                cardShape.strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05), lineWidth: 0.5)
+                cardShape.strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.07), lineWidth: 0.5)
             }
         }
-        .shadow(color: colorScheme == .dark ? .clear : Color.black.opacity(0.03), radius: 4, x: 0, y: 1)
         .contentShape(cardShape)
         .onTapGesture(perform: onOpenDetail)
         .contextMenu { ServerMenuItems(machine: machine.id) }
     }
 
-    private struct TelemetryBody: View {
+    private struct ObservedTelemetryContent: View {
+        let machine: RDMachine
         @ObservedObject var session: MonitorSession
+        let redacted: RDMachine.RedactedLevel
+
+        var body: some View {
+            let isConnected = session.phase == .connected && session.status.hasData
+            VStack(alignment: .leading, spacing: 0) {
+                CardHeaderRow(
+                    machine: machine,
+                    dotState: CardHeaderHelper.dotState(for: session),
+                    releaseName: isConnected ? session.status.system.releaseName : nil,
+                    uptimeSec: isConnected ? session.status.system.uptimeSec : 0,
+                    redacted: redacted,
+                    showServerNotes: false,
+                    showRenewalReminder: false
+                )
+                TelemetryBody(session: session, machine: machine)
+            }
+        }
+    }
+
+    private struct TelemetryBody: View {
+        let session: MonitorSession
         let machine: RDMachine
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.serverActions) private var actions
@@ -1474,10 +1493,10 @@ private struct ServerCompactCard: View {
     let machine: RDMachine
     let session: MonitorSession?
     let liveEnabled: Bool
+    let redacted: RDMachine.RedactedLevel
     let isSelected: Bool
     let onOpenDetail: () -> Void
 
-    @EnvironmentObject private var store: TamioStore
     @Environment(\.serverActions) private var actions
     @Environment(\.colorScheme) private var colorScheme
 
@@ -1486,67 +1505,44 @@ private struct ServerCompactCard: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            MobileHealthRail(session: session)
-                .padding(.vertical, 10)
-                .padding(.leading, 6)
+        Group {
+            if let session {
+                ObservedCompactContent(machine: machine, session: session, redacted: redacted)
+            } else {
+                HStack(spacing: 0) {
+                    Capsule()
+                        .fill(Color.secondary.opacity(0.30))
+                        .frame(width: 3)
+                        .padding(.vertical, 10)
+                        .padding(.leading, 6)
 
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 5) {
-                    if let flag = machine.countryFlag {
-                        Text(flag).font(.caption).fixedSize().accessibilityHidden(true)
-                    }
-                    RedactableText(machine.name, redacted: store.machineRedacted == .all)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 2)
-                    Button {
-                        actions.openTerminal(machine.id)
-                    } label: {
-                        Image(systemName: "terminal")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(Color.accentColor)
-                            .frame(width: 24, height: 24)
-                            .background(
-                                Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
-                                in: RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Open Terminal")
-                }
-                .padding(.horizontal, 9)
-                .padding(.top, 9)
-                .padding(.bottom, 7)
-
-                if let session {
-                    CompactLiveStrip(session: session, machine: machine)
-                } else {
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                            .padding(.horizontal, 9)
-                        Spacer(minLength: 0)
-                        Divider().opacity(0.4).padding(.horizontal, 9)
-                        HStack {
-                            Text(store.machineRedacted != .none ? "••••••" : machine.remoteAddress)
-                                .font(.system(size: 9, design: .monospaced))
+                    VStack(alignment: .leading, spacing: 0) {
+                        compactHeader
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
+                                .font(.caption2)
                                 .foregroundStyle(.tertiary)
-                            Spacer(minLength: 2)
-                            if liveEnabled {
-                                Button("Edit") { actions.edit(machine.id) }
-                                    .font(.system(size: 9.5, weight: .semibold))
-                                    .foregroundStyle(Color.accentColor)
-                                    .buttonStyle(.plain)
+                                .padding(.horizontal, 9)
+                            Spacer(minLength: 0)
+                            Divider().opacity(0.4).padding(.horizontal, 9)
+                            HStack {
+                                Text(redacted != .none ? "••••••" : machine.remoteAddress)
+                                    .font(.system(size: 9, design: .monospaced))
+                                    .foregroundStyle(.tertiary)
+                                Spacer(minLength: 2)
+                                if liveEnabled {
+                                    Button("Edit") { actions.edit(machine.id) }
+                                        .font(.system(size: 9.5, weight: .semibold))
+                                        .foregroundStyle(Color.accentColor)
+                                        .buttonStyle(.plain)
+                                }
                             }
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 6)
                         }
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
             }
         }
@@ -1556,7 +1552,7 @@ private struct ServerCompactCard: View {
             if isSelected {
                 cardShape.strokeBorder(Color.accentColor.opacity(0.65), lineWidth: 1.5)
             } else {
-                cardShape.strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05), lineWidth: 0.5)
+                cardShape.strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.07), lineWidth: 0.5)
             }
         }
         .contentShape(cardShape)
@@ -1564,8 +1560,88 @@ private struct ServerCompactCard: View {
         .contextMenu { ServerMenuItems(machine: machine.id) }
     }
 
-    private struct CompactLiveStrip: View {
+    private var compactHeader: some View {
+        HStack(spacing: 5) {
+            if let flag = machine.countryFlag {
+                Text(flag).font(.caption).fixedSize().accessibilityHidden(true)
+            }
+            RedactableText(machine.name, redacted: redacted == .all)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 2)
+            Button {
+                actions.openTerminal(machine.id)
+            } label: {
+                Image(systemName: "terminal")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 24, height: 24)
+                    .background(
+                        Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
+                        in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open Terminal")
+        }
+        .padding(.horizontal, 9)
+        .padding(.top, 9)
+        .padding(.bottom, 7)
+    }
+
+    private struct ObservedCompactContent: View {
+        let machine: RDMachine
         @ObservedObject var session: MonitorSession
+        let redacted: RDMachine.RedactedLevel
+        @Environment(\.serverActions) private var actions
+        @Environment(\.colorScheme) private var colorScheme
+
+        var body: some View {
+            HStack(spacing: 0) {
+                Capsule()
+                    .fill(CardHeaderHelper.railColor(for: session).opacity(0.85))
+                    .frame(width: 3)
+                    .padding(.vertical, 10)
+                    .padding(.leading, 6)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 5) {
+                        if let flag = machine.countryFlag {
+                            Text(flag).font(.caption).fixedSize().accessibilityHidden(true)
+                        }
+                        RedactableText(machine.name, redacted: redacted == .all)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 2)
+                        Button {
+                            actions.openTerminal(machine.id)
+                        } label: {
+                            Image(systemName: "terminal")
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .foregroundStyle(Color.accentColor)
+                                .frame(width: 24, height: 24)
+                                .background(
+                                    Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
+                                    in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Open Terminal")
+                    }
+                    .padding(.horizontal, 9)
+                    .padding(.top, 9)
+                    .padding(.bottom, 7)
+
+                    CompactLiveStrip(session: session, machine: machine)
+                }
+            }
+        }
+    }
+
+    private struct CompactLiveStrip: View {
+        let session: MonitorSession
         let machine: RDMachine
         @Environment(\.serverActions) private var actions
 
@@ -1598,7 +1674,6 @@ private struct ServerCompactCard: View {
                         Text("↑\(ShortBytes.string(up)) ↓\(ShortBytes.string(down))")
                             .font(.system(size: 9.5, weight: .medium).monospacedDigit())
                             .foregroundStyle(.secondary)
-                            .contentTransition(.numericText())
                         Spacer(minLength: 2)
                         Text(String(format: "%.2f", load1))
                             .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
@@ -1685,40 +1760,10 @@ private struct ServerCompactCard: View {
                     Text("\(Int(percent.rounded()))%")
                         .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.primary)
-                        .contentTransition(.numericText())
                 }
                 UsageBar(fraction: p, color: rxUsageColor(percent, base: base), height: 4.5)
             }
             .frame(maxWidth: .infinity)
-        }
-    }
-}
-
-private struct MobileHealthRail: View {
-    let session: MonitorSession?
-
-    var body: some View {
-        if let session {
-            Observed(session: session)
-        } else {
-            Capsule()
-                .fill(Color.secondary.opacity(0.30))
-                .frame(width: 3)
-        }
-    }
-
-    private struct Observed: View {
-        @ObservedObject var session: MonitorSession
-
-        var body: some View {
-            let color: Color = switch session.phase {
-            case .connected: session.status.hasData ? .rxSuccess : .orange
-            case .connecting: .orange
-            case .failed, .closed: .red
-            }
-            Capsule()
-                .fill(color.opacity(0.85))
-                .frame(width: 3)
         }
     }
 }
@@ -1728,6 +1773,7 @@ private struct MobileHealthRail: View {
 private struct MobileServerListTableCard: View {
     let machines: [RDMachine]
     @ObservedObject var live: LiveStatusCenter
+    let redacted: RDMachine.RedactedLevel
     let selectedMachine: RDMachine.ID?
     let isWide: Bool
     let zoomNamespace: Namespace.ID
@@ -1770,6 +1816,7 @@ private struct MobileServerListTableCard: View {
                         machine: machine,
                         session: live.session(for: machine.id),
                         liveEnabled: live.isEnabled,
+                        redacted: redacted,
                         isSelected: selectedMachine == machine.id,
                         isWide: isWide,
                         onOpenDetail: { onOpenDetail(machine.id) }
@@ -1788,11 +1835,10 @@ private struct MobileServerListTableCard: View {
         .clipShape(containerShape)
         .overlay(
             containerShape.strokeBorder(
-                Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05),
+                Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.07),
                 lineWidth: 0.5
             )
         )
-        .shadow(color: colorScheme == .dark ? .clear : Color.black.opacity(0.03), radius: 4, x: 0, y: 1)
     }
 }
 
@@ -1800,30 +1846,72 @@ private struct ServerListRowCard: View {
     let machine: RDMachine
     let session: MonitorSession?
     let liveEnabled: Bool
+    let redacted: RDMachine.RedactedLevel
     let isSelected: Bool
     let isWide: Bool
     let onOpenDetail: () -> Void
 
-    @EnvironmentObject private var store: TamioStore
     @Environment(\.serverActions) private var actions
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let rowBg: Color = isSelected ? Color.accentColor.opacity(colorScheme == .dark ? 0.16 : 0.10) : Color.clear
 
-        return HStack(alignment: .center, spacing: 10) {
+        Group {
+            if let session {
+                ObservedRowContent(
+                    machine: machine,
+                    session: session,
+                    redacted: redacted,
+                    isWide: isWide
+                )
+            } else {
+                rowLayout(
+                    railColor: Color.secondary.opacity(0.30),
+                    releaseName: nil,
+                    uptimeSec: 0
+                ) {
+                    Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: isWide ? .infinity : nil, alignment: .leading)
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(minHeight: 58)
+        .background(rowBg, in: Rectangle())
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpenDetail)
+        .contextMenu { ServerMenuItems(machine: machine.id) }
+    }
+
+    private func rowLayout<Metrics: View>(
+        railColor: Color,
+        releaseName: String?,
+        uptimeSec: Double,
+        @ViewBuilder metrics: () -> Metrics
+    ) -> some View {
+        HStack(alignment: .center, spacing: 10) {
             HStack(spacing: 8) {
-                MobileHealthRail(session: session)
-                    .frame(height: 28)
+                Capsule()
+                    .fill(railColor)
+                    .frame(width: 3, height: 28)
                 if let flag = machine.countryFlag {
                     Text(flag).font(.callout).fixedSize().accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 1.5) {
-                    RedactableText(machine.name, redacted: store.machineRedacted == .all)
+                    RedactableText(machine.name, redacted: redacted == .all)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
-                    CardSubtitle(machine: machine, session: session)
+                    CardSubtitleLine(
+                        machine: machine,
+                        releaseName: releaseName,
+                        uptimeSec: uptimeSec,
+                        redacted: redacted
+                    )
                 }
             }
             .frame(minWidth: isWide ? 185 : 112, maxWidth: isWide ? 240 : .infinity, alignment: .leading)
@@ -1832,14 +1920,7 @@ private struct ServerListRowCard: View {
                 Spacer(minLength: 4)
             }
 
-            if let session {
-                ListLiveColumns(session: session, isWide: isWide)
-            } else {
-                Text(liveEnabled ? String(localized: "No credentials") : String(localized: "Live status paused"))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: isWide ? .infinity : nil, alignment: .leading)
-            }
+            metrics()
 
             Button {
                 actions.openTerminal(machine.id)
@@ -1856,17 +1937,67 @@ private struct ServerListRowCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Open Terminal")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(minHeight: 58)
-        .background(rowBg, in: Rectangle())
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onOpenDetail)
-        .contextMenu { ServerMenuItems(machine: machine.id) }
+    }
+
+    private struct ObservedRowContent: View {
+        let machine: RDMachine
+        @ObservedObject var session: MonitorSession
+        let redacted: RDMachine.RedactedLevel
+        let isWide: Bool
+        @Environment(\.serverActions) private var actions
+        @Environment(\.colorScheme) private var colorScheme
+
+        var body: some View {
+            let isConnected = session.phase == .connected && session.status.hasData
+            HStack(alignment: .center, spacing: 10) {
+                HStack(spacing: 8) {
+                    Capsule()
+                        .fill(CardHeaderHelper.railColor(for: session).opacity(0.85))
+                        .frame(width: 3, height: 28)
+                    if let flag = machine.countryFlag {
+                        Text(flag).font(.callout).fixedSize().accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 1.5) {
+                        RedactableText(machine.name, redacted: redacted == .all)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        CardSubtitleLine(
+                            machine: machine,
+                            releaseName: isConnected ? session.status.system.releaseName : nil,
+                            uptimeSec: isConnected ? session.status.system.uptimeSec : 0,
+                            redacted: redacted
+                        )
+                    }
+                }
+                .frame(minWidth: isWide ? 185 : 112, maxWidth: isWide ? 240 : .infinity, alignment: .leading)
+
+                if isWide {
+                    Spacer(minLength: 4)
+                }
+
+                ListLiveColumns(session: session, isWide: isWide)
+
+                Button {
+                    actions.openTerminal(machine.id)
+                } label: {
+                    Image(systemName: "terminal")
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            Color.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10),
+                            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open Terminal")
+            }
+        }
     }
 
     private struct ListLiveColumns: View {
-        @ObservedObject var session: MonitorSession
+        let session: MonitorSession
         let isWide: Bool
 
         var body: some View {
@@ -1942,7 +2073,6 @@ private struct ServerListRowCard: View {
                     Text("\(Int(percent.rounded()))%")
                         .font(.caption2.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.primary)
-                        .contentTransition(.numericText())
                     Spacer(minLength: 2)
                     if let sub {
                         Text(sub)
@@ -1963,7 +2093,6 @@ private struct ServerListRowCard: View {
                 Text("\(Int(percent.rounded()))%")
                     .font(.caption2.weight(.semibold).monospacedDigit())
                     .foregroundStyle(rxUsageColor(percent, base: .primary))
-                    .contentTransition(.numericText())
                 UsageBar(fraction: max(0, min(1, percent / 100)), color: rxUsageColor(percent, base: base), height: 3)
                     .frame(width: 32)
             }

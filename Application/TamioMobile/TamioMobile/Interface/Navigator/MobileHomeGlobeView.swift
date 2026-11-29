@@ -315,8 +315,14 @@ private final class MobileRealityGlobeEngine {
     private var lastZoomCommandID = 0
     private var lastIsDark: Bool?
     private var reduceMotion = false
+    private var isVisible = true
+    private var textureLoadTask: Task<Void, Never>?
     private var viewSize: CGSize = .zero
     private var lastCoronaState: (Double, CGFloat)?
+
+    func setVisible(_ visible: Bool) {
+        isVisible = visible
+    }
 
     func attach(to content: inout RealityViewCameraContent, regions: [FleetRegionSummary], selectedCode: String?, isDark: Bool, reduceMotion: Bool) {
         self.regions = regions
@@ -359,7 +365,7 @@ private final class MobileRealityGlobeEngine {
         let yawNode = Entity()
 
         let sphereMesh = MeshResource.generateSphere(radius: 1.0)
-        let earthMat = makeEarthMaterial(isDark: isDark)
+        let earthMat = immediateEarthMaterial(isDark: isDark)
         let earthEntity = ModelEntity(mesh: sphereMesh, materials: [earthMat])
         earthEntity.orientation = simd_quatf(angle: .pi / 2, axis: [0, 1, 0])
         yawNode.addChild(earthEntity)
@@ -387,6 +393,7 @@ private final class MobileRealityGlobeEngine {
         targetCameraZ = Self.defaultCameraZ
         applyTransforms()
         rebuildOverlays()
+        ensureEarthTexturesLoaded(isDark: isDark)
 
         updateSubscription?.cancel()
         updateSubscription = content.subscribe(to: SceneEvents.Update.self) { [weak self] event in
@@ -395,6 +402,8 @@ private final class MobileRealityGlobeEngine {
     }
 
     func detach() {
+        textureLoadTask?.cancel()
+        textureLoadTask = nil
         updateSubscription?.cancel()
         updateSubscription = nil
     }
@@ -417,7 +426,8 @@ private final class MobileRealityGlobeEngine {
 
         if lastIsDark != isDark {
             lastIsDark = isDark
-            earthMeshEntity?.model?.materials = [makeEarthMaterial(isDark: isDark)]
+            earthMeshEntity?.model?.materials = [immediateEarthMaterial(isDark: isDark)]
+            ensureEarthTexturesLoaded(isDark: isDark)
             keyLight?.light.intensity = isDark ? 2600 : 4400
             fillLight?.light.intensity = isDark ? 1550 : 2100
         }
@@ -545,6 +555,7 @@ private final class MobileRealityGlobeEngine {
     }
 
     private func stepFrame(dt rawDt: TimeInterval) {
+        guard isVisible else { return }
         let dt = min(0.05, max(0.001, rawDt))
         var changed = false
 
@@ -626,11 +637,39 @@ private final class MobileRealityGlobeEngine {
         return d
     }
 
-    private func makeEarthMaterial(isDark: Bool) -> PhysicallyBasedMaterial {
+    private func immediateEarthMaterial(isDark: Bool) -> PhysicallyBasedMaterial {
+        if isDark, let cached = darkMaterial { return cached }
+        if !isDark, let cached = lightMaterial { return cached }
+        if let pack = EarthTextureCache.shared.cachedTextures(isDark: isDark) {
+            return makeEarthMaterial(from: pack, isDark: isDark)
+        }
+        var placeholder = PhysicallyBasedMaterial()
+        placeholder.metallic = .init(floatLiteral: 0.0)
+        placeholder.roughness = .init(floatLiteral: 0.65)
+        placeholder.baseColor = .init(tint: isDark
+            ? UIColor(red: 0.08, green: 0.16, blue: 0.30, alpha: 1)
+            : UIColor(red: 0.25, green: 0.52, blue: 0.82, alpha: 1))
+        return placeholder
+    }
+
+    private func ensureEarthTexturesLoaded(isDark: Bool) {
+        if isDark, darkMaterial != nil { return }
+        if !isDark, lightMaterial != nil { return }
+        textureLoadTask?.cancel()
+        textureLoadTask = Task { @MainActor [weak self] in
+            let pack = await EarthTextureCache.shared.loadTexturesAsync(isDark: isDark)
+            guard !Task.isCancelled, let self else { return }
+            let mat = self.makeEarthMaterial(from: pack, isDark: isDark)
+            if self.lastIsDark == isDark {
+                self.earthMeshEntity?.model?.materials = [mat]
+            }
+        }
+    }
+
+    private func makeEarthMaterial(from pack: EarthTexturePack, isDark: Bool) -> PhysicallyBasedMaterial {
         if isDark, let cached = darkMaterial { return cached }
         if !isDark, let cached = lightMaterial { return cached }
 
-        let pack = EarthTextureCache.shared.textures(isDark: isDark)
         var mat = PhysicallyBasedMaterial()
         mat.metallic = .init(floatLiteral: 0.0)
 
@@ -875,11 +914,16 @@ private struct MobileRealityKitEarthView: View {
             }
             .onAppear {
                 engine.setViewSize(geo.size)
+                engine.setVisible(true)
             }
             .onChange(of: geo.size) { _, newSize in
                 engine.setViewSize(newSize)
             }
+            .onScrollVisibilityChange(threshold: 0.05) { visible in
+                engine.setVisible(visible)
+            }
             .onDisappear {
+                engine.setVisible(false)
                 engine.detach()
             }
         }
@@ -943,9 +987,9 @@ private struct MobileSceneKitEarthView: UIViewRepresentable {
         view.backgroundColor = isDark
             ? UIColor(red: 0.035, green: 0.055, blue: 0.105, alpha: 1)
             : UIColor(red: 0.78, green: 0.86, blue: 0.96, alpha: 1)
-        view.antialiasingMode = .multisampling4X
+        view.antialiasingMode = .multisampling2X
         view.autoenablesDefaultLighting = false
-        view.rendersContinuously = true
+        view.rendersContinuously = !reduceMotion
         view.preferredFramesPerSecond = 60
         view.isJitteringEnabled = false
 
@@ -1319,7 +1363,25 @@ private struct MobileSceneKitEarthView: UIViewRepresentable {
 
         @MainActor
         private func applyTextures(isDark: Bool) {
-            let pack = EarthTextureCache.shared.textures(isDark: isDark)
+            if let cached = EarthTextureCache.shared.cachedTextures(isDark: isDark) {
+                applyTexturePack(cached)
+                return
+            }
+            let placeholder = SCNMaterial()
+            placeholder.lightingModel = .phong
+            placeholder.diffuse.contents = isDark
+                ? UIColor(red: 0.08, green: 0.16, blue: 0.30, alpha: 1)
+                : UIColor(red: 0.25, green: 0.52, blue: 0.82, alpha: 1)
+            earthSphereNode.geometry?.materials = [placeholder]
+            Task { @MainActor [weak self] in
+                let pack = await EarthTextureCache.shared.loadTexturesAsync(isDark: isDark)
+                guard let self, self.lastIsDark == isDark else { return }
+                self.applyTexturePack(pack)
+            }
+        }
+
+        @MainActor
+        private func applyTexturePack(_ pack: EarthTexturePack) {
             let mat = SCNMaterial()
             mat.lightingModel = .phong
             mat.diffuse.contents = pack.diffuse
@@ -1500,10 +1562,13 @@ private struct MobileInteractiveFlatEarthMapView: View {
         _lastResetToken = State(initialValue: resetToken)
         _lastZoomCommandID = State(initialValue: zoomCommand?.id ?? 0)
         _didFitNonEmptyRegions = State(initialValue: !regions.isEmpty)
+        _loadedMapImage = State(initialValue: EarthTextureCache.shared.cachedTextures(isDark: isDark)?.flatMap)
     }
 
+    @State private var loadedMapImage: CGImage?
+
     var body: some View {
-        let mapImage = EarthTextureCache.shared.textures(isDark: isDark).flatMap
+        let mapImage = loadedMapImage ?? EarthTextureCache.shared.cachedTextures(isDark: isDark)?.flatMap
 
         GeometryReader { geo in
             let size = geo.size
@@ -1560,6 +1625,14 @@ private struct MobileInteractiveFlatEarthMapView: View {
                 if !didFitNonEmptyRegions, !regions.isEmpty {
                     didFitNonEmptyRegions = true
                     applyViewport(Self.targetViewport(for: regions, selectedCode: selectedRegionCode), animated: false)
+                }
+            }
+            .task(id: isDark) {
+                if let cached = EarthTextureCache.shared.cachedTextures(isDark: isDark)?.flatMap {
+                    loadedMapImage = cached
+                } else {
+                    let pack = await EarthTextureCache.shared.loadTexturesAsync(isDark: isDark)
+                    loadedMapImage = pack.flatMap
                 }
             }
             .onChange(of: regions) { _, newRegions in
@@ -1675,7 +1748,7 @@ private struct MobileInteractiveFlatEarthMapView: View {
 }
 
 private struct MobileFlatMapViewportSurface: View, Animatable {
-    let mapImage: CGImage
+    let mapImage: CGImage?
     let regions: [FleetRegionSummary]
     let selectedRegionCode: String?
     let isDark: Bool
@@ -1707,14 +1780,15 @@ private struct MobileFlatMapViewportSurface: View, Animatable {
                 : Color(red: 0.50, green: 0.72, blue: 0.92))
 
             Canvas { context, canvasSize in
-                let resolved = context.resolve(Image(decorative: mapImage, scale: 1.0))
-
                 let baseOriginX = canvasSize.width * 0.5 - wrappedU * mapW
                 let originY = canvasSize.height * 0.5 - clampedV * mapH
-                for tile in -1 ... 1 {
-                    let tx = baseOriginX + Double(tile) * mapW
-                    if tx + mapW < -2 || tx > canvasSize.width + 2 { continue }
-                    context.draw(resolved, in: CGRect(x: tx, y: originY, width: mapW, height: mapH))
+                if let mapImage {
+                    let resolved = context.resolve(Image(decorative: mapImage, scale: 1.0))
+                    for tile in -1 ... 1 {
+                        let tx = baseOriginX + Double(tile) * mapW
+                        if tx + mapW < -2 || tx > canvasSize.width + 2 { continue }
+                        context.draw(resolved, in: CGRect(x: tx, y: originY, width: mapW, height: mapH))
+                    }
                 }
 
                 let gridColor = isDark

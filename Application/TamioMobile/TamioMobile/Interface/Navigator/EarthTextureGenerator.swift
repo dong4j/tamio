@@ -402,6 +402,40 @@ final class EarthTextureCache {
 
     private var darkPack: EarthTexturePack?
     private var lightPack: EarthTexturePack?
+    private var darkTask: Task<EarthTexturePack, Never>?
+    private var lightTask: Task<EarthTexturePack, Never>?
+
+    func cachedTextures(isDark: Bool) -> EarthTexturePack? {
+        isDark ? darkPack : lightPack
+    }
+
+    /// Loads and grades the Earth textures off `@MainActor`, deduplicating concurrent requests.
+    func loadTexturesAsync(isDark: Bool) async -> EarthTexturePack {
+        if let existing = cachedTextures(isDark: isDark) {
+            return existing
+        }
+        if isDark {
+            if let task = darkTask { return await task.value }
+            let task = Task.detached(priority: .userInitiated) {
+                EarthTextureLoader.build(isDark: true)
+            }
+            darkTask = task
+            let built = await task.value
+            darkPack = built
+            darkTask = nil
+            return built
+        } else {
+            if let task = lightTask { return await task.value }
+            let task = Task.detached(priority: .userInitiated) {
+                EarthTextureLoader.build(isDark: false)
+            }
+            lightTask = task
+            let built = await task.value
+            lightPack = built
+            lightTask = nil
+            return built
+        }
+    }
 
     func textures(isDark: Bool) -> EarthTexturePack {
         if isDark {
@@ -420,6 +454,9 @@ final class EarthTextureCache {
 
 private enum EarthTextureLoader {
     private static let ciContext = CIContext(options: [.useSoftwareRenderer: false])
+    /// 2048x1024 stays >3x oversampled on iPhone/iPad globe cards while using 75% less
+    /// RAM, GPU texture bandwidth, and CoreImage synthesis time than raw 4K.
+    private static let maxTexturePixelSize = 2048
 
     static func build(isDark: Bool) -> EarthTexturePack {
         guard let dayRaw = loadBundledCGImage("earth_day"),
@@ -461,10 +498,18 @@ private enum EarthTextureLoader {
         let url = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "Earth")
             ?? Bundle.main.url(forResource: name, withExtension: "jpg")
         guard let url,
-              let src = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let img = CGImageSourceCreateImageAtIndex(src, 0, nil)
+              let src = CGImageSourceCreateWithURL(url as CFURL, nil)
         else { return nil }
-        return img
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: false,
+            kCGImageSourceThumbnailMaxPixelSize: maxTexturePixelSize,
+        ]
+        if let thumb = CGImageSourceCreateThumbnailAtIndex(src, 0, options as CFDictionary) {
+            return thumb
+        }
+        return CGImageSourceCreateImageAtIndex(src, 0, nil)
     }
 
     private static func buildVividDayDiffuse(from day: CGImage) -> CGImage {
