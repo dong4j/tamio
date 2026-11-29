@@ -203,7 +203,7 @@ enum TamioBackupManager {
 
         var payload = TamioBackupPayload(
             exportedAt: Date(),
-            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.3"
+            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.4"
         )
 
         if options.includeServersAndCredentials {

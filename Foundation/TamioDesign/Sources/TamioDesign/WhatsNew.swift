@@ -79,7 +79,7 @@ public struct WhatsNewRelease: Identifiable, Sendable {
 
 public enum WhatsNewCatalog {
     public static var currentAppVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.3"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.4"
     }
 
     public static func releaseNotesURL(for version: String = currentAppVersion) -> URL {
@@ -100,6 +100,36 @@ public enum WhatsNewCatalog {
 
     public static var releases: [WhatsNewRelease] {
         [
+            WhatsNewRelease(
+                version: "0.4.4",
+                releaseNotesURL: releaseNotesURL(for: "0.4.4"),
+                features: [
+                    WhatsNewFeature(
+                        id: "hang-free-ssh-ai-streaming",
+                        symbol: "bolt.shield.fill",
+                        tint: .purple,
+                        title: String(localized: "Hang-Free SSH AI Streaming"),
+                        description: String(localized: "Added async streaming backpressure and isolated historical messages from live replies so long SSH AI Copilot conversations stay smooth and never freeze mid-answer."),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "faster-activity-cards-lower-cpu",
+                        symbol: "gauge.with.needle.fill",
+                        tint: .cyan,
+                        title: String(localized: "Faster Activity Cards & Lower Idle CPU"),
+                        description: String(localized: "Precomputed activity titles, SSH operations, and output line counts, removed per-frame JSON parsing and line splitting, and replaced heavy shimmer overlays with scene-aware breathing indicators."),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "offloaded-terminal-agent-io",
+                        symbol: "cpu.fill",
+                        tint: .green,
+                        title: String(localized: "Offloaded Terminal Snapshots & Agent I/O"),
+                        description: String(localized: "Moved terminal transcript capture, agent activity persistence, and background command redaction off the main thread, and fixed a secret-redaction regex slowdown."),
+                        platform: .all
+                    ),
+                ]
+            ),
             WhatsNewRelease(
                 version: "0.4.3",
                 releaseNotesURL: releaseNotesURL(for: "0.4.3"),

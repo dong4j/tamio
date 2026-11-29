@@ -13,6 +13,11 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-11-29
+
+### Fixed
+- **Eliminated mid-conversation freezes and background CPU spikes in SSH AI Copilot and AI Assistant.** Added async backpressure to `BalancedEmitter` so slow UI frames coalesce streaming chunks instead of piling up on `@MainActor`, split `AssistantTranscriptView` into cold historical rows (`.equatable()`) and an isolated live streaming tail with deferred sticky-scroll tracking to eliminate re-entrant `GraphHost` layout loops, precomputed `AssistantActivitySummary` titles, SSH operations, and output line counts so `ActivitySummaryRow` never runs `JSONSerialization`, ICU number formatting, or megabyte line splitting per frame, replaced `GeometryReader` shimmer with scene-aware breathing opacity, isolated terminal AI live banners and offloaded terminal transcript capture, fixed a ReDoS regex in `SecretRedactor`, and moved `AgentActivityLog` disk writes and `AgentJobStore` output redaction off `@MainActor`.
+
 ## [0.4.3] - 2026-11-29
 
 ### Fixed
