@@ -311,7 +311,10 @@ public final class AgentJobStore {
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
 
-        let hostPolls = job.buffers.map { $0.snapshot(from: safeOffset, maxBytes: safeMax) }
+        let buffers = job.buffers
+        let hostPolls = await Task.detached(priority: .userInitiated) {
+            buffers.map { $0.snapshot(from: safeOffset, maxBytes: safeMax) }
+        }.value
         return AgentJobPollResult(
             jobID: job.id,
             running: job.isRunning,

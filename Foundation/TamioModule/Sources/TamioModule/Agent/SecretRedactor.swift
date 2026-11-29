@@ -183,7 +183,7 @@ public enum SecretRedactor {
         )
 
         static let puttyPrivateLines = compile(
-            #"Private-Lines:\s*\d+\r?\n(?:[A-Za-z0-9+/=]{16,}\r?\n?)+"#
+            #"Private-Lines:\s*\d+\r?\n(?:[A-Za-z0-9+/=]{16,}(?:\r?\n|$))+"#
         )
 
         static let urlCredentials = compile(

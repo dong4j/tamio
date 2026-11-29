@@ -84,6 +84,7 @@ public final class AgentActivityLog: ObservableObject {
     public var onRecord: ((AgentActivity) -> Void)?
 
     private let file: URL?
+    private let writer = ActivityFileWriter()
 
     public init(file: URL? = AgentActivityLog.defaultFile) {
         self.file = file
@@ -198,8 +199,44 @@ public final class AgentActivityLog: ObservableObject {
     }
 
     private func save() {
-        guard let file, let data = try? JSONEncoder.activity.encode(entries) else { return }
-        try? data.write(to: file, options: .atomic)
+        guard let file else { return }
+        writer.enqueue(entries: entries, to: file)
+    }
+}
+
+/// Coalesces and writes `agent-activity.json` off `@MainActor` so recording tool
+/// calls never stalls the UI with large JSON encoding or atomic disk flushes.
+private final class ActivityFileWriter: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "sb.moe.tamio.agentActivity.io", qos: .utility)
+    private let lock = NSLock()
+    private var pending: (url: URL, entries: [AgentActivity])?
+    private var scheduled = false
+
+    func enqueue(entries: [AgentActivity], to url: URL) {
+        lock.lock()
+        pending = (url, entries)
+        let shouldSchedule = !scheduled
+        scheduled = true
+        lock.unlock()
+
+        guard shouldSchedule else { return }
+        queue.async { [weak self] in
+            guard let self else { return }
+            while true {
+                self.lock.lock()
+                let next = self.pending
+                self.pending = nil
+                if next == nil {
+                    self.scheduled = false
+                    self.lock.unlock()
+                    return
+                }
+                self.lock.unlock()
+                if let next, let data = try? JSONEncoder.activity.encode(next.entries) {
+                    try? data.write(to: next.url, options: .atomic)
+                }
+            }
+        }
     }
 }
 
