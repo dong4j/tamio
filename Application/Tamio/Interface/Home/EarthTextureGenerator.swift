@@ -446,6 +446,40 @@ final class EarthTextureCache {
 
     private var darkPack: EarthTexturePack?
     private var lightPack: EarthTexturePack?
+    private var darkTask: Task<EarthTexturePack, Never>?
+    private var lightTask: Task<EarthTexturePack, Never>?
+
+    func cachedTextures(isDark: Bool) -> EarthTexturePack? {
+        isDark ? darkPack : lightPack
+    }
+
+    /// Loads and grades the 4K Earth textures off `@MainActor`, deduplicating concurrent requests.
+    func loadTexturesAsync(isDark: Bool) async -> EarthTexturePack {
+        if let existing = cachedTextures(isDark: isDark) {
+            return existing
+        }
+        if isDark {
+            if let task = darkTask { return await task.value }
+            let task = Task.detached(priority: .userInitiated) {
+                EarthTextureLoader.build(isDark: true)
+            }
+            darkTask = task
+            let built = await task.value
+            darkPack = built
+            darkTask = nil
+            return built
+        } else {
+            if let task = lightTask { return await task.value }
+            let task = Task.detached(priority: .userInitiated) {
+                EarthTextureLoader.build(isDark: false)
+            }
+            lightTask = task
+            let built = await task.value
+            lightPack = built
+            lightTask = nil
+            return built
+        }
+    }
 
     func textures(isDark: Bool) -> EarthTexturePack {
         if isDark {

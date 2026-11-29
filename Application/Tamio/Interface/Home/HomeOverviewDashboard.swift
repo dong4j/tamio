@@ -174,8 +174,7 @@ final class HomeFleetOverviewModel: ObservableObject {
 
     private func sampleNow(throttled: Bool) {
         let now = Date()
-        if throttled, now.timeIntervalSince(lastSampledAt) < 1.2 {
-            recomputeRegions()
+        if throttled, now.timeIntervalSince(lastSampledAt) < 2.0 {
             return
         }
         lastSampledAt = now
@@ -241,7 +240,7 @@ final class HomeFleetOverviewModel: ObservableObject {
         if snapshots.count > Self.maxStoredSnapshots {
             snapshots.removeFirst(snapshots.count - Self.maxStoredSnapshots)
         }
-        if let latestUpdate {
+        if let latestUpdate, lastHeartbeatAt != latestUpdate {
             lastHeartbeatAt = latestUpdate
         }
         recomputeRegions()
@@ -259,7 +258,7 @@ final class HomeFleetOverviewModel: ObservableObject {
             counts[code] = entry
         }
 
-        regions = counts.map { code, value in
+        let nextRegions = counts.map { code, value in
             let coords = FleetRegionCatalog.coordinates(for: code)
             return FleetRegionSummary(
                 code: code,
@@ -275,6 +274,9 @@ final class HomeFleetOverviewModel: ObservableObject {
             if lhs.totalCount != rhs.totalCount { return lhs.totalCount > rhs.totalCount }
             if lhs.onlineCount != rhs.onlineCount { return lhs.onlineCount > rhs.onlineCount }
             return lhs.code < rhs.code
+        }
+        if nextRegions != regions {
+            regions = nextRegions
         }
     }
 
@@ -303,6 +305,7 @@ struct HomeOverviewDashboard: View {
     @State private var timeWindow: HomeFleetOverviewModel.TimeWindow = .seconds60
     @State private var hoveredNetworkDate: Date?
     @State private var pinnedNetworkSnapshotID: Int?
+    @State private var containerWidth: CGFloat = 1000
 
     private var latest: HomeFleetOverviewModel.Snapshot? { model.snapshots.last }
 
@@ -311,17 +314,18 @@ struct HomeOverviewDashboard: View {
     }
 
     var body: some View {
+        let wideKPI = containerWidth >= 820
+        let wideRow2 = containerWidth >= 840
         VStack(alignment: .leading, spacing: 12) {
-            // Row 1: 4 Clean Native KPI Cards
-            ViewThatFits(in: .horizontal) {
+            // Row 1: 4 Clean Native KPI Cards (single branch avoids ViewThatFits double-building)
+            if wideKPI {
                 HStack(spacing: 12) {
                     onlineNodesCard
                     avgCPUCard
                     memoryUsageCard
                     regionsCard
                 }
-                .frame(minWidth: 820)
-
+            } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     onlineNodesCard
                     avgCPUCard
@@ -330,20 +334,24 @@ struct HomeOverviewDashboard: View {
                 }
             }
 
-            // Row 2: Native Apple MapKit (3D Globe / Map) + Aggregated Live Network
-            ViewThatFits(in: .horizontal) {
+            // Row 2: 3D Globe / Map + Aggregated Live Network (single branch so only one 3D globe & chart mount)
+            if wideRow2 {
                 HStack(alignment: .top, spacing: 12) {
                     nodeDistributionCard
                         .frame(maxWidth: .infinity)
                     liveNetworkCard
                         .frame(maxWidth: .infinity)
                 }
-                .frame(minWidth: 840)
-
+            } else {
                 VStack(spacing: 12) {
                     nodeDistributionCard
                     liveNetworkCard
                 }
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            if width > 10, abs(width - containerWidth) > 2 {
+                containerWidth = width
             }
         }
         .onAppear {
@@ -396,19 +404,8 @@ struct HomeOverviewDashboard: View {
 
             Spacer(minLength: 8)
 
-            TimelineView(.periodic(from: .now, by: 1.0)) { timeline in
-                let caption: String = {
-                    guard let hb = model.lastHeartbeatAt else { return String(localized: "Waiting for telemetry…") }
-                    let secs = max(0, Int(timeline.date.timeIntervalSince(hb)))
-                    return secs <= 1
-                        ? String(localized: "Updated just now")
-                        : String(localized: "Updated \(secs)s ago")
-                }()
-                Text(caption)
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.rxInkSecondary)
-            }
-            .padding(.bottom, 6)
+            MacHeartbeatCaption(lastHeartbeatAt: model.lastHeartbeatAt)
+                .padding(.bottom, 6)
 
             UsageBar(fraction: ratio, color: statusTint, height: 5)
         }
@@ -907,5 +904,24 @@ struct HomeOverviewDashboard: View {
         .frame(minHeight: 332, alignment: .topLeading)
         .rxCard()
         .rxRise(5)
+    }
+}
+
+private struct MacHeartbeatCaption: View {
+    let lastHeartbeatAt: Date?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1.0)) { timeline in
+            let caption: String = {
+                guard let hb = lastHeartbeatAt else { return String(localized: "Waiting for telemetry…") }
+                let secs = max(0, Int(timeline.date.timeIntervalSince(hb)))
+                return secs <= 1
+                    ? String(localized: "Updated just now")
+                    : String(localized: "Updated \(secs)s ago")
+            }()
+            Text(caption)
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(.rxInkSecondary)
+        }
     }
 }

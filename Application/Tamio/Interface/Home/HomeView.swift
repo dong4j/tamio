@@ -447,18 +447,17 @@ private struct MacServerStatusCard: View {
                             .lineLimit(1)
 
                         if store.showRenewalReminder,
-                           let badge = machine.renewalBadgeText(),
-                           let urgency = machine.renewalUrgency()
+                           let renewal = machine.renewalBadge()
                         {
-                            let tint: Color = switch urgency {
+                            let tint: Color = switch renewal.urgency {
                             case .expired: .red
                             case .urgent: .orange
                             case .soon: .yellow
                             case .normal: .secondary
                             }
-                            Text(badge)
+                            Text(renewal.text)
                                 .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                                .foregroundStyle(urgency == .soon ? .orange : tint)
+                                .foregroundStyle(renewal.urgency == .soon ? .orange : tint)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 1.5)
                                 .background(tint.opacity(0.14), in: Capsule())
@@ -797,25 +796,13 @@ private struct MacCardLiveBody: View {
                 Text(percentText)
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(empty ? .rxInkTertiary : .rxInk)
-                    .contentTransition(.numericText())
             }
 
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.primary.opacity(0.09))
-                    if s > 0.01 {
-                        Capsule()
-                            .fill(tint.opacity(0.28))
-                            .frame(width: max(4, geo.size.width * min(1, p + s)))
-                    }
-                    if !empty, p > 0.005 {
-                        Capsule()
-                            .fill(tint)
-                            .frame(width: max(4, geo.size.width * p))
-                    }
-                }
-                .animation(.easeOut(duration: 0.35), value: p)
-            }
+            MacMetricCapsuleBar(
+                primary: empty ? 0 : p,
+                secondary: s,
+                tint: tint
+            )
             .frame(height: 5)
 
             Text(detail)
@@ -929,16 +916,42 @@ private struct MacCardLiveBody: View {
     }
 }
 
+private struct MacMetricCapsuleBar: View {
+    let primary: Double
+    let secondary: Double
+    let tint: Color
+
+    var body: some View {
+        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
+            guard size.width > 0, size.height > 0 else { return }
+            let radius = size.height * 0.5
+            let track = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: radius)
+            context.fill(track, with: .color(Color.primary.opacity(0.09)))
+            if secondary > 0.01 {
+                let secW = max(4, size.width * min(1, primary + secondary))
+                let secPath = Path(roundedRect: CGRect(x: 0, y: 0, width: secW, height: size.height), cornerRadius: radius)
+                context.fill(secPath, with: .color(tint.opacity(0.28)))
+            }
+            if primary > 0.005 {
+                let primW = max(4, size.width * primary)
+                let primPath = Path(roundedRect: CGRect(x: 0, y: 0, width: primW, height: size.height), cornerRadius: radius)
+                context.fill(primPath, with: .color(tint))
+            }
+        }
+    }
+}
+
 private struct MacCardConnectingSkeleton: View {
-    @State private var sweep = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shimmer = false
 
     var body: some View {
+        let pulseOpacity = shimmer ? 0.85 : 0.38
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 10) {
-                col(String(localized: "CPU"), width: 40)
-                col(String(localized: "Memory"), width: 56)
-                col(String(localized: "Disk"), width: 48)
+                col(String(localized: "CPU"), width: 40, opacity: pulseOpacity)
+                col(String(localized: "Memory"), width: 56, opacity: pulseOpacity)
+                col(String(localized: "Disk"), width: 48, opacity: pulseOpacity)
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 10)
@@ -948,8 +961,8 @@ private struct MacCardConnectingSkeleton: View {
             Divider().opacity(0.45).padding(.horizontal, 14)
 
             HStack(spacing: 8) {
-                Capsule().fill(Color.primary.opacity(0.09)).frame(width: 44, height: 9).opacity(shimmer ? 0.95 : 0.4)
-                Capsule().fill(Color.primary.opacity(0.09)).frame(width: 44, height: 9).opacity(shimmer ? 0.95 : 0.4)
+                Capsule().fill(Color.primary.opacity(0.09)).frame(width: 44, height: 9).opacity(pulseOpacity)
+                Capsule().fill(Color.primary.opacity(0.09)).frame(width: 44, height: 9).opacity(pulseOpacity)
                 Spacer()
                 ProgressView().controlSize(.mini)
                 Text("Connecting…").font(.caption2).foregroundStyle(.rxInkSecondary)
@@ -959,31 +972,21 @@ private struct MacCardConnectingSkeleton: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { sweep = true }
-            withAnimation(.easeInOut(duration: 0.95).repeatForever(autoreverses: true)) { shimmer = true }
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.05).repeatForever(autoreverses: true)) { shimmer = true }
         }
+        .onDisappear { shimmer = false }
     }
 
-    private func col(_ title: String, width: CGFloat) -> some View {
+    private func col(_ title: String, width: CGFloat, opacity: Double) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text(title).font(.caption2.weight(.medium)).foregroundStyle(.rxInkSecondary)
                 Spacer()
-                Capsule().fill(Color.primary.opacity(0.09)).frame(width: 24, height: 10).opacity(shimmer ? 0.95 : 0.4)
+                Capsule().fill(Color.primary.opacity(0.09)).frame(width: 24, height: 10).opacity(opacity)
             }
-            GeometryReader { geo in
-                let barW = max(18, geo.size.width * 0.42)
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.primary.opacity(0.08))
-                    Capsule()
-                        .fill(LinearGradient(colors: [.accentColor.opacity(0.05), .accentColor.opacity(0.5), .accentColor.opacity(0.05)], startPoint: .leading, endPoint: .trailing))
-                        .frame(width: barW)
-                        .offset(x: sweep ? geo.size.width - barW : 0)
-                }
-                .clipShape(Capsule())
-            }
-            .frame(height: 5)
-            Capsule().fill(Color.primary.opacity(0.09)).frame(width: width, height: 9).opacity(shimmer ? 0.95 : 0.4)
+            Capsule().fill(Color.primary.opacity(0.08)).frame(height: 5).opacity(opacity)
+            Capsule().fill(Color.primary.opacity(0.09)).frame(width: width, height: 9).opacity(opacity)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
