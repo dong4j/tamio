@@ -59,13 +59,12 @@ Tamio is a native **Swift 6 / SwiftUI** SSH client and AI-powered fleet operatio
 ### 1. Fleet Overview, NASA 3D Globe & High-FPS Home Cards
 - **Adaptive Fleet Overview Dashboard**: Toggleable summary header with 4 KPI tiles (`Online Nodes`, `Average CPU`, `Memory Usage`, `Regions`), a RealityKit Metal PBR **3D Globe** (macOS 15+ / iOS 18+, with SceneKit fallback on macOS 14 / iOS 17) textured with NASA Blue Marble & Black Marble imagery, 3D-anchored `BillboardComponent` region badges, Rayleigh atmospheric glow, a switchable **360° Interactive Flat World Map**, and aggregated **Live Network** Swift Charts with scrub and pin support.
 - **Smooth Scrolling & Offscreen Efficiency**: Earth textures decode and grade asynchronously off the main thread (4K on macOS, 2K downsampled on iOS), RealityKit automatically pauses frame updates when scrolled out of view, and Home cards consolidate live telemetry into a single subscription per card with single-pass `Canvas` metric bars and sparklines.
-- **4 Selectable Card Styles, Custom Sorting & Auto GeoIP**: Switch seamlessly between **Standard**, **Telemetry**, **Compact**, and **List** views with drag-and-drop custom ordering (`Custom Order`, `Online First`, `Name`, `CPU`, `Memory`, `Load`), a one-click **Hide Offline** toggle with live hidden-count badge, cached region detection (ISO/IATA codes, English/CJK city names, hostnames), batched non-blocking public-IP GeoIP backfills (strictly skipping private/LAN/Tailscale IPs), and a manual Region picker.
+- **4 Selectable Card Styles & Auto GeoIP**: Switch seamlessly between **Standard**, **Telemetry**, **Compact**, and **List** views with equal-height online/offline cards, cached region detection (ISO/IATA codes, English/CJK city names, hostnames), batched non-blocking public-IP GeoIP backfills (strictly skipping private/LAN/Tailscale IPs), and a manual Region picker.
 
 ### 2. AI Fleet Assistant, SSH Copilot & Dedicated MCP Hub
 - **Dedicated MCP Sidebar Tab (`⌘6`, macOS) & 35 Shared Tools**: Equal-height Surge-style cards with official vector brand icons for **Claude Code, Codex CLI, Cursor, Claude Desktop, Windsurf, VS Code, and Gemini CLI** — featuring one-click install/update/uninstall, live JSON-RPC handshake checks, Tamio Skill installation, per-host access controls, and off-main-thread socket writes and config scans. Includes 26 server ops tools plus 9 approval-gated app management tools (`get_app_status`, `list_groups`, `list_sessions`, `open_terminal`, `open_files`, `open_monitor`, `close_session`, `navigate_app`, `update_app_settings`).
 - **Live SSH AI Copilot**: On macOS, resize the split panel, expand reading width, or detach into a floating Always-on-Top `NSPanel`. On iOS/iPadOS, keep interacting with your terminal behind the half-sheet Copilot (`presentationBackgroundInteraction`) and monitor AI commands from a pulsing terminal banner. Executed commands render live inline **SSH Operation Cards** with collapsible output and Copy / Insert / Run controls.
 - **200K–1M Context Window & Hang-Free Architecture**: Default 200K token context budget (presets up to `1M`), clickable context meter, **Auto-Compact Long Context** and on-demand **Compact In-Place** rolling summaries, head/tail-preserving tool output compaction, default-on cross-session memory, searchable virtualized model popovers, cached off-main-thread Keychain and `FoundationModels` probes, debounced draft/index saves, async conversation hydration, background terminal snapshot secret redaction, and off-main-thread Markdown parsing.
-- **Standalone `Packages/AssistantKit` & Metal Disintegration FX**: Core multi-provider streaming engine, Keychain store, context compaction, approval gate, and SwiftUI chat components live in the reusable `Packages/AssistantKit` package (`AssistantKit` + `AssistantUI`), paired with a Telegram-inspired 2D Stable Fluids **Metal GPU fluid & dust disintegration animation** when deleting AI conversations or messages (respecting Reduce Motion).
 - **Providers, Safety & Skills**: Supports **10+ remote providers** (OpenAI, Anthropic Claude, Google Gemini, DeepSeek, OpenRouter, xAI, Ollama, OpenAI/Anthropic-compatible relays with Test Connection & Fetch Models) plus **Apple Intelligence** (On-Device & Private Cloud Compute), local secret redaction, command risk grading (Read-only / Modify / High Risk), inline approval cards, and **14 built-in Ops Skills** plus custom `SKILL.md` import.
 
 ### 3. Ghostty Terminal, 4K SSH Flight Animation & Automation
@@ -87,7 +86,7 @@ Tamio is a native **Swift 6 / SwiftUI** SSH client and AI-powered fleet operatio
 
 ## Install
 
-Every push to `main` (and every `v*` tag) automatically builds and publishes both packages to **[GitHub Releases](https://github.com/zxfccmm4/tamio/releases/latest)**:
+Download prebuilt releases from **[GitHub Releases](https://github.com/zxfccmm4/tamio/releases/latest)**:
 
 | Platform | Package | Installation |
 | :--- | :--- | :--- |
@@ -141,7 +140,6 @@ zip -r -q TamioMobile-ios.ipa Payload
 ### Unit Tests & Project Generation
 
 ```sh
-swift test --package-path Packages/AssistantKit
 swift test --package-path Foundation/TamioModule
 swift test --package-path Foundation/TamioAssistant
 swift test --package-path Foundation/TamioTerminal
@@ -157,13 +155,12 @@ After editing `project.yml`, regenerate the project with `cd Application/Tamio &
 | :--- | :--- |
 | `Application/Tamio` | Native macOS app (SwiftUI + AppKit, Ghostty, MCP tab, auto-updater) |
 | `Application/TamioMobile` | Native iOS & iPadOS app + `TamioMobileWidgets` Live Activities |
-| `Packages/AssistantKit` | Standalone multi-provider AI engine (`AssistantKit`) and SwiftUI chat/Metal FX components (`AssistantUI`) |
 | `Foundation/TamioModule` | Core store, iCloud sync, SFTP engine, GeoIP, and MCP server (`Agent/`) |
-| `Foundation/TamioAssistant` | Lightweight Tamio SSH/MCP adapter wrapping `Packages/AssistantKit` |
+| `Foundation/TamioAssistant` | Shared AI provider store, pipeline, context compaction, and Markdown UI |
 | `Foundation/TamioDesign` | Shared design tokens, Canvas charts, and cross-platform What's New sheet |
 | `Foundation/TamioTerminal` | Ghostty terminal wrapper and configuration catalog |
 | `Foundation/MachineStatus*` | Agentless SSH server telemetry collectors and shared status components |
-| `.github/workflows/ios.yml` | Automatically builds and publishes `TamioMobile-<tag>.ipa` and `Tamio-<tag>-macOS.dmg` on every push to `main` or `v*` tag |
+| `.github/workflows/ios.yml` | Builds and publishes both `TamioMobile-<tag>.ipa` and `Tamio-<tag>-macOS.dmg` on every `v*` tag |
 
 </details>
 
