@@ -216,10 +216,14 @@ public struct UnifiedComposerView: View {
         }
         #else
         content()
-            .background(
-                Color.rxSurface,
-                in: RoundedRectangle(cornerRadius: radius, style: .continuous)
-            )
+            .background {
+                if hasApproval {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(Color.rxSurface)
+                } else {
+                    RXCardBackground(radius: radius)
+                }
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(
@@ -227,8 +231,8 @@ public struct UnifiedComposerView: View {
                             ? approvalBorderColor
                             : (isDropTargeted
                                 ? Color.accentColor
-                                : (isFocused ? Color.accentColor.opacity(0.45) : approvalBorderColor)),
-                        lineWidth: (hasApproval || isDropTargeted) ? 1.4 : (isFocused ? 1.0 : 0.75)
+                                : (isFocused ? Color.rxAccent.opacity(0.45) : Color.clear)),
+                        lineWidth: (hasApproval || isDropTargeted) ? 1.4 : (isFocused ? 1.0 : 0)
                     )
             )
             .overlay {
@@ -249,9 +253,9 @@ public struct UnifiedComposerView: View {
             }
             .shadow(
                 color: isFocused
-                    ? Color.accentColor.opacity(colorScheme == .dark ? 0.16 : 0.10)
-                    : Color.black.opacity(colorScheme == .dark ? 0.25 : 0.05),
-                radius: isFocused ? 14 : 10,
+                    ? Color.rxAccent.opacity(colorScheme == .dark ? 0.16 : 0.10)
+                    : Color.black.opacity(colorScheme == .dark ? 0.18 : 0.04),
+                radius: isFocused ? 14 : 8,
                 y: 2
             )
             .scaleEffect(isDropTargeted ? 1.01 : 1.0)

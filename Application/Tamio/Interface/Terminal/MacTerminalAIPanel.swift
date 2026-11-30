@@ -178,6 +178,7 @@ struct MacTerminalAIPanel: View {
     let close: () -> Void
 
     @State private var assistant = ServerAssistant.shared
+    @State private var providerStore = AIProviderStore.shared
     @State private var bridge = AssistantAgentBridge.shared
     @ObservedObject private var floatingController = MacTerminalAIFloatingController.shared
     @AppStorage("sb.moe.tamio.terminalAIShowSSHOps") private var showSSHOperations = true
@@ -284,18 +285,12 @@ struct MacTerminalAIPanel: View {
         }
         .background {
             if presentation == .docked {
-                RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
-                    .fill(Color.rxSurface.opacity(0.78))
+                RXCardBackground(radius: RX.Radius.card)
             } else {
                 Color.rxWindow.opacity(0.68)
             }
         }
-        .overlay {
-            if presentation == .docked {
-                RoundedRectangle(cornerRadius: RX.Radius.card, style: .continuous)
-                    .strokeBorder(Color.rxHairline, lineWidth: 0.5)
-            }
-        }
+        .clipShape(RoundedRectangle(cornerRadius: presentation == .docked ? RX.Radius.card : 0, style: .continuous))
         .onAppear {
             bridge.install()
             bridge.inlineApprovalActive = true
@@ -308,22 +303,33 @@ struct MacTerminalAIPanel: View {
     // MARK: - Header & Controls
 
     private var panelHeader: some View {
-        HStack(spacing: 8) {
+        let selection = assistant.effectiveSelection(for: assistant.activeConversationID)
+        let iconSource = MacAIProviderIconSource.from(selection: selection, store: providerStore)
+        let model = assistant.activeModelLabel()
+
+        return HStack(spacing: 8) {
             if presentation == .floating {
                 // Leave breathing room for macOS traffic light buttons in transparent titlebar.
                 Color.clear.frame(width: 58, height: 1)
             }
 
-            Image(systemName: "sparkles")
-                .foregroundStyle(Color.accentColor)
+            MacAIProviderBadgeView(source: iconSource, size: .compact)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("SSH AI Copilot")
                     .font(.rxBodyStrong)
-                if presentation == .floating || isExpanded {
-                    Text(context.displayName)
-                        .font(.caption2)
+                    .foregroundStyle(.rxInk)
+                let subtitle: String = {
+                    if presentation == .floating || isExpanded {
+                        return model.isEmpty ? context.displayName : "\(context.displayName) · \(model)"
+                    }
+                    return model.isEmpty ? assistant.activeProviderLabel : model
+                }()
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.system(size: 10.5, design: .monospaced))
                         .foregroundStyle(.rxInkSecondary)
+                        .lineLimit(1)
                 }
             }
 
@@ -476,35 +482,49 @@ struct MacTerminalAIPanel: View {
     }
 
     private var emptyQuickActions: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            quickButton("Explain current screen & errors", "stethoscope",
+        VStack(alignment: .leading, spacing: 9) {
+            CapsLabel("Quick Actions")
+                .padding(.horizontal, 2)
+                .padding(.top, 2)
+
+            quickButton("Explain current screen & errors", "stethoscope", .rxSuccess,
                         String(localized: "Analyze the current SSH terminal screen output, explain any errors or warnings, and give me the exact fix commands."))
-            quickButton("Check services & ports", "network",
+            quickButton("Check services & ports", "network", .rxSeries2,
                         String(localized: "Give me a concise shell command to inspect listening ports and failed systemd services on this server."))
-            quickButton("Check disk & memory", "internaldrive",
+            quickButton("Check disk & memory", "internaldrive", .orange,
                         String(localized: "Help me inspect disk usage, large log directories, and top memory processes on this server."))
             Spacer()
         }
         .padding(12)
     }
 
-    private func quickButton(_ title: LocalizedStringKey, _ icon: String, _ prompt: String) -> some View {
+    private func quickButton(_ title: LocalizedStringKey, _ icon: String, _ tint: Color, _ prompt: String) -> some View {
         Button {
             sendPrompt(prompt, explicitAttachments: pendingAttachments)
             pendingAttachments = []
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 9) {
                 Image(systemName: icon)
-                    .font(.caption)
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 16)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 26, height: 26)
+                    .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 Text(title)
-                    .font(.caption.weight(.medium))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.rxInk)
-                Spacer()
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.rxInkTertiary)
             }
             .padding(9)
-            .background(Color.rxSurfaceSunken, in: RoundedRectangle(cornerRadius: 8))
+            .background(Color.rxSurfaceSunken.opacity(0.78), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color.rxHairline, lineWidth: 0.5)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
     }
