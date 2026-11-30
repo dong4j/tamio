@@ -82,6 +82,7 @@ struct TerminalPage: View {
                                     flightCoordinator.dismiss(contextID: context.id)
                                 }
                             }
+                            .id(flight.id)
                             .transition(.opacity.combined(with: .scale(scale: 1.02)))
                             .zIndex(2)
                         }

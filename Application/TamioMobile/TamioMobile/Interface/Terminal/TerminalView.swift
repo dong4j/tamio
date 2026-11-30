@@ -316,6 +316,7 @@ private struct TerminalSessionHost: View {
                             flightCoordinator.dismiss(contextID: activeContext.id)
                         }
                     }
+                    .id(flight.id)
                     .zIndex(20)
                     .transition(.opacity)
                 }

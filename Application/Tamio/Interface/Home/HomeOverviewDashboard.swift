@@ -247,19 +247,29 @@ final class HomeFleetOverviewModel: ObservableObject {
     }
 
     private func recomputeRegions() {
-        var counts: [String: (online: Int, total: Int)] = [:]
+        var counts: [String: (online: Int, total: Int, coords: [(lat: Double, lon: Double)])] = [:]
         for machine in boundMachines {
             guard let code = FleetRegionCatalog.detectRegionCode(for: machine) else { continue }
-            var entry = counts[code] ?? (0, 0)
+            var entry = counts[code] ?? (0, 0, [])
             entry.total += 1
             if let session = boundSessions[machine.id], session.phase == .connected, session.status.hasData {
                 entry.online += 1
             }
+            if let loc = GeoCatalog.location(for: machine) {
+                entry.coords.append((loc.latitude, loc.longitude))
+            }
             counts[code] = entry
         }
 
-        let nextRegions = counts.map { code, value in
-            let coords = FleetRegionCatalog.coordinates(for: code)
+        let nextRegions = counts.compactMap { code, value -> FleetRegionSummary? in
+            let coords: (lat: Double, lon: Double)
+            if let centroid = EarthGeoMath.centroid(of: value.coords) {
+                coords = centroid
+            } else if let country = GeoCatalog.coordinates(forCountry: code) {
+                coords = (country.latitude, country.longitude)
+            } else {
+                return nil
+            }
             return FleetRegionSummary(
                 code: code,
                 displayName: FleetRegionCatalog.localizedName(for: code),

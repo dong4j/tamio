@@ -33,6 +33,23 @@ struct SSHGeoEndpoint: Equatable, Sendable {
     let flag: String?
     let latitude: Double
     let longitude: Double
+    let isLocal: Bool
+
+    init(
+        label: String,
+        subtitle: String,
+        flag: String?,
+        latitude: Double,
+        longitude: Double,
+        isLocal: Bool = false
+    ) {
+        self.label = label
+        self.subtitle = subtitle
+        self.flag = flag
+        self.latitude = latitude
+        self.longitude = longitude
+        self.isLocal = isLocal
+    }
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
@@ -41,69 +58,69 @@ struct SSHGeoEndpoint: Equatable, Sendable {
 
 enum LocalGeoResolver {
     static func currentOrigin() -> SSHGeoEndpoint {
-        let tzID = TimeZone.current.identifier
-        if let entry = timeZoneCoordinates[tzID] {
-            return SSHGeoEndpoint(
-                label: String(localized: "My Location"),
-                subtitle: entry.city,
-                flag: FleetRegionCatalog.flag(for: entry.regionCode),
-                latitude: entry.lat,
-                longitude: entry.lon
-            )
-        }
-
-        if let regionCode = Locale.current.region?.identifier.uppercased(), regionCode.count == 2 {
-            let coords = FleetRegionCatalog.coordinates(for: regionCode)
-            return SSHGeoEndpoint(
-                label: String(localized: "My Location"),
-                subtitle: FleetRegionCatalog.localizedName(for: regionCode),
-                flag: FleetRegionCatalog.flag(for: regionCode),
-                latitude: coords.lat,
-                longitude: coords.lon
-            )
-        }
-
-        let approxLon = Double(TimeZone.current.secondsFromGMT()) / 3600.0 * 15.0
+        let local = GeoCatalog.currentLocalOrigin()
+        let subtitle = local.city
+            ?? (local.regionCode.isEmpty ? String(localized: "Local") : GeoCatalog.localizedCountryName(for: local.regionCode))
         return SSHGeoEndpoint(
             label: String(localized: "My Location"),
-            subtitle: tzID.components(separatedBy: "/").last?.replacingOccurrences(of: "_", with: " ") ?? "Local",
-            flag: nil,
-            latitude: 30.0,
-            longitude: max(-180, min(180, approxLon))
+            subtitle: subtitle,
+            flag: local.regionCode.isEmpty ? nil : RDMachine.flag(for: local.regionCode),
+            latitude: local.latitude,
+            longitude: local.longitude
         )
     }
 
     static func destination(for machine: RDMachine, origin: SSHGeoEndpoint) -> SSHGeoEndpoint {
-        if let code = FleetRegionCatalog.detectRegionCode(for: machine) {
-            var coords = FleetRegionCatalog.coordinates(for: code)
-            let rawDist = distanceKilometers(from: origin.coordinate, to: CLLocationCoordinate2D(latitude: coords.lat, longitude: coords.lon))
-            if rawDist < 180 {
-                coords.lat = max(-70, min(72, coords.lat + 3.0))
-                coords.lon += 4.2
-                if coords.lon > 180 { coords.lon -= 360 }
-            }
+        // Pure local/LAN servers stay inside the user's own metro area rather than jumping across seas.
+        if machine.explicitOrInferredRegionCode == nil, machine.isLocalOrPrivateAddress {
+            let destLat = max(-70.0, min(72.0, origin.latitude + 0.18))
+            let destLon = wrapLongitude(origin.longitude + 0.24)
             return SSHGeoEndpoint(
                 label: machine.name,
-                subtitle: FleetRegionCatalog.localizedName(for: code),
-                flag: FleetRegionCatalog.flag(for: code),
-                latitude: coords.lat,
-                longitude: coords.lon
+                subtitle: String(localized: "Local Network"),
+                flag: machine.countryFlag ?? origin.flag,
+                latitude: destLat,
+                longitude: destLon,
+                isLocal: true
             )
         }
 
-        let isLocal = isPrivateOrLocalAddress(machine.remoteAddress)
-        let latOffset = isLocal ? 3.2 : 9.5
-        let lonOffset = isLocal ? 5.0 : 18.0
-        let destLat = max(-70, min(72, origin.latitude + latOffset))
-        var destLon = origin.longitude + lonOffset
-        if destLon > 180 { destLon -= 360 }
+        if let location = GeoCatalog.location(for: machine) {
+            var lat = location.latitude
+            var lon = location.longitude
+            let rawDist = distanceKilometers(
+                from: origin.coordinate,
+                to: CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            )
+            // Keep same-city / same-hub flights as a short local metro arc (~38 km) instead of
+            // offsetting by hundreds of kilometers into another country or ocean.
+            if rawDist < 60 {
+                lat = max(-70.0, min(72.0, lat + 0.25))
+                lon = wrapLongitude(lon + 0.34)
+            }
+            let countryName = FleetRegionCatalog.localizedName(for: location.regionCode)
+            let subtitle = location.city ?? countryName
+            return SSHGeoEndpoint(
+                label: machine.name,
+                subtitle: subtitle,
+                flag: FleetRegionCatalog.flag(for: location.regionCode),
+                latitude: lat,
+                longitude: lon,
+                isLocal: false
+            )
+        }
 
+        // Unresolved public host: stay near origin until GeoIP refines it instead of flying
+        // thousands of kilometers to a fabricated country.
+        let destLat = max(-70.0, min(72.0, origin.latitude + 0.35))
+        let destLon = wrapLongitude(origin.longitude + 0.48)
         return SSHGeoEndpoint(
             label: machine.name,
-            subtitle: isLocal ? String(localized: "Local Network") : machine.remoteAddress,
+            subtitle: machine.remoteAddress,
             flag: machine.countryFlag,
             latitude: destLat,
-            longitude: destLon
+            longitude: destLon,
+            isLocal: false
         )
     }
 
@@ -112,71 +129,12 @@ enum LocalGeoResolver {
             .distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude)) / 1000.0
     }
 
-    private static func isPrivateOrLocalAddress(_ host: String) -> Bool {
-        let h = host.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        return h == "localhost"
-            || h == "127.0.0.1"
-            || h.hasPrefix("192.168.")
-            || h.hasPrefix("10.")
-            || h.hasPrefix("100.64.")
-            || h.hasPrefix("172.16.")
-            || h.hasPrefix("172.17.")
-            || h.hasPrefix("172.18.")
-            || h.hasPrefix("172.19.")
-            || h.hasPrefix("172.2")
-            || h.hasPrefix("172.30.")
-            || h.hasPrefix("172.31.")
-            || h.hasSuffix(".local")
-            || h.hasSuffix(".lan")
+    private static func wrapLongitude(_ lon: Double) -> Double {
+        var wrapped = lon
+        if wrapped > 180 { wrapped -= 360 }
+        if wrapped < -180 { wrapped += 360 }
+        return wrapped
     }
-
-    private struct TZCity {
-        let lat: Double
-        let lon: Double
-        let regionCode: String
-        let city: String
-    }
-
-    private static let timeZoneCoordinates: [String: TZCity] = [
-        "Asia/Shanghai": TZCity(lat: 31.23, lon: 121.47, regionCode: "CN", city: "Shanghai"),
-        "Asia/Chongqing": TZCity(lat: 29.56, lon: 106.55, regionCode: "CN", city: "Chongqing"),
-        "Asia/Harbin": TZCity(lat: 45.80, lon: 126.53, regionCode: "CN", city: "Harbin"),
-        "Asia/Urumqi": TZCity(lat: 43.83, lon: 87.62, regionCode: "CN", city: "Urumqi"),
-        "Asia/Hong_Kong": TZCity(lat: 22.32, lon: 114.17, regionCode: "HK", city: "Hong Kong"),
-        "Asia/Macau": TZCity(lat: 22.20, lon: 113.54, regionCode: "MO", city: "Macau"),
-        "Asia/Taipei": TZCity(lat: 25.03, lon: 121.56, regionCode: "TW", city: "Taipei"),
-        "Asia/Tokyo": TZCity(lat: 35.68, lon: 139.69, regionCode: "JP", city: "Tokyo"),
-        "Asia/Seoul": TZCity(lat: 37.57, lon: 126.98, regionCode: "KR", city: "Seoul"),
-        "Asia/Singapore": TZCity(lat: 1.35, lon: 103.82, regionCode: "SG", city: "Singapore"),
-        "Asia/Kuala_Lumpur": TZCity(lat: 3.14, lon: 101.69, regionCode: "MY", city: "Kuala Lumpur"),
-        "Asia/Bangkok": TZCity(lat: 13.76, lon: 100.50, regionCode: "TH", city: "Bangkok"),
-        "Asia/Ho_Chi_Minh": TZCity(lat: 10.82, lon: 106.63, regionCode: "VN", city: "Ho Chi Minh"),
-        "Asia/Jakarta": TZCity(lat: -6.21, lon: 106.85, regionCode: "ID", city: "Jakarta"),
-        "Asia/Manila": TZCity(lat: 14.60, lon: 120.98, regionCode: "PH", city: "Manila"),
-        "Asia/Kolkata": TZCity(lat: 19.08, lon: 72.88, regionCode: "IN", city: "Mumbai"),
-        "Asia/Dubai": TZCity(lat: 25.20, lon: 55.27, regionCode: "AE", city: "Dubai"),
-        "Australia/Sydney": TZCity(lat: -33.87, lon: 151.21, regionCode: "AU", city: "Sydney"),
-        "Australia/Melbourne": TZCity(lat: -37.81, lon: 144.96, regionCode: "AU", city: "Melbourne"),
-        "Pacific/Auckland": TZCity(lat: -36.85, lon: 174.76, regionCode: "NZ", city: "Auckland"),
-        "America/Los_Angeles": TZCity(lat: 34.05, lon: -118.24, regionCode: "US", city: "Los Angeles"),
-        "America/San_Francisco": TZCity(lat: 37.77, lon: -122.42, regionCode: "US", city: "San Francisco"),
-        "America/Denver": TZCity(lat: 39.74, lon: -104.99, regionCode: "US", city: "Denver"),
-        "America/Chicago": TZCity(lat: 41.88, lon: -87.63, regionCode: "US", city: "Chicago"),
-        "America/New_York": TZCity(lat: 40.71, lon: -74.01, regionCode: "US", city: "New York"),
-        "America/Toronto": TZCity(lat: 43.65, lon: -79.38, regionCode: "CA", city: "Toronto"),
-        "America/Vancouver": TZCity(lat: 49.28, lon: -123.12, regionCode: "CA", city: "Vancouver"),
-        "America/Sao_Paulo": TZCity(lat: -23.55, lon: -46.63, regionCode: "BR", city: "São Paulo"),
-        "Europe/London": TZCity(lat: 51.51, lon: -0.13, regionCode: "GB", city: "London"),
-        "Europe/Paris": TZCity(lat: 48.86, lon: 2.35, regionCode: "FR", city: "Paris"),
-        "Europe/Berlin": TZCity(lat: 52.52, lon: 13.40, regionCode: "DE", city: "Berlin"),
-        "Europe/Amsterdam": TZCity(lat: 52.37, lon: 4.90, regionCode: "NL", city: "Amsterdam"),
-        "Europe/Zurich": TZCity(lat: 47.37, lon: 8.54, regionCode: "CH", city: "Zurich"),
-        "Europe/Stockholm": TZCity(lat: 59.33, lon: 18.07, regionCode: "SE", city: "Stockholm"),
-        "Europe/Helsinki": TZCity(lat: 60.17, lon: 24.94, regionCode: "FI", city: "Helsinki"),
-        "Europe/Warsaw": TZCity(lat: 52.23, lon: 21.01, regionCode: "PL", city: "Warsaw"),
-        "Europe/Moscow": TZCity(lat: 55.76, lon: 37.62, regionCode: "RU", city: "Moscow"),
-        "Europe/Istanbul": TZCity(lat: 41.01, lon: 28.98, regionCode: "TR", city: "Istanbul"),
-    ]
 }
 
 // MARK: - Flight Coordinator (Per-Terminal Launch Trigger)
@@ -187,12 +145,31 @@ final class SSHFlightCoordinator: ObservableObject {
     static let enabledKey = "sb.moe.tamio.sshFlightAnimationEnabled"
 
     struct Flight: Identifiable, Equatable {
-        let id = UUID()
+        let id: UUID
         let contextID: UUID
         let origin: SSHGeoEndpoint
-        let destination: SSHGeoEndpoint
+        var destination: SSHGeoEndpoint
         let remoteAddress: String
         let duration: TimeInterval
+        let launchedAt: Date
+
+        init(
+            id: UUID = UUID(),
+            contextID: UUID,
+            origin: SSHGeoEndpoint,
+            destination: SSHGeoEndpoint,
+            remoteAddress: String,
+            duration: TimeInterval,
+            launchedAt: Date = Date()
+        ) {
+            self.id = id
+            self.contextID = contextID
+            self.origin = origin
+            self.destination = destination
+            self.remoteAddress = remoteAddress
+            self.duration = duration
+            self.launchedAt = launchedAt
+        }
     }
 
     @Published private(set) var activeFlights: [UUID: Flight] = [:]
@@ -208,13 +185,55 @@ final class SSHFlightCoordinator: ObservableObject {
         guard Self.isEnabled else { return }
         let origin = LocalGeoResolver.currentOrigin()
         let dest = LocalGeoResolver.destination(for: machine, origin: origin)
-        activeFlights[contextID] = Flight(
+        let flight = Flight(
             contextID: contextID,
             origin: origin,
             destination: dest,
             remoteAddress: machine.remoteAddress,
             duration: 1.95
         )
+        activeFlights[contextID] = flight
+
+        // For public hosts missing persisted GeoIP coordinates, resolve immediately so the
+        // destination can refine during Phase 0 (wholeEarthDive) before takeoff and persist for future launches.
+        if !machine.isLocalOrPrivateAddress, !machine.remoteAddress.isEmpty, machine.geoLocation == nil {
+            let machineID = machine.id
+            let address = machine.remoteAddress
+            let flightID = flight.id
+            Task { [weak self] in
+                guard let geo = await MachineGeoLocator.shared.lookupGeo(for: address) else { return }
+                await MainActor.run {
+                    let store = TamioStore.shared
+                    var updatedMachine = machine
+                    if var stored = store.machineGroup.machines.first(where: { $0.id == machineID }) {
+                        let before = stored
+                        if stored.regionCode == nil {
+                            stored.setGeoLocation(geo, updateRegionCode: stored.explicitOrInferredRegionCode == nil)
+                        } else if stored.regionCode == geo.regionCode {
+                            stored.setGeoLocation(geo, updateRegionCode: false)
+                        }
+                        if stored != before {
+                            store.machineGroup.insert(stored)
+                        }
+                        updatedMachine = stored
+                    } else {
+                        updatedMachine.setGeoLocation(geo, updateRegionCode: updatedMachine.explicitOrInferredRegionCode == nil)
+                    }
+
+                    guard let self,
+                          var active = self.activeFlights[contextID],
+                          active.id == flightID,
+                          Date().timeIntervalSince(active.launchedAt) < FlightKinematics.wholeEarthDuration - 0.04
+                    else { return }
+
+                    let refined = LocalGeoResolver.destination(for: updatedMachine, origin: active.origin)
+                    if refined != active.destination {
+                        active.destination = refined
+                        self.activeFlights[contextID] = active
+                    }
+                }
+            }
+        }
     }
 
     func dismiss(contextID: UUID) {
@@ -277,10 +296,12 @@ private struct FlightKinematics {
         self.flightDuration = max(1.1, flight.duration)
         self.distanceKm = LocalGeoResolver.distanceKilometers(from: flight.origin.coordinate, to: flight.destination.coordinate)
 
-        // Scale orbital altitude & cruise zoom cleanly to distance so both regional hops and transoceanic flights look cinematic.
+        // Scale orbital altitude & cruise zoom cleanly to distance so local hops stay tightly framed
+        // over the user's city while transoceanic flights show a sweeping orbital arc.
+        let shortBlend = min(1.0, max(0.0, distanceKm / 400.0))
         let distRatio = min(1.0, max(0.0, distanceKm / 11_000.0))
-        self.liftHeight = Float(0.11 + distRatio * 0.17)
-        self.cruiseCameraZ = 2.42 + distRatio * 0.62
+        self.liftHeight = Float(0.055 + shortBlend * 0.055 + distRatio * 0.17)
+        self.cruiseCameraZ = 2.12 + shortBlend * 0.30 + distRatio * 0.62
 
         self.originDir = simd_normalize(EarthGeoMath.positionSIMD(lat: origin.latitude, lon: origin.longitude, radius: 1.0))
         self.destDir = simd_normalize(EarthGeoMath.positionSIMD(lat: destination.latitude, lon: destination.longitude, radius: 1.0))
@@ -353,8 +374,9 @@ private struct FlightKinematics {
         let lat = asin(max(-1.0, min(1.0, Double(dir.y)))) * 180.0 / .pi
         let lon = atan2(Double(dir.x), Double(dir.z)) * 180.0 / .pi
         let archOblique = sin(p * .pi)
-        let viewLat = max(-62.0, min(62.0, lat - 13.0 * (0.45 + 0.55 * archOblique)))
-        let viewLon = lon + 7.5 * archOblique
+        let shortBlend = min(1.0, max(0.0, distanceKm / 400.0))
+        let viewLat = max(-62.0, min(62.0, lat - (6.0 + 7.0 * shortBlend) * (0.45 + 0.55 * archOblique)))
+        let viewLon = lon + (7.5 * shortBlend) * archOblique
         let angles = EarthGeoMath.earthRigAngles(focusingLat: viewLat, lon: viewLon)
 
         // Dynamic camera altitude: takeoff (2.38) -> cruise apex (cruiseCameraZ) -> landing swoop (2.18)
@@ -438,6 +460,9 @@ private final class SSHFlightSceneController: ObservableObject {
     private weak var yawNode: SCNNode?
     private weak var cameraNode: SCNNode?
     private weak var routeMaterial: SCNMaterial?
+    private weak var groundNode: SCNNode?
+    private weak var arcNode: SCNNode?
+    private weak var destNode: SCNNode?
     private weak var destBeaconMaterial: SCNMaterial?
     private weak var destHaloMaterial: SCNMaterial?
 
@@ -446,6 +471,9 @@ private final class SSHFlightSceneController: ObservableObject {
         pitchNode: SCNNode,
         yawNode: SCNNode,
         cameraNode: SCNNode,
+        groundNode: SCNNode,
+        arcNode: SCNNode,
+        destNode: SCNNode,
         routeMaterial: SCNMaterial,
         destBeaconMaterial: SCNMaterial,
         destHaloMaterial: SCNMaterial
@@ -454,9 +482,34 @@ private final class SSHFlightSceneController: ObservableObject {
         self.pitchNode = pitchNode
         self.yawNode = yawNode
         self.cameraNode = cameraNode
+        self.groundNode = groundNode
+        self.arcNode = arcNode
+        self.destNode = destNode
         self.routeMaterial = routeMaterial
         self.destBeaconMaterial = destBeaconMaterial
         self.destHaloMaterial = destHaloMaterial
+    }
+
+    func updateRoute(kinematics: FlightKinematics) {
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        let groundSCN = kinematics.groundPoints3D.map { SCNVector3(CGFloat($0.x), CGFloat($0.y), CGFloat($0.z)) }
+        let groundGeo = EarthGeoMath.makeTubeGeometry(points: groundSCN, radius: 0.0024, radialSegments: 6)
+        if let mat = groundNode?.geometry?.firstMaterial {
+            groundGeo.materials = [mat]
+        }
+        groundNode?.geometry = groundGeo
+
+        let arcSCN = kinematics.arcPoints3D.map { SCNVector3(CGFloat($0.x), CGFloat($0.y), CGFloat($0.z)) }
+        let arcGeo = EarthGeoMath.makeTexturedTubeGeometry(points: arcSCN, radius: 0.0062, radialSegments: 8)
+        if let routeMaterial {
+            arcGeo.materials = [routeMaterial]
+        }
+        arcNode?.geometry = arcGeo
+
+        let destPos = kinematics.destDir * 1.012
+        destNode?.position = SCNVector3(CGFloat(destPos.x), CGFloat(destPos.y), CGFloat(destPos.z))
+        SCNTransaction.commit()
     }
 
     func apply(pose: FlightFramePose) {
@@ -588,7 +641,8 @@ private struct SceneKitTrackingEarthView: NSViewRepresentable {
         groundMat.diffuse.contents = NSColor(srgbRed: 0.25, green: 0.72, blue: 1.0, alpha: 0.28)
         groundMat.writesToDepthBuffer = false
         groundGeo.materials = [groundMat]
-        yawNode.addChildNode(SCNNode(geometry: groundGeo))
+        let groundNode = SCNNode(geometry: groundGeo)
+        yawNode.addChildNode(groundNode)
 
         // True 3D spherical great-circle orbital flight arc with live GPU plasma shader
         let arcSCN = kinematics.arcPoints3D.map { SCNVector3(CGFloat($0.x), CGFloat($0.y), CGFloat($0.z)) }
@@ -657,6 +711,9 @@ private struct SceneKitTrackingEarthView: NSViewRepresentable {
             pitchNode: pitchNode,
             yawNode: yawNode,
             cameraNode: cameraNode,
+            groundNode: groundNode,
+            arcNode: arcNode,
+            destNode: destNode.node,
             routeMaterial: routeMat,
             destBeaconMaterial: destNode.coreMat,
             destHaloMaterial: destNode.haloMat
@@ -794,6 +851,11 @@ struct SSHFlightOverlayView: View {
                 return
             }
             beginFlightLifecycle()
+        }
+        .onChange(of: flight.destination) { _, _ in
+            let updated = FlightKinematics(flight: flight)
+            kinematics = updated
+            controller.updateRoute(kinematics: updated)
         }
     }
 
@@ -1076,7 +1138,11 @@ struct SSHFlightOverlayView: View {
                         Text(coordText)
                             .font(.system(size: 10, weight: .medium, design: .monospaced))
                             .foregroundStyle(.secondary)
-                        if kinematics.distanceKm >= 1 {
+                        if flight.destination.isLocal {
+                            Text(String(localized: "Local"))
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                        } else if kinematics.distanceKm >= 1 {
                             Text(String(format: "%.0f km", kinematics.distanceKm))
                                 .font(.system(size: 10, weight: .semibold).monospacedDigit())
                                 .foregroundStyle(.secondary)

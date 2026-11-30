@@ -6,6 +6,7 @@
 //  and the Fleet Overview 3D Globe / Map.
 //
 
+import Darwin
 import Foundation
 
 private final class RegionDetectionCache: @unchecked Sendable {
@@ -64,28 +65,132 @@ public extension RDMachine {
             return Self.normalizedISO2(raw)
         }
         set {
-            if let raw = newValue?.trimmingCharacters(in: .whitespacesAndNewlines),
-               let normalized = Self.normalizedISO2(raw)
-            {
-                attachment["region.code"] = normalized
-            } else {
-                attachment["region.code"] = nil
+            let normalized = newValue?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .isEmpty == false
+                ? newValue.flatMap { Self.normalizedISO2($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+                : nil
+            let previous = regionCode
+            attachment["region.code"] = normalized
+            // Clear saved GeoIP coordinates whenever the user switches to a different country so
+            // stale IP coordinates never contradict a manual region choice.
+            if previous != normalized, geoRegionCode != normalized {
+                clearGeoLocation()
             }
         }
     }
 
-    /// Best-effort ISO 3166-1 alpha-2 region code for this server, checking:
-    /// 1. Stored `regionCode` (manual choice or IP geolocation)
-    /// 2. Server `name` (2-letter ISO, 3-letter ISO/IATA codes like HKG/SGP/NRT, country/city names, CJK names)
-    /// 3. `remoteAddress` hostname clues (subdomain prefixes like `jp1.example.com` or ccTLDs like `.jp`/`.hk`)
-    /// 4. `group` and `tags`
-    var detectedRegionCode: String? {
+    /// GeoIP-resolved latitude saved in `attachment` (`geo.lat`).
+    var geoLatitude: Double? {
+        guard let raw = attachment["geo.lat"], let value = Double(raw),
+              value.isFinite, (-90.0 ... 90.0).contains(value)
+        else { return nil }
+        return value
+    }
+
+    /// GeoIP-resolved longitude saved in `attachment` (`geo.lon`).
+    var geoLongitude: Double? {
+        guard let raw = attachment["geo.lon"], let value = Double(raw),
+              value.isFinite, (-180.0 ... 180.0).contains(value)
+        else { return nil }
+        return value
+    }
+
+    /// GeoIP-resolved city name saved in `attachment` (`geo.city`).
+    var geoCity: String? {
+        let trimmed = attachment["geo.city"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// ISO-2 region code associated with the saved `geo.lat` / `geo.lon` coordinates.
+    var geoRegionCode: String? {
+        guard let raw = attachment["geo.region"]?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty
+        else { return nil }
+        return Self.normalizedISO2(raw)
+    }
+
+    /// Saved GeoIP location if coordinates are valid and consistent with any explicit `regionCode`.
+    var geoLocation: GeoLocation? {
+        guard let lat = geoLatitude, let lon = geoLongitude else { return nil }
+        let code = geoRegionCode ?? regionCode
+        guard let code else { return nil }
+        if let explicit = regionCode, explicit != code { return nil }
+        return GeoLocation(regionCode: code, city: geoCity, latitude: lat, longitude: lon)
+    }
+
+    /// Saves or clears GeoIP-resolved coordinates on this server.
+    mutating func setGeoLocation(_ location: GeoLocation?, updateRegionCode: Bool = false) {
+        guard let location,
+              let code = Self.normalizedISO2(location.regionCode),
+              location.latitude.isFinite, (-90.0 ... 90.0).contains(location.latitude),
+              location.longitude.isFinite, (-180.0 ... 180.0).contains(location.longitude)
+        else {
+            clearGeoLocation()
+            return
+        }
+        if updateRegionCode {
+            attachment["region.code"] = code
+        }
+        if let effective = explicitOrInferredRegionCode, effective != code {
+            return
+        }
+        attachment["geo.region"] = code
+        attachment["geo.lat"] = String(format: "%.4f", location.latitude)
+        attachment["geo.lon"] = String(format: "%.4f", location.longitude)
+        let city = location.city?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        attachment["geo.city"] = city.isEmpty ? nil : city
+    }
+
+    mutating func clearGeoLocation() {
+        attachment["geo.region"] = nil
+        attachment["geo.lat"] = nil
+        attachment["geo.lon"] = nil
+        attachment["geo.city"] = nil
+    }
+
+    /// True when `rawAddress` is a loopback, RFC1918 LAN, link-local, ULA, CGNAT/Tailscale,
+    /// or local-domain hostname (`.local`, `.lan`, `.home`, `.internal`, `localhost`).
+    static func isLocalOrPrivateAddress(_ rawAddress: String) -> Bool {
+        let host = MachineGeoLocator.cleanHost(rawAddress)
+        guard !host.isEmpty else { return false }
+        if MachineGeoLocator.isLocalHostname(host) { return true }
+        var v4 = in_addr()
+        var v6 = in6_addr()
+        if inet_pton(AF_INET, host, &v4) == 1 || inet_pton(AF_INET6, host, &v6) == 1 {
+            return !MachineGeoLocator.isPublicRoutableIP(host)
+        }
+        return false
+    }
+
+    /// True when this server's `remoteAddress` points to a local/private address.
+    var isLocalOrPrivateAddress: Bool {
+        Self.isLocalOrPrivateAddress(remoteAddress)
+    }
+
+    /// Region code coming strictly from explicit `regionCode` or metadata clues (name, hostname,
+    /// group, tags), without falling back to the user's local region for LAN/private IPs.
+    var explicitOrInferredRegionCode: String? {
         if let explicit = regionCode { return explicit }
         if let fromName = Self.regionCode(in: name) { return fromName }
         if let fromHost = Self.regionCode(inHost: remoteAddress) { return fromHost }
         if let fromGroup = Self.regionCode(in: group) { return fromGroup }
         for tag in tags {
             if let fromTag = Self.regionCode(in: tag) { return fromTag }
+        }
+        return nil
+    }
+
+    /// Best-effort ISO 3166-1 alpha-2 region code for this server, checking:
+    /// 1. Stored `regionCode` (manual choice or IP geolocation)
+    /// 2. Server `name` (flag emoji, country/city names, 3-letter ISO/IATA codes, 2-letter ISO codes)
+    /// 3. `remoteAddress` hostname clues (subdomain prefixes like `jp1.example.com` or ccTLDs like `.jp`/`.hk`)
+    /// 4. `group` and `tags`
+    /// 5. Current device region for local/LAN/private IP servers (`127.0.0.1`, `192.168.x.x`, `10.x.x.x`, `*.local`, etc.)
+    var detectedRegionCode: String? {
+        if let known = explicitOrInferredRegionCode { return known }
+        if isLocalOrPrivateAddress {
+            return GeoCatalog.localRegionCode()
         }
         return nil
     }
@@ -124,24 +229,9 @@ public extension RDMachine {
             .split(whereSeparator: { !$0.isLetter })
             .map(String.init)
 
-        // 2. Leading 2-letter ISO code in any case ("JP1", "us-sjc", "uk_london"),
-        //    excluding common short English words that are rarely standalone country prefixes.
-        if let first = words.first, first.count == 2,
-           let code = normalizedISO2(first),
-           !ambiguousLowercaseTwoLetterWords.contains(first.lowercased()) || first == first.uppercased()
-        {
-            return code
-        }
-
-        // 3. Uppercase 2-letter ISO code anywhere ("Docker DE Frankfurt", "edge-HK-02")
-        for word in words.dropFirst() where word.count == 2 && word == word.uppercased() {
-            if let code = normalizedISO2(word) {
-                return code
-            }
-        }
-
-        // 4. Exact token match for 3-letter ISO alpha-3, IATA datacenter/airport codes,
+        // 2. Exact token match for 3-letter ISO alpha-3, IATA datacenter/airport codes,
         //    and single-word English country/city names ("HKG", "Malaysia", "Singapore", "Tokyo", "Frankfurt").
+        //    Checked before 2-letter abbreviations so names like "AI-Tokyo" or "LA-LosAngeles" resolve cleanly.
         for word in words {
             let lower = word.lowercased()
             if word == word.uppercased(), let upperMapped = uppercaseOnlyTokenMap[word] {
@@ -152,10 +242,28 @@ public extension RDMachine {
             }
         }
 
-        // 5. Multi-word English & CJK country/city substrings ("Hong Kong", "Los Angeles", "香港", "马来西亚", "新加坡")
+        // 3. Multi-word English & CJK country/city substrings ("Hong Kong", "Los Angeles", "香港", "马来西亚", "新加坡")
         let lower = trimmed.lowercased()
         for (needle, code) in substringMap {
             if lower.contains(needle) {
+                return code
+            }
+        }
+
+        // 4. Leading 2-letter ISO code in any case ("JP1", "us-sjc", "uk_london"),
+        //    excluding common tech acronyms & short English words that collide with tiny ISO codes
+        //    (e.g. AI=Anguilla, LA=Laos, SH=Saint Helena, BJ=Benin, CF=Central African Republic, PG=Papua New Guinea).
+        if let first = words.first, first.count == 2,
+           let code = normalizedISO2(first),
+           !nonGeographicTwoLetterAcronyms.contains(code),
+           !ambiguousLowercaseTwoLetterWords.contains(first.lowercased()) || first == first.uppercased()
+        {
+            return code
+        }
+
+        // 5. Uppercase 2-letter ISO code anywhere ("Docker DE Frankfurt", "edge-HK-02")
+        for word in words.dropFirst() where word.count == 2 && word == word.uppercased() {
+            if let code = normalizedISO2(word), !nonGeographicTwoLetterAcronyms.contains(code) {
                 return code
             }
         }
@@ -256,6 +364,18 @@ public extension RDMachine {
     private static let ambiguousLowercaseTwoLetterWords: Set<String> = [
         "am", "as", "at", "be", "by", "do", "go", "id", "in", "is", "it",
         "la", "ma", "me", "my", "no", "re", "so", "to", "tv",
+    ]
+
+    /// 2-letter ISO codes that collide heavily with common tech/infra/city abbreviations in server names
+    /// (AI, IO, CI, CD, QA, PR, ML, CF, PG, MC, MS, SS, WS, DO, TV, LA, SH, BJ, SZ, etc.) and should
+    /// never be inferred from a bare 2-letter token (explicit `regionCode` and GeoIP still support them).
+    private static let nonGeographicTwoLetterAcronyms: Set<String> = [
+        "AD", "AI", "AM", "AS", "BJ", "BT", "CD", "CF", "CI", "DM", "DO",
+        "FM", "GG", "IM", "IO", "LA", "LY", "MA", "MC", "MD", "ME", "ML",
+        "MN", "MS", "NA", "NC", "NE", "NU", "PG", "PM", "PR", "QA", "RE",
+        "SB", "SC", "SD", "SH", "SM", "SN", "SO", "SR", "SS", "ST", "SY",
+        "SZ", "TC", "TD", "TG", "TK", "TL", "TM", "TO", "TT", "TV", "UG",
+        "UM", "VA", "VC", "VG", "VI", "VU", "WF", "WS", "YE", "YT",
     ]
 
     /// ccTLDs heavily repurposed as generic tech domains rather than indicating server location.
