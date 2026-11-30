@@ -297,7 +297,9 @@ struct AIProviderSettingsView: View {
                     .accessibilityLabel("Edit")
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button("Delete", role: .destructive) { providerPendingDelete = provider }
+                    // Deletion waits for confirmation; avoid `role: .destructive` so UIKit
+                    // does not trigger a conflicting UICollectionView row removal.
+                    Button("Delete") { providerPendingDelete = provider }.tint(.red)
                     Button("Edit") { editingProvider = provider }.tint(.blue)
                 }
             }

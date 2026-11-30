@@ -97,11 +97,15 @@ struct ServersView: View {
                                         .tint(.blue)
                                     }
                                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                        Button(role: .destructive) {
+                                        // Omit `role: .destructive` because deletion happens asynchronously after
+                                        // confirmation; UIKit's destructive swipe action otherwise removes the row
+                                        // immediately and crashes UpdateCoalescingCollectionView on batch update.
+                                        Button {
                                             ServerActions.delete([machine.id])
                                         } label: {
                                             Label("Delete", systemImage: "trash")
                                         }
+                                        .tint(.red)
 
                                         Button {
                                             actions.edit(machine.id)
@@ -331,11 +335,12 @@ enum ServerActions {
         ) { confirmed in
             guard confirmed else { return }
             var candidatePrivateIdentities: [RDIdentity.ID] = []
+            var nextMachines = store.machineGroup
             for machine in machines {
                 if let session = MonitorCenter.shared.session(for: machine) {
                     MonitorCenter.shared.end(session.id)
                 }
-                let record = store.machineGroup[machine]
+                let record = nextMachines[machine]
                 if record.isNotPlaceholder(),
                    let raw = record.associatedIdentity,
                    let id = UUID(uuidString: raw),
@@ -343,13 +348,22 @@ enum ServerActions {
                 {
                     candidatePrivateIdentities.append(id)
                 }
-                store.machineGroup.delete(machine)
+                nextMachines.delete(machine)
             }
-            for id in candidatePrivateIdentities {
-                let raw = id.uuidString
-                let stillReferenced = store.machineGroup.machines.contains { $0.associatedIdentity == raw }
-                if !stillReferenced {
-                    store.identityGroup.delete(id)
+            store.machineGroup = nextMachines
+            if !candidatePrivateIdentities.isEmpty {
+                var nextIdentities = store.identityGroup
+                var identitiesChanged = false
+                for id in candidatePrivateIdentities {
+                    let raw = id.uuidString
+                    let stillReferenced = nextMachines.machines.contains { $0.associatedIdentity == raw }
+                    if !stillReferenced {
+                        nextIdentities.delete(id)
+                        identitiesChanged = true
+                    }
+                }
+                if identitiesChanged {
+                    store.identityGroup = nextIdentities
                 }
             }
             store.cleanRecentIfNeeded()

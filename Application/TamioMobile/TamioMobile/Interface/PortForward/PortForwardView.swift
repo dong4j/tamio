@@ -70,11 +70,14 @@ struct PortForwardView: View {
                                 }
                             )
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) {
+                                // Deletion waits for confirmation; avoid `role: .destructive` so UIKit
+                                // does not trigger a conflicting UICollectionView row removal.
+                                Button {
                                     PortForwardActions.delete(forward.id)
                                 } label: {
                                     Label("Delete", systemImage: "trash")
                                 }
+                                .tint(.red)
 
                                 Button {
                                     editor = EditorTarget(forward: forward.id)

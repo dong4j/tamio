@@ -48,7 +48,9 @@ public extension TamioStore {
                 }
             }
         onMainThread {
-            self.recentRecord = build
+            if self.recentRecord != build {
+                self.recentRecord = build
+            }
         }
     }
 
