@@ -15,6 +15,10 @@ import TamioAssistant
 import TamioDesign
 import TamioModule
 
+extension Notification.Name {
+    static let tamioOpenAssistant = Notification.Name("sb.moe.tamio.openAssistant")
+}
+
 enum AppRoute: Hashable {
     case home
     case servers
@@ -77,6 +81,9 @@ struct ContentView: View {
             }
         }
         .tint(.rxAccent)
+        .onReceive(NotificationCenter.default.publisher(for: .tamioOpenAssistant)) { _ in
+            selection = .assistant
+        }
     }
 
     // MARK: - iOS 18 / 26 / 27 Adaptive Native Shell
@@ -600,6 +607,7 @@ struct MoreView: View {
                 case "portforward": pushed = .portForward
                 case "ghostremote": pushed = .ghostRemote
                 case "settings": pushed = .settings
+                case "about": pushed = .about
                 default: break
                 }
             #endif

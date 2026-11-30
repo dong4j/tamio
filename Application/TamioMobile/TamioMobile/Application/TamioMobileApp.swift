@@ -38,6 +38,7 @@ struct TamioMobileApp: App {
         LiveStatusCenter.shared.start()
         AssistantPlatformHooks.shared.onExecutingSessionsChanged = { _ in
             BackgroundGraceController.noteSessionsChanged()
+            SessionActivityController.shared.sync()
         }
         AssistantPlatformHooks.shared.fallbackApprove = { request in
             await withCheckedContinuation { continuation in
@@ -181,6 +182,20 @@ struct TamioMobileApp: App {
     }
 
     private func handleIncomingURL(_ url: URL) {
+        if url.scheme == "tamio", url.host == "assistant" {
+            if let rawID = url.pathComponents.dropFirst().first,
+               let uuid = UUID(uuidString: rawID)
+            {
+                ServerAssistant.shared.selectConversation(uuid)
+            }
+            if let root = UIWindow.shutUpKeyWindow?.rootViewController,
+               root.presentedViewController != nil
+            {
+                root.dismiss(animated: true)
+            }
+            NotificationCenter.default.post(name: .tamioOpenAssistant, object: nil)
+            return
+        }
         if url.scheme == "tamio",
            let rawID = url.pathComponents.dropFirst().first,
            let uuid = UUID(uuidString: rawID)
