@@ -34,6 +34,13 @@ DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-}"
 # the build the wait.
 bash "$ROOT_DIR/Workflow/Scripts/sparkle.sh"
 
+EXTRA_BUILD_ARGS=()
+if [[ "$CODE_SIGN_IDENTITY" == "-" ]]; then
+    # Hardened Runtime library validation rejects ad-hoc signed embedded
+    # frameworks (e.g. Sparkle.framework) with "different Team IDs".
+    EXTRA_BUILD_ARGS=(ENABLE_HARDENED_RUNTIME=NO)
+fi
+
 xcodebuild \
     -workspace "$ROOT_DIR/App.xcworkspace" \
     -scheme Tamio \
@@ -47,6 +54,7 @@ xcodebuild \
     CODE_SIGN_STYLE=Manual \
     DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
     PROVISIONING_PROFILE_SPECIFIER= \
+    ${EXTRA_BUILD_ARGS[@]+"${EXTRA_BUILD_ARGS[@]}"} \
     build
 
 APP_PATH="$DERIVED_DATA_PATH/Build/Products/$CONFIGURATION/Tamio.app"

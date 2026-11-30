@@ -24,6 +24,7 @@ struct MacAssistantSidebar: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pinnedOnly = false
+    @State private var disintegration = AssistantDisintegrationController()
 
     private var hasPinnedConversations: Bool {
         assistant.conversations.contains(where: \.isPinned)
@@ -44,7 +45,7 @@ struct MacAssistantSidebar: View {
     }
 
     private var historySections: [AssistantHistorySection] {
-        AssistantHistoryGrouping.sections(from: visibleConversations)
+        AssistantHistoryGrouping.sections(for: visibleConversations)
     }
 
     var body: some View {
@@ -86,11 +87,10 @@ struct MacAssistantSidebar: View {
                                             }
                                         },
                                         onDelete: {
-                                            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.85)) {
-                                                assistant.deleteConversation(conv.id)
-                                            }
+                                            deleteWithDisintegration(conv.id)
                                         }
                                     )
+                                    .assistantDisintegrationTarget(id: conv.id, controller: disintegration)
                                     .contextMenu {
                                         contextMenuItems(for: conv)
                                     }
@@ -101,6 +101,11 @@ struct MacAssistantSidebar: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 10)
                 }
+                .assistantDisintegrationHost(
+                    disintegration,
+                    toastAlignment: .bottom,
+                    toastBottomPadding: 12
+                )
             }
         }
         .rxCardChrome(radius: RX.Radius.card)
@@ -266,9 +271,19 @@ struct MacAssistantSidebar: View {
         Divider()
 
         Button(role: .destructive) {
-            assistant.deleteConversation(conv.id)
+            deleteWithDisintegration(conv.id)
         } label: {
             Label("Delete", systemImage: "trash")
+        }
+    }
+
+    private func deleteWithDisintegration(_ id: UUID) {
+        disintegration.disintegrate(
+            id: id,
+            reduceMotion: reduceMotion,
+            toast: AssistantDisintegrationController.conversationDeletedToast
+        ) {
+            assistant.deleteConversation(id)
         }
     }
 }

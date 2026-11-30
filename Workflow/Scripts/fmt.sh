@@ -19,6 +19,9 @@ swiftformat . --swiftversion 6
 cd "$WORKING_ROOT/Foundation"
 swiftformat . --swiftversion 6
 
+cd "$WORKING_ROOT/Packages"
+swiftformat . --swiftversion 6
+
 cd "$WORKING_ROOT"
 
 echo "done fmt"

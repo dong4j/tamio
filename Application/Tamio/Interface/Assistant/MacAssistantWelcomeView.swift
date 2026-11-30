@@ -352,7 +352,7 @@ private struct MacQuickSkillChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: isPinned ? "pin.fill" : skill.category.systemImage)
+                Image(systemName: isPinned ? "pin.fill" : skill.opsCategory.systemImage)
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(isPinned ? .orange : .rxAccent)
                 Text(skill.name)

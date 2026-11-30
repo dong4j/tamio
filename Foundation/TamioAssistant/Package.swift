@@ -20,19 +20,18 @@ let package = Package(
         ),
     ],
     dependencies: [
+        .package(name: "AssistantKit", path: "../../Packages/AssistantKit"),
         .package(name: "TamioModule", path: "../TamioModule"),
         .package(name: "TamioDesign", path: "../TamioDesign"),
-        .package(name: "Keychain", path: "../Keychain"),
         .package(name: "MachineStatus", path: "../MachineStatus"),
         .package(name: "MachineStatusView", path: "../MachineStatusView"),
-        .package(url: "https://github.com/Lakr233/MarkdownView.git", from: "4.8.6"),
     ],
     targets: [
         .target(
             name: "TamioAssistant",
             dependencies: [
+                .product(name: "AssistantKit", package: "AssistantKit"),
                 "TamioModule",
-                "Keychain",
                 "MachineStatus",
                 "MachineStatusView",
             ]
@@ -41,15 +40,14 @@ let package = Package(
             name: "TamioAssistantUI",
             dependencies: [
                 "TamioAssistant",
+                .product(name: "AssistantUI", package: "AssistantKit"),
                 "TamioModule",
                 "TamioDesign",
-                .product(name: "MarkdownView", package: "MarkdownView"),
-                .product(name: "MarkdownParser", package: "MarkdownView"),
             ]
         ),
         .testTarget(
             name: "TamioAssistantTests",
-            dependencies: ["TamioAssistant"]
+            dependencies: ["TamioAssistant", "TamioAssistantUI"]
         ),
     ]
 )

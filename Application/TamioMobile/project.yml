@@ -17,6 +17,7 @@ options:
   createIntermediateGroups: true
   groupSortPosition: top
 packages:
+  AssistantKit: { path: ../../Packages/AssistantKit }
   TamioModule: { path: ../../Foundation/TamioModule }
   TamioAssistant: { path: ../../Foundation/TamioAssistant }
   TamioTerminal: { path: ../../Foundation/TamioTerminal }
@@ -91,6 +92,10 @@ targets:
     dependencies:
       - target: TamioMobileWidgets
         embed: true
+      - package: AssistantKit
+        product: AssistantKit
+      - package: AssistantKit
+        product: AssistantUI
       - package: TamioModule
       - package: TamioAssistant
         product: TamioAssistant

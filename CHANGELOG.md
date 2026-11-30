@@ -13,6 +13,17 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+### Added
+- **Custom server card sorting and Hide Offline toggle on Home (macOS & iOS).** Reorder server cards via drag-and-drop (plus Move to Top/Bottom in the macOS context menu and a native Reorder Servers sheet on iOS), switch between Custom Order, Online First, Name, CPU Usage, Memory Usage, and System Load, and hide offline hosts with a live hidden-count badge and one-click restore.
+- **Telegram-inspired Metal GPU fluid & glittering dust disintegration animation when deleting AI conversations or messages on iOS and macOS.** Deleting a history conversation, clearing history, deleting the active chat, or removing individual/subsequent transcript messages now runs a 2D Stable Fluids GPU solver (curl + stream-function projection with RK2 advection) driving per-point instanced Metal particles with pre-break loosening shiver, a wandering Perlin-noise sweep front, coherent patch lifetimes, square-to-disc-to-1px grain dwindling, warm-white firework-crackle glint with Gaussian bloom, soft iOS haptics, and a floating confirmation toast, falling back cleanly when Reduce Motion is enabled.
+
+### Changed
+- **Improved Home dashboard rendering performance on macOS and iOS.** Consolidated macOS server cards and list rows from 3 separate `MonitorSession` observers per card down to 1 while passing store display flags by value, isolated Live Network chart hover/scrubbing and Node Distribution globe interactions into dedicated child views so KPI cards never re-render on pointer movement, prevented fleet telemetry subscriptions from rebuilding when server order changes, and removed a duplicate session subscription in the iOS fleet summary line.
+- **Extracted the cross-platform AI Assistant engine and SwiftUI components into a standalone `Packages/AssistantKit` Swift Package.** Separated the generic multi-provider streaming engine, Keychain store, rolling context compaction, tool approval gate, `SKILL.md` skills store, and macOS/iOS SwiftUI views (`AssistantKit` + `AssistantUI` with bundled brand assets and multi-language localizations) from Tamio's SSH/MCP logic, leaving `Foundation/TamioAssistant` as a lightweight Tamio adapter with full data backward compatibility.
+
+### Fixed
+- **Fixed overlapping conversation cards and swipe styling in iOS AI Assistant History.** Isolated each conversation into its own spaced `insetGrouped` section card so swiping a row on iOS 26+ no longer detaches and collides with adjacent cards, restored explicit red styling on the Delete swipe action, replaced stretched `Label` scope pills with compact `HStack` badges, prevented title ellipsis truncation, and switched per-second relative timers to concise static relative timestamps.
+
 ## [0.5.0] - 2026-11-30
 
 ### Added

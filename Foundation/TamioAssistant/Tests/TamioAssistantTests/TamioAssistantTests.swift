@@ -14,6 +14,7 @@
 
 import Foundation
 import TamioAssistant
+import TamioAssistantUI
 import TamioModule
 import Testing
 
@@ -25,6 +26,7 @@ private final class StubTool: AssistantTool, @unchecked Sendable {
     let activeStatusText: String
     let systemImage = "wrench"
     let group: AssistantToolGroup = .observation
+    var groupID: String { group.rawValue }
     let access: AssistantToolAccess = .readOnly
     let schema: LLMToolSchema
     let argumentOrder: [String]
@@ -39,7 +41,7 @@ private final class StubTool: AssistantTool, @unchecked Sendable {
             description: "Stub tool",
             inputSchema: [
                 "type": "object",
-                "properties": .object(properties),
+                "properties": .object(properties.mapValues(\.asAssistantJSONValue)),
                 "required": .array(required.map { .string($0) }),
             ]
         )
@@ -327,7 +329,12 @@ private final class StubTool: AssistantTool, @unchecked Sendable {
         targetHosts: ["iStore"],
         durationMs: 420
     )
-    let op = AssistantActivitySummary.SSHOperation.from(id: "tool.1", title: "Run Command", execution: exec)
+    let op = AssistantActivitySummary.SSHOperation.from(
+        id: "tool.1",
+        title: "Run Command",
+        execution: exec,
+        operationToolNames: TamioAssistantConfig.sshToolNames
+    )
     #expect(op.isShellCommand)
     #expect(op.command == "df -h / && uptime")
     #expect(op.sudo)
@@ -342,7 +349,8 @@ private final class StubTool: AssistantTool, @unchecked Sendable {
         ],
         thinkingDuration: 2,
         isRunning: true,
-        showsSteps: false
+        showsSteps: false,
+        operationToolNames: TamioAssistantConfig.sshToolNames
     )
     #expect(summary.sshOperations.count == 1)
     #expect(summary.liveReasoningTail?.contains("Checking tailscale status") == true)
@@ -506,4 +514,31 @@ private final class StubTool: AssistantTool, @unchecked Sendable {
     #expect(result.joined == expected)
     #expect(result.maxConcurrent == 1)
     #expect(result.count < 40)
+}
+
+@Test func targetScope_roundTripsViaCustomMetadataAndLegacyJSON() throws {
+    let hostID = UUID()
+    var conv = AssistantConversation(title: "Prod")
+    conv.targetScope = .hosts([hostID])
+    let data = try JSONEncoder().encode(conv)
+    let decoded = try JSONDecoder().decode(AssistantConversation.self, from: data)
+    #expect(decoded.targetScope == .hosts([hostID]))
+
+    let legacyJSON = """
+    {
+      "id": "33333333-3333-3333-3333-333333333333",
+      "title": "Group Chat",
+      "targetScope": { "group": { "_0": "production" } }
+    }
+    """
+    let legacyConv = try JSONDecoder().decode(AssistantConversation.self, from: Data(legacyJSON.utf8))
+    #expect(legacyConv.targetScope == .group("production"))
+}
+
+@Test @MainActor func tamioBuiltinToolsAndOpsSkillsCatalog() {
+    let tools = TamioMCPBuiltinTool.allBuiltInMCPTools()
+    #expect(!tools.isEmpty)
+    #expect(tools.contains(where: { $0.functionName == "run_command" && $0.group == .remoteShell }))
+    #expect(tools.contains(where: { $0.functionName == "list_hosts" && $0.group == .observation }))
+    #expect(ServerOpsSkillsCatalog.builtInSkills.count == 14)
 }

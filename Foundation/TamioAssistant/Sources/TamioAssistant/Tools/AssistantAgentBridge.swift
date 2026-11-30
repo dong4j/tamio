@@ -8,6 +8,7 @@
 //  lifecycle hooks cleanly through `AssistantPlatformHooks`.
 //
 
+import AssistantKit
 import Foundation
 import MachineStatus
 import MachineStatusView
@@ -110,8 +111,8 @@ public final class AssistantAgentBridge: AgentEnvironment {
                 detail: request.detail,
                 argumentsJSON: AssistantTaskContext.toolArgumentsJSON ?? "{}",
                 argumentOrder: AssistantTaskContext.toolArgumentOrder ?? [],
-                hosts: request.hosts,
-                risk: risk
+                targets: request.hosts,
+                risk: risk.asAssistantRiskAssessment
             )
             let session = ServerAssistant.shared.session(for: cid)
             let decision = await session.approvalGate.request(approvalRequest)

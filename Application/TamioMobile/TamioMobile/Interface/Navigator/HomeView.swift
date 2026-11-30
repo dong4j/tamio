@@ -56,6 +56,8 @@ struct HomeView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.serverActions) private var actions
     @ObservedObject private var live = LiveStatusCenter.shared
+    @ObservedObject private var displayStore = HomeDisplayStore.shared
+    @StateObject private var orderWatcher = HomeLiveOrderWatcher()
 
     @AppStorage(MobileHomeCardStyle.storageKey) private var cardStyleRaw = MobileHomeCardStyle.standard.rawValue
     @AppStorage(MobileHomeOverviewDashboard.enabledKey) private var showOverviewDashboard = true
@@ -64,6 +66,9 @@ struct HomeView: View {
     @State private var groupFilter: String?
     @State private var selectedMachine: RDMachine.ID?
     @State private var pageWidth: CGFloat = 0
+    @State private var showReorderSheet = false
+    @State private var draggingMachineID: RDMachine.ID?
+    @State private var dropTargetMachineID: RDMachine.ID?
     @Namespace private var zoomNamespace
     @Namespace private var stylePickerNamespace
 
@@ -83,14 +88,28 @@ struct HomeView: View {
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
-    private var filteredMachines: [RDMachine] {
-        store.machineGroup.machines
-            .filter { machine in
-                if let groupFilter, machine.group != groupFilter { return false }
-                if !search.isEmpty { return machine.isQualifiedForSearch(text: search) }
-                return true
-            }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    private var groupFilteredMachines: [RDMachine] {
+        store.machineGroup.machines.filter { machine in
+            if let groupFilter, machine.group != groupFilter { return false }
+            if !search.isEmpty { return machine.isQualifiedForSearch(text: search) }
+            return true
+        }
+    }
+
+    private var arranged: (visible: [RDMachine], hiddenOfflineCount: Int) {
+        let _ = orderWatcher.revision
+        return displayStore.arrange(
+            groupFilteredMachines,
+            sessionLookup: { live.session(for: $0) },
+            liveEnabled: live.isEnabled
+        )
+    }
+
+    private func syncOrderWatcher() {
+        let sessions = groupFilteredMachines.compactMap { live.session(for: $0.id) }
+        let needsPhase = (displayStore.hideOffline && live.isEnabled) || displayStore.sortOrder.tracksSessionPhase
+        let needsMetrics = live.isEnabled && displayStore.sortOrder.tracksLiveMetrics
+        orderWatcher.bind(sessions: sessions, needsPhase: needsPhase, needsMetrics: needsMetrics)
     }
 
     private var gridColumns: [GridItem] {
@@ -139,6 +158,7 @@ struct HomeView: View {
             ServerDetailView(machineID: item.id)
                 .appleZoomDestination(sourceID: item.id, in: zoomNamespace)
         }
+        .onAppear { syncOrderWatcher() }
         .onChange(of: groups) { _, next in
             if let groupFilter, !next.contains(groupFilter) { self.groupFilter = nil }
         }
@@ -146,6 +166,20 @@ struct HomeView: View {
             if let selectedMachine, !ids.contains(selectedMachine) {
                 self.selectedMachine = nil
             }
+            syncOrderWatcher()
+        }
+        .onChange(of: Set(live.sessions.keys)) { _, _ in syncOrderWatcher() }
+        .onChange(of: live.isEnabled) { _, _ in syncOrderWatcher() }
+        .onChange(of: displayStore.hideOffline) { _, _ in syncOrderWatcher() }
+        .onChange(of: displayStore.sortOrder) { _, _ in syncOrderWatcher() }
+        .onChange(of: groupFilter) { _, _ in syncOrderWatcher() }
+        .onChange(of: search) { _, _ in syncOrderWatcher() }
+        .sheet(isPresented: $showReorderSheet) {
+            MobileHomeReorderSheet(
+                visibleMachines: arranged.visible,
+                allMachines: store.machineGroup.machines,
+                redacted: store.machineRedacted
+            )
         }
         .task {
             await MachineGeoLocator.shared.backfillMissingRegions(in: store)
@@ -176,11 +210,14 @@ struct HomeView: View {
             }
         } else {
             let currentGroups = groups
-            let machines = filteredMachines
-            if machines.isEmpty {
+            let groupMachines = groupFilteredMachines
+            if groupMachines.isEmpty {
                 ContentUnavailableView.search(text: search)
             } else {
-                let activeSessions = machines.compactMap { live.session(for: $0.id) }
+                let result = arranged
+                let machines = result.visible
+                let hiddenOfflineCount = result.hiddenOfflineCount
+                let dashboardSessions = groupMachines.compactMap { live.session(for: $0.id) }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         if !currentGroups.isEmpty {
@@ -189,73 +226,137 @@ struct HomeView: View {
 
                         if showOverviewDashboard {
                             MobileHomeOverviewDashboard(
-                                machines: machines,
-                                sessions: activeSessions,
+                                machines: groupMachines,
+                                sessions: dashboardSessions,
                                 isWide: isWideDashboard
                             )
                             .padding(.horizontal, 14)
                             .transition(.opacity.combined(with: .move(edge: .top)))
                         }
 
-                        homeControlsBar(machines: machines, sessions: activeSessions)
-                            .padding(.horizontal, 16)
+                        homeControlsBar(
+                            visibleMachines: machines,
+                            groupMachines: groupMachines,
+                            allMachines: allMachines,
+                            sessions: dashboardSessions,
+                            hiddenOfflineCount: hiddenOfflineCount
+                        )
+                        .padding(.horizontal, 16)
 
-                        Group {
-                            if cardStyle == .list {
-                                MobileServerListTableCard(
-                                    machines: machines,
-                                    live: live,
-                                    redacted: store.machineRedacted,
-                                    selectedMachine: sideBySide ? selectedMachine : nil,
-                                    isWide: sizeClass == .regular,
-                                    zoomNamespace: zoomNamespace,
-                                    onOpenDetail: { id in selectedMachine = id }
-                                )
-                            } else {
-                                LazyVGrid(columns: gridColumns, spacing: 10) {
-                                    ForEach(machines) { machine in
-                                        switch cardStyle {
-                                        case .standard:
-                                            ServerStatusCard(
-                                                machine: machine,
-                                                session: live.session(for: machine.id),
-                                                liveEnabled: live.isEnabled,
-                                                redacted: store.machineRedacted,
-                                                showServerNotes: store.showServerNotes,
-                                                showRenewalReminder: store.showRenewalReminder,
-                                                isSelected: sideBySide && selectedMachine == machine.id,
-                                                onOpenDetail: { selectedMachine = machine.id }
-                                            )
-                                            .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 16)
-                                        case .telemetry:
-                                            ServerTelemetryCard(
-                                                machine: machine,
-                                                session: live.session(for: machine.id),
-                                                liveEnabled: live.isEnabled,
-                                                redacted: store.machineRedacted,
-                                                isSelected: sideBySide && selectedMachine == machine.id,
-                                                onOpenDetail: { selectedMachine = machine.id }
-                                            )
-                                            .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 16)
-                                        case .compact:
-                                            ServerCompactCard(
-                                                machine: machine,
-                                                session: live.session(for: machine.id),
-                                                liveEnabled: live.isEnabled,
-                                                redacted: store.machineRedacted,
-                                                isSelected: sideBySide && selectedMachine == machine.id,
-                                                onOpenDetail: { selectedMachine = machine.id }
-                                            )
-                                            .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 14)
-                                        case .list:
-                                            EmptyView()
+                        if machines.isEmpty, hiddenOfflineCount > 0 {
+                            ContentUnavailableView {
+                                Label(String(localized: "All Servers Offline"), systemImage: "eye.slash")
+                            } description: {
+                                Text(String(localized: "\(hiddenOfflineCount) offline servers are currently hidden."))
+                            } actions: {
+                                Button(String(localized: "Show Offline Servers")) {
+                                    HapticsPreference.impact()
+                                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                        displayStore.hideOffline = false
+                                    }
+                                }
+                                .appleProminentButton()
+                            }
+                            .padding(.vertical, 32)
+                        } else {
+                            Group {
+                                if cardStyle == .list {
+                                    MobileServerListTableCard(
+                                        machines: machines,
+                                        live: live,
+                                        redacted: store.machineRedacted,
+                                        selectedMachine: sideBySide ? selectedMachine : nil,
+                                        isWide: sizeClass == .regular,
+                                        zoomNamespace: zoomNamespace,
+                                        onOpenDetail: { id in selectedMachine = id }
+                                    )
+                                } else {
+                                    LazyVGrid(columns: gridColumns, spacing: 10) {
+                                        ForEach(machines) { machine in
+                                            let isDropTarget = dropTargetMachineID == machine.id && draggingMachineID != machine.id
+                                            Group {
+                                                switch cardStyle {
+                                                case .standard:
+                                                    ServerStatusCard(
+                                                        machine: machine,
+                                                        session: live.session(for: machine.id),
+                                                        liveEnabled: live.isEnabled,
+                                                        redacted: store.machineRedacted,
+                                                        showServerNotes: store.showServerNotes,
+                                                        showRenewalReminder: store.showRenewalReminder,
+                                                        isSelected: sideBySide && selectedMachine == machine.id,
+                                                        onOpenDetail: { selectedMachine = machine.id }
+                                                    )
+                                                    .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 16)
+                                                case .telemetry:
+                                                    ServerTelemetryCard(
+                                                        machine: machine,
+                                                        session: live.session(for: machine.id),
+                                                        liveEnabled: live.isEnabled,
+                                                        redacted: store.machineRedacted,
+                                                        isSelected: sideBySide && selectedMachine == machine.id,
+                                                        onOpenDetail: { selectedMachine = machine.id }
+                                                    )
+                                                    .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 16)
+                                                case .compact:
+                                                    ServerCompactCard(
+                                                        machine: machine,
+                                                        session: live.session(for: machine.id),
+                                                        liveEnabled: live.isEnabled,
+                                                        redacted: store.machineRedacted,
+                                                        isSelected: sideBySide && selectedMachine == machine.id,
+                                                        onOpenDetail: { selectedMachine = machine.id }
+                                                    )
+                                                    .appleZoomSource(id: machine.id, in: zoomNamespace, cornerRadius: 14)
+                                                case .list:
+                                                    EmptyView()
+                                                }
+                                            }
+                                            .overlay {
+                                                if isDropTarget {
+                                                    RoundedRectangle(cornerRadius: cardStyle == .compact ? 14 : 16, style: .continuous)
+                                                        .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                                                }
+                                            }
+                                            .draggable(machine.id.uuidString) {
+                                                HStack(spacing: 6) {
+                                                    if let flag = machine.countryFlag { Text(flag) }
+                                                    Text(store.machineRedacted == .all ? "••••••" : machine.name)
+                                                        .font(.caption.weight(.semibold))
+                                                }
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 6)
+                                                .background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+                                                .onAppear { draggingMachineID = machine.id }
+                                            }
+                                            .dropDestination(for: String.self) { items, _ in
+                                                defer {
+                                                    draggingMachineID = nil
+                                                    dropTargetMachineID = nil
+                                                }
+                                                guard let raw = items.first,
+                                                      let sourceID = UUID(uuidString: raw),
+                                                      sourceID != machine.id
+                                                else { return false }
+                                                HapticsPreference.impact()
+                                                withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                                    displayStore.move(sourceID: sourceID, to: machine.id, visibleMachines: machines, allMachines: allMachines)
+                                                }
+                                                return true
+                                            } isTargeted: { targeted in
+                                                if targeted {
+                                                    dropTargetMachineID = machine.id
+                                                } else if dropTargetMachineID == machine.id {
+                                                    dropTargetMachineID = nil
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
+                            .padding(.horizontal, 14)
+                            .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: cardStyle)
                         }
-                        .padding(.horizontal, 14)
-                        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: cardStyle)
                     }
                     .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.86), value: showOverviewDashboard)
                     .padding(.top, 4)
@@ -266,30 +367,145 @@ struct HomeView: View {
     }
 
     @ViewBuilder
-    private func homeControlsBar(machines: [RDMachine], sessions: [MonitorSession]) -> some View {
-        HStack(alignment: .center, spacing: 8) {
+    private func homeControlsBar(
+        visibleMachines: [RDMachine],
+        groupMachines: [RDMachine],
+        allMachines: [RDMachine],
+        sessions: [MonitorSession],
+        hiddenOfflineCount: Int
+    ) -> some View {
+        HStack(alignment: .center, spacing: 6) {
             if showOverviewDashboard {
                 HStack(spacing: 6) {
                     Text(String(localized: "Nodes Overview"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                         .fixedSize()
-                    Text("\(machines.count)")
+                    Text("\(visibleMachines.count)")
                         .font(.caption2.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
                 }
-            } else if live.isEnabled, machines.count > 1 {
-                FleetStatusLine(machines: machines, sessions: sessions)
+            } else if live.isEnabled, groupMachines.count > 1 {
+                FleetStatusLine(machines: groupMachines, sessions: sessions)
             }
 
             Spacer(minLength: 4)
 
+            if live.isEnabled {
+                hideOfflineToggleButton(hiddenCount: hiddenOfflineCount)
+            }
+            sortOrderMenu(allMachines: allMachines)
             dashboardToggleButton
             cardStyleSwitcher
         }
+    }
+
+    private func hideOfflineToggleButton(hiddenCount: Int) -> some View {
+        let active = displayStore.hideOffline
+        return Button {
+            HapticsPreference.impact()
+            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                displayStore.hideOffline.toggle()
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: active ? "eye.slash.fill" : "eye.slash")
+                    .font(.system(size: 11, weight: .semibold))
+                if sizeClass == .regular {
+                    Text(String(localized: "Hide Offline"))
+                        .font(.caption2.weight(.semibold))
+                }
+                if active, hiddenCount > 0 {
+                    Text("\(hiddenCount)")
+                        .font(.system(size: 10, weight: .bold).monospacedDigit())
+                }
+            }
+            .foregroundStyle(active ? Color.accentColor : Color.secondary)
+            .padding(.horizontal, sizeClass == .regular ? 10 : 8)
+            .padding(.vertical, 6)
+            .background(
+                active
+                    ? Color.accentColor.opacity(colorScheme == .dark ? 0.20 : 0.12)
+                    : Color(uiColor: .secondarySystemGroupedBackground),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule().strokeBorder(
+                    active ? Color.accentColor.opacity(0.35) : Color.primary.opacity(0.08),
+                    lineWidth: 0.6
+                )
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(active
+            ? String(localized: "Show offline servers")
+            : String(localized: "Hide offline servers"))
+    }
+
+    private func sortOrderMenu(allMachines: [RDMachine]) -> some View {
+        let isCustom = displayStore.sortOrder == .custom
+        return Menu {
+            ForEach(HomeSortOrder.allCases) { order in
+                Button {
+                    HapticsPreference.impact()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                        displayStore.sortOrder = order
+                    }
+                } label: {
+                    if displayStore.sortOrder == order {
+                        Label(order.title, systemImage: "checkmark")
+                    } else {
+                        Label(order.title, systemImage: order.systemImage)
+                    }
+                }
+            }
+            Divider()
+            Button {
+                HapticsPreference.impact()
+                showReorderSheet = true
+            } label: {
+                Label(String(localized: "Reorder Servers…"), systemImage: "line.3.horizontal")
+            }
+            if !displayStore.customOrder.isEmpty {
+                Button {
+                    HapticsPreference.impact()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                        displayStore.resetCustomOrder(allMachines: allMachines)
+                        displayStore.sortOrder = .custom
+                    }
+                } label: {
+                    Label(String(localized: "Reset Custom Order"), systemImage: "arrow.counterclockwise")
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.system(size: 11, weight: .semibold))
+                if sizeClass == .regular {
+                    Text(displayStore.sortOrder.shortTitle)
+                        .font(.caption2.weight(.semibold))
+                }
+            }
+            .foregroundStyle(isCustom ? Color.secondary : Color.accentColor)
+            .padding(.horizontal, sizeClass == .regular ? 10 : 8)
+            .padding(.vertical, 6)
+            .background(
+                isCustom
+                    ? Color(uiColor: .secondarySystemGroupedBackground)
+                    : Color.accentColor.opacity(colorScheme == .dark ? 0.20 : 0.12),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule().strokeBorder(
+                    isCustom ? Color.primary.opacity(0.08) : Color.accentColor.opacity(0.35),
+                    lineWidth: 0.6
+                )
+            )
+        }
+        .accessibilityLabel(String(localized: "Sort Servers"))
     }
 
     private var dashboardToggleButton: some View {
@@ -426,13 +642,6 @@ private struct FleetStatusLine: View {
                     .combineLatest(session.$lastUpdate.map { $0 != nil }.removeDuplicates())
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] _, _ in self?.revision &+= 1 }
-                    .store(in: &cancellables)
-                session.$lastUpdate
-                    .map { $0 != nil }
-                    .removeDuplicates()
-                    .dropFirst()
-                    .receive(on: DispatchQueue.main)
-                    .sink { [weak self] _ in self?.revision &+= 1 }
                     .store(in: &cancellables)
             }
         }
@@ -2097,6 +2306,66 @@ private struct ServerListRowCard: View {
                     .frame(width: 32)
             }
             .frame(minWidth: 34, alignment: .trailing)
+        }
+    }
+}
+
+// MARK: - Native Reorder Sheet (iOS / iPadOS)
+
+private struct MobileHomeReorderSheet: View {
+    let visibleMachines: [RDMachine]
+    let allMachines: [RDMachine]
+    let redacted: RDMachine.RedactedLevel
+
+    @ObservedObject private var displayStore = HomeDisplayStore.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var items: [RDMachine] = []
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(items) { machine in
+                    HStack(spacing: 10) {
+                        if let flag = machine.countryFlag {
+                            Text(flag).font(.body)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(redacted == .all ? "••••••" : machine.name)
+                                .font(.body.weight(.medium))
+                                .fixedSize(horizontal: false, vertical: true)
+                            if !machine.group.isEmpty {
+                                Text(machine.group)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+                .onMove { source, destination in
+                    HapticsPreference.impact()
+                    let currentVisible = items
+                    items.move(fromOffsets: source, toOffset: destination)
+                    displayStore.moveVisible(
+                        fromOffsets: source,
+                        toOffset: destination,
+                        visibleMachines: currentVisible,
+                        allMachines: allMachines
+                    )
+                }
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle(String(localized: "Reorder Servers"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Done")) {
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                items = visibleMachines
+            }
         }
     }
 }

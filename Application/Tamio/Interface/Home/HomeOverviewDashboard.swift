@@ -68,7 +68,7 @@ final class HomeFleetOverviewModel: ObservableObject {
     @Published private(set) var lastHeartbeatAt: Date?
     @Published private(set) var regions: [FleetRegionSummary] = []
 
-    private var boundMachineIDs: [RDMachine.ID] = []
+    private var boundMachineIDSet: Set<RDMachine.ID> = []
     private var boundMachines: [RDMachine] = []
     private var boundSessions: [RDMachine.ID: MonitorSession] = [:]
     private var cancellables = Set<AnyCancellable>()
@@ -77,15 +77,15 @@ final class HomeFleetOverviewModel: ObservableObject {
     private static let maxStoredSnapshots = 160
 
     func bind(machines: [RDMachine], sessions: [MonitorSession]) {
-        let ids = machines.map(\.id)
+        let idSet = Set(machines.map(\.id))
         let sessionMap = Dictionary(uniqueKeysWithValues: sessions.map { ($0.machine.id, $0) })
-        let sameIDs = ids == boundMachineIDs && sessionMap.count == boundSessions.count
+        let sameMembership = idSet == boundMachineIDSet && Set(sessionMap.keys) == Set(boundSessions.keys)
 
         boundMachines = machines
         boundSessions = sessionMap
 
-        if !sameIDs {
-            boundMachineIDs = ids
+        if !sameMembership {
+            boundMachineIDSet = idSet
             cancellables.removeAll()
 
             for session in sessions {
@@ -306,22 +306,9 @@ struct HomeOverviewDashboard: View {
     let onHide: () -> Void
 
     @StateObject private var model = HomeFleetOverviewModel()
-    @AppStorage(HomeGlobeStyle.storageKey) private var globeStyleRaw = HomeGlobeStyle.globe.rawValue
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
-
-    @State private var selectedRegionCode: String?
-    @State private var globeResetToken = 0
-    @State private var timeWindow: HomeFleetOverviewModel.TimeWindow = .seconds60
-    @State private var hoveredNetworkDate: Date?
-    @State private var pinnedNetworkSnapshotID: Int?
     @State private var containerWidth: CGFloat = 1000
 
     private var latest: HomeFleetOverviewModel.Snapshot? { model.snapshots.last }
-
-    private var globeStyle: HomeGlobeStyle {
-        HomeGlobeStyle(rawValue: globeStyleRaw) ?? .globe
-    }
 
     var body: some View {
         let wideKPI = containerWidth >= 820
@@ -344,18 +331,18 @@ struct HomeOverviewDashboard: View {
                 }
             }
 
-            // Row 2: 3D Globe / Map + Aggregated Live Network (single branch so only one 3D globe & chart mount)
+            // Row 2: Isolated child cards so chart hover / globe selection never invalidate the KPI row
             if wideRow2 {
                 HStack(alignment: .top, spacing: 12) {
-                    nodeDistributionCard
+                    MacNodeDistributionCard(regions: model.regions)
                         .frame(maxWidth: .infinity)
-                    liveNetworkCard
+                    MacLiveNetworkCard(model: model)
                         .frame(maxWidth: .infinity)
                 }
             } else {
                 VStack(spacing: 12) {
-                    nodeDistributionCard
-                    liveNetworkCard
+                    MacNodeDistributionCard(regions: model.regions)
+                    MacLiveNetworkCard(model: model)
                 }
             }
         }
@@ -367,10 +354,10 @@ struct HomeOverviewDashboard: View {
         .onAppear {
             model.bind(machines: machines, sessions: sessions)
         }
-        .onChange(of: machines.map(\.id)) { _, _ in
+        .onChange(of: Set(machines.map(\.id))) { _, _ in
             model.bind(machines: machines, sessions: sessions)
         }
-        .onChange(of: sessions.map(\.id)) { _, _ in
+        .onChange(of: Set(sessions.map(\.id))) { _, _ in
             model.bind(machines: machines, sessions: sessions)
         }
     }
@@ -559,9 +546,24 @@ struct HomeOverviewDashboard: View {
         .rxRise(3)
     }
 
-    // MARK: - Bottom Left: Native Apple MapKit Globe / Map Card
+}
 
-    private var nodeDistributionCard: some View {
+// MARK: - Isolated Node Distribution Card
+
+private struct MacNodeDistributionCard: View {
+    let regions: [FleetRegionSummary]
+
+    @AppStorage(HomeGlobeStyle.storageKey) private var globeStyleRaw = HomeGlobeStyle.globe.rawValue
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var selectedRegionCode: String?
+    @State private var globeResetToken = 0
+
+    private var globeStyle: HomeGlobeStyle {
+        HomeGlobeStyle(rawValue: globeStyleRaw) ?? .globe
+    }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 HStack(spacing: 6) {
@@ -606,7 +608,7 @@ struct HomeOverviewDashboard: View {
             }
 
             HomeGlobeMapView(
-                regions: model.regions,
+                regions: regions,
                 style: globeStyle,
                 selectedRegionCode: selectedRegionCode,
                 resetToken: globeResetToken
@@ -619,10 +621,10 @@ struct HomeOverviewDashboard: View {
             .frame(height: 242)
 
             // Compact clickable region pills under the map
-            if !model.regions.isEmpty {
+            if !regions.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        ForEach(model.regions) { region in
+                        ForEach(regions) { region in
                             let selected = region.code == selectedRegionCode
                             Button {
                                 withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.85)) {
@@ -671,10 +673,18 @@ struct HomeOverviewDashboard: View {
         .rxCard()
         .rxRise(4)
     }
+}
 
-    // MARK: - Bottom Right: Aggregated Live Network Chart
+// MARK: - Isolated Live Network Card
 
-    private var liveNetworkCard: some View {
+private struct MacLiveNetworkCard: View {
+    @ObservedObject var model: HomeFleetOverviewModel
+
+    @State private var timeWindow: HomeFleetOverviewModel.TimeWindow = .seconds60
+    @State private var hoveredNetworkDate: Date?
+    @State private var pinnedNetworkSnapshotID: Int?
+
+    var body: some View {
         let series = model.snapshots(in: timeWindow)
         let activeSnap: HomeFleetOverviewModel.Snapshot? = {
             if let pinnedID = pinnedNetworkSnapshotID, let hit = series.first(where: { $0.id == pinnedID }) {
@@ -683,7 +693,7 @@ struct HomeOverviewDashboard: View {
             if let date = hoveredNetworkDate {
                 return series.min(by: { abs($0.timestamp.timeIntervalSince(date)) < abs($1.timestamp.timeIntervalSince(date)) })
             }
-            return series.last ?? latest
+            return series.last ?? model.snapshots.last
         }()
 
         let upRate = activeSnap?.uploadBytesPerSec ?? 0

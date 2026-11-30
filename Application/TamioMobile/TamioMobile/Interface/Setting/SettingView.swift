@@ -10,6 +10,7 @@ import CoreHaptics
 import MachineStatusView
 import SwiftUI
 import TamioAssistant
+import TamioAssistantUI
 import TamioDesign
 import TamioModule
 import TamioTerminal

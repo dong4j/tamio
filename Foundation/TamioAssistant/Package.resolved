@@ -1,5 +1,5 @@
 {
-  "originHash" : "30a86a0877f5699eaeac77e755ab01fddd2dd9f20346f605b0a92cd1b2a8cdaf",
+  "originHash" : "ce64c84e117655cbc0844d9c557c54e2e1243393ce1924a2b05f802fa417ca21",
   "pins" : [
     {
       "identity" : "displaylink",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Lakr233/MarkdownView.git",
       "state" : {
-        "revision" : "0232beaa7f4987cfea246b2cdb5b02720abb7f54",
-        "version" : "4.8.6"
+        "revision" : "c8c029d7f50998554d6ef863b894e329def82ccb",
+        "version" : "4.8.7"
       }
     },
     {

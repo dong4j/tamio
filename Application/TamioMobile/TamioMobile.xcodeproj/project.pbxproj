@@ -18,10 +18,10 @@
 		106E708FE7849CEBD71CFDBE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3ECD267FE035490B7295B47E /* PrivacyInfo.xcprivacy */; };
 		1E8EE0A8F4DC6EBCD0BD4374 /* AIProviderIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B203397BE2C3534F271516D2 /* AIProviderIconView.swift */; };
 		1EB33FAF0DDFDD7297F5F5B6 /* MobileTerminalLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E52791215A5F671E1C506E88 /* MobileTerminalLifecycle.swift */; };
-		1EEB7608ADC85ECC88C6E96B /* TamioModule in Frameworks */ = {isa = PBXBuildFile; productRef = 7A536B2A48BE6C8ABA95009F /* TamioModule */; };
-		20B59378FFA0989450D0EAFD /* TamioAssistant in Frameworks */ = {isa = PBXBuildFile; productRef = 2CA6F3F86519DC5DB04922A3 /* TamioAssistant */; };
+		1EEB7608ADC85ECC88C6E96B /* AssistantKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2B6806E4FC41F392BEEBF2C5 /* AssistantKit */; };
+		20B59378FFA0989450D0EAFD /* AssistantUI in Frameworks */ = {isa = PBXBuildFile; productRef = A58F501E4FBEB17B6A340A8D /* AssistantUI */; };
 		26461F21A6A78EB7B0772FA0 /* MobileHomeGlobeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7273F0D1CF600BE7EF3EB28 /* MobileHomeGlobeView.swift */; };
-		29E125DA41413236A4478919 /* TamioTerminal in Frameworks */ = {isa = PBXBuildFile; productRef = 1AC88C642DBA287EED9FDBF8 /* TamioTerminal */; };
+		29E125DA41413236A4478919 /* TamioAssistant in Frameworks */ = {isa = PBXBuildFile; productRef = 2CA6F3F86519DC5DB04922A3 /* TamioAssistant */; };
 		2E9E77CD312392010EB73993 /* KeyboardBarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 751C43259E0CCA342D3EFAB4 /* KeyboardBarStore.swift */; };
 		2F6327B957E22B5124DA9A17 /* SnippetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38D84A870D616452FBFA85B4 /* SnippetView.swift */; };
 		34158DDE28B52C4EAB1B79BC /* TerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC856C5FF2A8CCA46A1DE701 /* TerminalView.swift */; };
@@ -29,15 +29,15 @@
 		3CDC5599B14331975E4092C5 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F08768B5026EA427A42663 /* LogView.swift */; };
 		4269D297D5CEC7AD3FB7B5ED /* EditSnippetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA961615BD8D9E15934F350C /* EditSnippetView.swift */; };
 		4A5EAFA56B1FA0F1E6A4F23B /* EULA in Resources */ = {isa = PBXBuildFile; fileRef = 17422EF7A536531F729316F0 /* EULA */; };
-		525193105F02282CA20A5FAC /* NSRemoteShell in Frameworks */ = {isa = PBXBuildFile; productRef = 411BC3A2BB24DF47B70E4BF7 /* NSRemoteShell */; };
-		52F0AE4A215AFE795AC11C4B /* Keychain in Frameworks */ = {isa = PBXBuildFile; productRef = 5E2D3161DA2CE68EC13944D1 /* Keychain */; };
+		525193105F02282CA20A5FAC /* TamioEditor in Frameworks */ = {isa = PBXBuildFile; productRef = D0386B9EADA560E42377058B /* TamioEditor */; };
+		52F0AE4A215AFE795AC11C4B /* StripedTextTable in Frameworks */ = {isa = PBXBuildFile; productRef = CB77060D4839D3A007573BAA /* StripedTextTable */; };
 		5894577045DBDA04D7F4CA1A /* SyncedSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 111AB15CD85F7C4049F4DD6B /* SyncedSettings.swift */; };
 		5ABC620DC4DB29867B27B934 /* Util.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2AB4A3856F88507F341E5BE /* Util.swift */; };
-		5C65DF59D87A2BFDA5BCC1D4 /* MachineStatus in Frameworks */ = {isa = PBXBuildFile; productRef = A12EF76A7107F9DCCAF0F04C /* MachineStatus */; };
+		5C65DF59D87A2BFDA5BCC1D4 /* TamioTerminal in Frameworks */ = {isa = PBXBuildFile; productRef = 1AC88C642DBA287EED9FDBF8 /* TamioTerminal */; };
 		5C72BA1944BB1599F00107F8 /* TamioMobileWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A72EDCC74FF7D1D776352828 /* TamioMobileWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5D3AE46ACA192DD57161112E /* PortForwardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33BBA3AA7B81EEB3459864B /* PortForwardView.swift */; };
 		668950E0B967C8A9FD240654 /* GhostRemoteEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC5742F679F85BB165475D90 /* GhostRemoteEngine.swift */; };
-		689CD0D7E31E57D01EA71974 /* StripedTextTable in Frameworks */ = {isa = PBXBuildFile; productRef = CB77060D4839D3A007573BAA /* StripedTextTable */; };
+		689CD0D7E31E57D01EA71974 /* SymbolPicker in Frameworks */ = {isa = PBXBuildFile; productRef = 49626C328E61CE9EBF9A0B29 /* SymbolPicker */; };
 		69AEFDE45760BC24532EB60A /* EditPortForwardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D803B8EA093421DB0A805ED1 /* EditPortForwardView.swift */; };
 		6B22B325D7FE78B6DA5BFF3B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3E10E1DF8074D5FDC5F2A403 /* Assets.xcassets */; };
 		6BF6FEEC507B4E0B23662044 /* TerminalAICopilotSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBC8F16A25D2C25DAB283864 /* TerminalAICopilotSheet.swift */; };
@@ -49,15 +49,16 @@
 		7389E46B31EA042FB01EAB58 /* GlassStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42119825202958FD07542C3A /* GlassStyle.swift */; };
 		768BFE4157ED6BECBF0A80D3 /* Tamio.icon in Resources */ = {isa = PBXBuildFile; fileRef = DFB9091DE12F1E34169C64BA /* Tamio.icon */; };
 		7836E6EF34E8233167EA96C3 /* EarthTextureGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E7C2E972439476ED3AED2B3 /* EarthTextureGenerator.swift */; };
-		7846B52A805FF7AF463609F7 /* SymbolPicker in Frameworks */ = {isa = PBXBuildFile; productRef = 49626C328E61CE9EBF9A0B29 /* SymbolPicker */; };
-		79B8175EADEA28E17E474681 /* TamioDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 8391A07FC642E77C52BE98FD /* TamioDesign */; };
+		7846B52A805FF7AF463609F7 /* MachineStatus in Frameworks */ = {isa = PBXBuildFile; productRef = A12EF76A7107F9DCCAF0F04C /* MachineStatus */; };
+		79B8175EADEA28E17E474681 /* TamioAssistantUI in Frameworks */ = {isa = PBXBuildFile; productRef = D7A0FF7CBA60A7E58EF27AE7 /* TamioAssistantUI */; };
 		7C292DDC378AE4045DB76E6F /* AppLockManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EA6621401C7CF9830819274 /* AppLockManager.swift */; };
 		81B9A3DAA9F80C5DE1A53C2B /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1303CB2609E0DDEAA3532A47 /* Localizable.xcstrings */; };
-		828442C7558370D7114C5B2C /* TamioAssistantUI in Frameworks */ = {isa = PBXBuildFile; productRef = D7A0FF7CBA60A7E58EF27AE7 /* TamioAssistantUI */; };
+		828442C7558370D7114C5B2C /* TamioModule in Frameworks */ = {isa = PBXBuildFile; productRef = 7A536B2A48BE6C8ABA95009F /* TamioModule */; };
 		842E732BF7B57279E90B1990 /* ServerChartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE461F27A19746A1692E6F4 /* ServerChartsView.swift */; };
 		8995E1A76012B8FF2E58F3FF /* SnippetExecuteContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = F741E31C791A2296DB4FA2BB /* SnippetExecuteContext.swift */; };
 		93CE883F33F50443E8608047 /* PresentError.swift in Sources */ = {isa = PBXBuildFile; fileRef = B98B1401E52674F538FBBD43 /* PresentError.swift */; };
 		9836DA3307C55AD485DA5483 /* TamioBackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D8F525D233794EA3712F51 /* TamioBackupManager.swift */; };
+		983BE3DFCC41AD7A895CFCCD /* NSRemoteShell in Frameworks */ = {isa = PBXBuildFile; productRef = 411BC3A2BB24DF47B70E4BF7 /* NSRemoteShell */; };
 		98F5CAD201971FBBE929F623 /* ServerDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7823A9F4D8659C2FF12A18 /* ServerDetailView.swift */; };
 		9A9CD0229F5EE87AAE9E831A /* LicenseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D62132759EDA9D53C8FD2D8A /* LicenseView.swift */; };
 		9C13B1F34763638CE8E7047D /* TamioMobileApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF71CE0BCB1922F53189C9B8 /* TamioMobileApp.swift */; };
@@ -71,17 +72,17 @@
 		B658AC1C776AC0D10C86EB43 /* AppleChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA04D6102BBF2D1161E9A113 /* AppleChrome.swift */; };
 		B6C23629C6E9B7D721229132 /* AgreementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00376C3726FC4B078A5AE552 /* AgreementView.swift */; };
 		B7282B0E3151157DB54AD938 /* UIBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33D992BB95370CEDCE26A26 /* UIBridge.swift */; };
-		B752CD28EB5B131877BB73B4 /* TamioEditor in Frameworks */ = {isa = PBXBuildFile; productRef = D0386B9EADA560E42377058B /* TamioEditor */; };
+		B752CD28EB5B131877BB73B4 /* SPIndicator in Frameworks */ = {isa = PBXBuildFile; productRef = B2CFE1459787C90C92362B8C /* SPIndicator */; };
 		B7ED363D470AA0C5022B133A /* PickIdentityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE2918D5016A37AE2B40721F /* PickIdentityView.swift */; };
-		BC089F63CFD0695942A7C217 /* MachineStatusView in Frameworks */ = {isa = PBXBuildFile; productRef = 13A44191F1ED363C3559D973 /* MachineStatusView */; };
+		BC089F63CFD0695942A7C217 /* TamioDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 8391A07FC642E77C52BE98FD /* TamioDesign */; };
 		C4CC95BE14F45B04F2B9B483 /* RemoteFileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CC753C58839D6AB0F22D3B /* RemoteFileEditorView.swift */; };
 		C4FD22A0A48D3904F0D387DD /* GhostRemoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EDFF52A85234E6E90CB1FE3 /* GhostRemoteView.swift */; };
 		C619743DE128004014076F1B /* IdentityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884CE4D9FCBBCD88294B2CA4 /* IdentityView.swift */; };
 		C69440513B06913D97205142 /* FileTransferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46432AC20FA196DC2ADE8721 /* FileTransferView.swift */; };
 		C76A2C040E7D902E6FB1FCF5 /* TerminalFindBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EDCF36782302AB01A6B0A72 /* TerminalFindBar.swift */; };
-		CA70DC6EB23669071D8226CE /* CodeEditorUI in Frameworks */ = {isa = PBXBuildFile; productRef = F6EF80BF86C8201D470E4968 /* CodeEditorUI */; };
+		CA70DC6EB23669071D8226CE /* Keychain in Frameworks */ = {isa = PBXBuildFile; productRef = 5E2D3161DA2CE68EC13944D1 /* Keychain */; };
 		D410400E096FF0711EE9FFBB /* GhostRemoteModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DBB1563B7F82F775BD41A94 /* GhostRemoteModels.swift */; };
-		DA08E3EF36794BC5B829376D /* SPIndicator in Frameworks */ = {isa = PBXBuildFile; productRef = B2CFE1459787C90C92362B8C /* SPIndicator */; };
+		DA08E3EF36794BC5B829376D /* MachineStatusView in Frameworks */ = {isa = PBXBuildFile; productRef = 13A44191F1ED363C3559D973 /* MachineStatusView */; };
 		DBCC1BCFB1FD07CB437AA9E8 /* BackupTransferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00036F09BA97EE1B0B11AEE /* BackupTransferView.swift */; };
 		E085E73BEB74C177AF533C94 /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 796B44E3EFE681F0589A5DCA /* AssistantView.swift */; };
 		E7C3CBFE62E9D5323B3AF86C /* EditMachineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 071D0337FEAAF8FF2BB36CA8 /* EditMachineView.swift */; };
@@ -90,6 +91,7 @@
 		ED31C299F0999CA923063399 /* FilePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CE74EA8DF18B0981E2B4A18 /* FilePicker.swift */; };
 		F2DC9ADD464C60FC448CD314 /* PickMachineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65075A1779401EEEF376382D /* PickMachineView.swift */; };
 		F3C38571FFF212D29904E756 /* SnippetExecuteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31D13A01158679F48CE0129B /* SnippetExecuteView.swift */; };
+		FA488A314A9A8FDBCF35D7CF /* CodeEditorUI in Frameworks */ = {isa = PBXBuildFile; productRef = F6EF80BF86C8201D470E4968 /* CodeEditorUI */; };
 		FA5A1A8E8F08D0518F087410 /* MobileHomeOverviewDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB2E285CBBF9CC0C3000C39 /* MobileHomeOverviewDashboard.swift */; };
 		FBA1C8A73693B03C11EF9A16 /* TerminalContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9BA9F4A07B488AAF6598395 /* TerminalContext.swift */; };
 		FC965F20F2F52A37C925ADE3 /* EditIdentityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 782647FC849AA1972DF57D2B /* EditIdentityView.swift */; };
@@ -153,6 +155,7 @@
 		4AE9E9BD07E130BBBA5E95BB /* StripedTextTable */ = {isa = PBXFileReference; lastKnownFileType = folder; name = StripedTextTable; path = ../../Foundation/StripedTextTable; sourceTree = SOURCE_ROOT; };
 		4D14EAFB815940E54499D0A1 /* TamioMobileWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TamioMobileWidgets.swift; sourceTree = "<group>"; };
 		4DE6806A829E6F28EF6C393D /* View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = View.swift; sourceTree = "<group>"; };
+		4EA1A4FBE5847D39FDD7F690 /* AssistantKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AssistantKit; path = ../../Packages/AssistantKit; sourceTree = SOURCE_ROOT; };
 		55250178314D28BA44B2C7D7 /* MobileWhatsNewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileWhatsNewSheet.swift; sourceTree = "<group>"; };
 		5730A2E7A605BD59C14B9BCA /* LogRedirect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogRedirect.swift; sourceTree = "<group>"; };
 		6094102DDA369188B7AB4E64 /* TerminalSnippetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSnippetSheet.swift; sourceTree = "<group>"; };
@@ -220,20 +223,22 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1EEB7608ADC85ECC88C6E96B /* TamioModule in Frameworks */,
-				20B59378FFA0989450D0EAFD /* TamioAssistant in Frameworks */,
-				828442C7558370D7114C5B2C /* TamioAssistantUI in Frameworks */,
-				29E125DA41413236A4478919 /* TamioTerminal in Frameworks */,
-				79B8175EADEA28E17E474681 /* TamioDesign in Frameworks */,
-				5C65DF59D87A2BFDA5BCC1D4 /* MachineStatus in Frameworks */,
-				BC089F63CFD0695942A7C217 /* MachineStatusView in Frameworks */,
-				7846B52A805FF7AF463609F7 /* SymbolPicker in Frameworks */,
-				DA08E3EF36794BC5B829376D /* SPIndicator in Frameworks */,
-				689CD0D7E31E57D01EA71974 /* StripedTextTable in Frameworks */,
-				B752CD28EB5B131877BB73B4 /* TamioEditor in Frameworks */,
-				52F0AE4A215AFE795AC11C4B /* Keychain in Frameworks */,
-				525193105F02282CA20A5FAC /* NSRemoteShell in Frameworks */,
-				CA70DC6EB23669071D8226CE /* CodeEditorUI in Frameworks */,
+				1EEB7608ADC85ECC88C6E96B /* AssistantKit in Frameworks */,
+				20B59378FFA0989450D0EAFD /* AssistantUI in Frameworks */,
+				828442C7558370D7114C5B2C /* TamioModule in Frameworks */,
+				29E125DA41413236A4478919 /* TamioAssistant in Frameworks */,
+				79B8175EADEA28E17E474681 /* TamioAssistantUI in Frameworks */,
+				5C65DF59D87A2BFDA5BCC1D4 /* TamioTerminal in Frameworks */,
+				BC089F63CFD0695942A7C217 /* TamioDesign in Frameworks */,
+				7846B52A805FF7AF463609F7 /* MachineStatus in Frameworks */,
+				DA08E3EF36794BC5B829376D /* MachineStatusView in Frameworks */,
+				689CD0D7E31E57D01EA71974 /* SymbolPicker in Frameworks */,
+				B752CD28EB5B131877BB73B4 /* SPIndicator in Frameworks */,
+				52F0AE4A215AFE795AC11C4B /* StripedTextTable in Frameworks */,
+				525193105F02282CA20A5FAC /* TamioEditor in Frameworks */,
+				CA70DC6EB23669071D8226CE /* Keychain in Frameworks */,
+				983BE3DFCC41AD7A895CFCCD /* NSRemoteShell in Frameworks */,
+				FA488A314A9A8FDBCF35D7CF /* CodeEditorUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -303,6 +308,7 @@
 		4D0A5480FF5764064FA65893 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
+				4EA1A4FBE5847D39FDD7F690 /* AssistantKit */,
 				057D1C5B12F3BE304A325D94 /* CodeMirrorUI */,
 				D79B009B920FF2AFC122AEE7 /* Keychain */,
 				A98C36BCACEDDA8CBE54BCB0 /* MachineStatus */,
@@ -591,6 +597,8 @@
 			);
 			name = TamioMobile;
 			packageProductDependencies = (
+				2B6806E4FC41F392BEEBF2C5 /* AssistantKit */,
+				A58F501E4FBEB17B6A340A8D /* AssistantUI */,
 				7A536B2A48BE6C8ABA95009F /* TamioModule */,
 				2CA6F3F86519DC5DB04922A3 /* TamioAssistant */,
 				D7A0FF7CBA60A7E58EF27AE7 /* TamioAssistantUI */,
@@ -643,6 +651,7 @@
 			mainGroup = FDBD2FC0F73EDAEB80212C78;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				9A78CCB426A9A523A86E931D /* XCLocalSwiftPackageReference "../../Packages/AssistantKit" */,
 				A6BFB1AA982F8F2E0EE4B796 /* XCLocalSwiftPackageReference "../../External/CodeMirrorUI" */,
 				872B001B28738F1D37152015 /* XCLocalSwiftPackageReference "../../Foundation/Keychain" */,
 				37410A5B39B9E7C0627FEB12 /* XCLocalSwiftPackageReference "../../Foundation/MachineStatus" */,
@@ -1093,6 +1102,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../External/NSRemoteShell;
 		};
+		9A78CCB426A9A523A86E931D /* XCLocalSwiftPackageReference "../../Packages/AssistantKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/AssistantKit;
+		};
 		A6BFB1AA982F8F2E0EE4B796 /* XCLocalSwiftPackageReference "../../External/CodeMirrorUI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../../External/CodeMirrorUI;
@@ -1124,6 +1137,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = TamioTerminal;
 		};
+		2B6806E4FC41F392BEEBF2C5 /* AssistantKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AssistantKit;
+		};
 		2CA6F3F86519DC5DB04922A3 /* TamioAssistant */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TamioAssistant;
@@ -1151,6 +1168,10 @@
 		A12EF76A7107F9DCCAF0F04C /* MachineStatus */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MachineStatus;
+		};
+		A58F501E4FBEB17B6A340A8D /* AssistantUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AssistantUI;
 		};
 		B2CFE1459787C90C92362B8C /* SPIndicator */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -2,14 +2,12 @@
 //  ServerOpsSkills.swift
 //  TamioAssistant
 //
-//  Built-in and custom server operations Skills (SKILL.md) with progressive
-//  disclosure into the AI system prompt and on-demand loading via `load_skill`.
+//  Tamio server operations skill categories, 14 curated built-in SSH runbooks,
+//  and compatibility extensions over `AssistantKit.AssistantSkillStore`.
 //
 
+import AssistantKit
 import Foundation
-import Observation
-
-// MARK: - Skill Category
 
 public nonisolated enum ServerOpsSkillCategory: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case health
@@ -48,29 +46,19 @@ public nonisolated enum ServerOpsSkillCategory: String, Codable, CaseIterable, I
         case .maintenance: "wrench.and.screwdriver"
         }
     }
+
+    public var descriptor: AssistantSkillCategoryDescriptor {
+        AssistantSkillCategoryDescriptor(id: rawValue, displayName: displayName, systemImage: systemImage)
+    }
 }
 
-// MARK: - Skill Model
-
-public nonisolated struct ServerOpsSkill: Identifiable, Codable, Hashable, Sendable {
-    public let id: String
-    public var name: String
-    public var description: String
-    public var version: String
-    public var category: ServerOpsSkillCategory
-    public var instructions: String
-    public var quickPrompt: String?
-    public var isEnabled: Bool
-    public var isBuiltIn: Bool
-    public var sourceURL: String?
-    public var updatedAt: Date
-
-    public init(
+public nonisolated extension AssistantSkill {
+    init(
         id: String,
         name: String,
         description: String,
         version: String = "1.0.0",
-        category: ServerOpsSkillCategory = .maintenance,
+        category: ServerOpsSkillCategory,
         instructions: String,
         quickPrompt: String? = nil,
         isEnabled: Bool = true,
@@ -78,328 +66,27 @@ public nonisolated struct ServerOpsSkill: Identifiable, Codable, Hashable, Senda
         sourceURL: String? = nil,
         updatedAt: Date = Date()
     ) {
-        self.id = id
-        self.name = name
-        self.description = description
-        self.version = version
-        self.category = category
-        self.instructions = instructions
-        self.quickPrompt = quickPrompt
-        self.isEnabled = isEnabled
-        self.isBuiltIn = isBuiltIn
-        self.sourceURL = sourceURL
-        self.updatedAt = updatedAt
-    }
-
-    public var effectiveRunPrompt: String {
-        if let quickPrompt, !quickPrompt.isEmpty { return quickPrompt }
-        return String(localized: "Use the \"\(name)\" ops skill to inspect my target servers and summarize findings.")
-    }
-
-    public var xmlSummaryElement: String {
-        let desc = description.count > 200 ? String(description.prefix(200)) + "…" : description
-        return """
-          <skill>
-            <id>\(id.xmlEscaped)</id>
-            <name>\(name.xmlEscaped)</name>
-            <category>\(category.rawValue)</category>
-            <description>\(desc.xmlEscaped)</description>
-          </skill>
-        """
-    }
-}
-
-private extension String {
-    var xmlEscaped: String {
-        replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
-    }
-}
-
-// MARK: - SKILL.md Parser
-
-public nonisolated enum ServerSkillMDParser {
-    public struct Parsed: Sendable {
-        public var name: String = "Untitled Skill"
-        public var description: String = ""
-        public var version: String = "1.0.0"
-        public var category: ServerOpsSkillCategory = .maintenance
-        public var body: String = ""
-    }
-
-    public static func parse(_ raw: String) -> Parsed {
-        var result = Parsed()
-        var content = raw.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
-        if content.first == "\u{FEFF}" { content.removeFirst() }
-        let lines = content.components(separatedBy: "\n")
-        guard lines.first?.trimmingCharacters(in: .whitespaces) == "---",
-              let endIdx = lines.dropFirst().firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == "---" })
-        else {
-            result.body = content.trimmingCharacters(in: .whitespacesAndNewlines)
-            return result
-        }
-
-        for line in lines[1 ..< endIdx] {
-            guard let colon = line.firstIndex(of: ":") else { continue }
-            let key = line[..<colon].trimmingCharacters(in: .whitespaces).lowercased()
-            var value = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-            if (value.hasPrefix("\"") && value.hasSuffix("\"")) || (value.hasPrefix("'") && value.hasSuffix("'")), value.count >= 2 {
-                value.removeFirst()
-                value.removeLast()
-            }
-            guard !value.isEmpty else { continue }
-            switch key {
-            case "name": result.name = value
-            case "description": result.description = value
-            case "version": result.version = value
-            case "category":
-                if let cat = ServerOpsSkillCategory(rawValue: value.lowercased()) {
-                    result.category = cat
-                }
-            default: break
-            }
-        }
-        if endIdx + 1 < lines.count {
-            result.body = lines[(endIdx + 1)...].joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return result
-    }
-
-    public static func slugify(_ name: String) -> String {
-        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-"))
-        let slug = name.lowercased()
-            .components(separatedBy: allowed.inverted)
-            .filter { !$0.isEmpty }
-            .joined(separator: "-")
-        return slug.isEmpty ? "skill-\(UUID().uuidString.prefix(8).lowercased())" : slug
-    }
-
-    public static func resolveRawURL(_ input: String) -> URL? {
-        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        let normalized = (trimmed.hasPrefix("http://") || trimmed.hasPrefix("https://")) ? trimmed : "https://\(trimmed)"
-        guard let url = URL(string: normalized), let host = url.host?.lowercased() else { return nil }
-        if host == "github.com" {
-            let parts = url.pathComponents.filter { $0 != "/" }
-            guard parts.count >= 4, parts[2] == "blob" || parts[2] == "tree" else { return nil }
-            var path = parts.dropFirst(4).joined(separator: "/")
-            if !path.lowercased().hasSuffix(".md") {
-                path = path.isEmpty ? "SKILL.md" : "\(path)/SKILL.md"
-            }
-            return URL(string: "https://raw.githubusercontent.com/\(parts[0])/\(parts[1])/\(parts[3])/\(path)")
-        }
-        return url
-    }
-}
-
-// MARK: - Skill Store
-
-@MainActor
-@Observable
-public final class ServerOpsSkillStore {
-    public static let shared = ServerOpsSkillStore()
-
-    private static let storageKey = "sb.moe.tamio.ai.skills.v1"
-
-    public private(set) var skills: [ServerOpsSkill] = []
-
-    private let defaults: UserDefaults
-    private let session: URLSession
-
-    public init(defaults: UserDefaults = .standard, session: URLSession = .shared) {
-        self.defaults = defaults
-        self.session = session
-        loadOrSeed()
-    }
-
-    public var enabledSkills: [ServerOpsSkill] {
-        skills.filter(\.isEnabled)
-    }
-
-    public func skill(idOrName query: String) -> ServerOpsSkill? {
-        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if let exact = skills.first(where: { $0.id.lowercased() == normalized || $0.name.lowercased() == normalized }) {
-            return exact
-        }
-        return skills.first { $0.id.lowercased().contains(normalized) || $0.name.lowercased().contains(normalized) }
-    }
-
-    public func addSkill(_ skill: ServerOpsSkill) {
-        var candidate = skill
-        if skills.contains(where: { $0.id == candidate.id }) {
-            candidate = ServerOpsSkill(
-                id: "\(candidate.id)-\(UUID().uuidString.prefix(4).lowercased())",
-                name: candidate.name,
-                description: candidate.description,
-                version: candidate.version,
-                category: candidate.category,
-                instructions: candidate.instructions,
-                quickPrompt: candidate.quickPrompt,
-                isEnabled: candidate.isEnabled,
-                isBuiltIn: false,
-                sourceURL: candidate.sourceURL
-            )
-        }
-        skills.insert(candidate, at: 0)
-        persist()
-    }
-
-    public func updateSkill(_ skill: ServerOpsSkill) {
-        guard let idx = skills.firstIndex(where: { $0.id == skill.id }) else { return }
-        var updated = skill
-        updated.updatedAt = Date()
-        skills[idx] = updated
-        persist()
-    }
-
-    public func toggleEnabled(id: String) {
-        guard let idx = skills.firstIndex(where: { $0.id == id }) else { return }
-        skills[idx].isEnabled.toggle()
-        skills[idx].updatedAt = Date()
-        persist()
-    }
-
-    public func deleteSkill(id: String) {
-        skills.removeAll { $0.id == id && !$0.isBuiltIn }
-        persist()
-    }
-
-    public func resetBuiltInSkill(id: String) {
-        guard let template = Self.builtInSkills.first(where: { $0.id == id }),
-              let idx = skills.firstIndex(where: { $0.id == id })
-        else { return }
-        skills[idx] = template
-        persist()
-    }
-
-    public func importFromBackup(
-        customSkills: [ServerOpsSkill],
-        disabledBuiltInIDs: Set<String>,
-        replaceExisting: Bool
-    ) {
-        if replaceExisting {
-            skills.removeAll { !$0.isBuiltIn }
-        }
-        for item in customSkills where !item.isBuiltIn {
-            if let idx = skills.firstIndex(where: { $0.id == item.id && !$0.isBuiltIn }) {
-                skills[idx] = item
-            } else {
-                skills.insert(item, at: 0)
-            }
-        }
-        for idx in skills.indices where skills[idx].isBuiltIn {
-            if replaceExisting {
-                skills[idx].isEnabled = !disabledBuiltInIDs.contains(skills[idx].id)
-            } else if disabledBuiltInIDs.contains(skills[idx].id) {
-                skills[idx].isEnabled = false
-            }
-        }
-        persist()
-    }
-
-    @discardableResult
-    public func importFromMarkdown(_ raw: String, sourceURL: String? = nil) -> ServerOpsSkill {
-        let parsed = ServerSkillMDParser.parse(raw)
-        let skill = ServerOpsSkill(
-            id: ServerSkillMDParser.slugify(parsed.name),
-            name: parsed.name,
-            description: parsed.description.isEmpty ? String(localized: "Custom server operations skill") : parsed.description,
-            version: parsed.version,
-            category: parsed.category,
-            instructions: parsed.body.isEmpty ? raw.trimmingCharacters(in: .whitespacesAndNewlines) : parsed.body,
-            isEnabled: true,
-            isBuiltIn: false,
-            sourceURL: sourceURL
+        self.init(
+            id: id,
+            name: name,
+            description: description,
+            version: version,
+            category: category.rawValue,
+            instructions: instructions,
+            quickPrompt: quickPrompt,
+            isEnabled: isEnabled,
+            isBuiltIn: isBuiltIn,
+            sourceURL: sourceURL,
+            updatedAt: updatedAt
         )
-        addSkill(skill)
-        return skill
     }
 
-    @discardableResult
-    public func importFromURL(_ urlString: String) async throws -> ServerOpsSkill {
-        guard let rawURL = ServerSkillMDParser.resolveRawURL(urlString) else {
-            throw RemoteLLMError.invalidURL(urlString)
-        }
-        var request = URLRequest(url: rawURL)
-        request.timeoutInterval = 20
-        let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse, (200 ..< 300).contains(http.statusCode) else {
-            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-            throw RemoteLLMError.httpError(statusCode: code, message: String(localized: "Unable to download SKILL.md"))
-        }
-        guard let text = String(data: data, encoding: .utf8), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw RemoteLLMError.decodingError(String(localized: "Empty SKILL.md"))
-        }
-        return importFromMarkdown(text, sourceURL: urlString.trimmingCharacters(in: .whitespacesAndNewlines))
+    var opsCategory: ServerOpsSkillCategory {
+        ServerOpsSkillCategory(rawValue: category) ?? .maintenance
     }
+}
 
-    public func buildSystemPromptFragment(pinnedSkillIDs: Set<String> = [], compactForOnDevice: Bool = false) -> String {
-        let enabled = enabledSkills
-        guard !enabled.isEmpty else { return "" }
-
-        var parts: [String] = []
-        if compactForOnDevice {
-            let pinned = enabled.filter { pinnedSkillIDs.contains($0.id) }
-            if !pinned.isEmpty {
-                for skill in pinned.prefix(2) {
-                    let snippet = skill.instructions.count > 500
-                        ? String(skill.instructions.prefix(500)) + "…"
-                        : skill.instructions
-                    parts.append("[Active Skill: \(skill.name)]\n\(snippet)")
-                }
-            }
-            return parts.joined(separator: "\n\n")
-        }
-
-        var xml = "<available_skills>\n"
-        for skill in enabled.prefix(24) {
-            xml += skill.xmlSummaryElement + "\n"
-        }
-        xml += "</available_skills>"
-
-        parts.append("""
-        Server Operations Skills (reusable runbooks):
-        When a task matches a skill below, call `load_skill` first to read its exact checklist before running commands.
-        \(xml)
-        """)
-
-        for skill in enabled where pinnedSkillIDs.contains(skill.id) {
-            parts.append("""
-            <active_skill id="\(skill.id)" name="\(skill.name)">
-            \(skill.instructions)
-            </active_skill>
-            """)
-        }
-        return parts.joined(separator: "\n\n")
-    }
-
-    private func loadOrSeed() {
-        if let data = defaults.data(forKey: Self.storageKey),
-           let decoded = try? JSONDecoder().decode([ServerOpsSkill].self, from: data),
-           !decoded.isEmpty
-        {
-            var merged = decoded
-            let existingIDs = Set(decoded.map(\.id))
-            var addedNew = false
-            for builtIn in Self.builtInSkills where !existingIDs.contains(builtIn.id) {
-                merged.append(builtIn)
-                addedNew = true
-            }
-            skills = merged
-            if addedNew { persist() }
-            return
-        }
-        skills = Self.builtInSkills
-        persist()
-    }
-
-    private func persist() {
-        if let data = try? JSONEncoder().encode(skills) {
-            defaults.set(data, forKey: Self.storageKey)
-        }
-    }
-
-    // MARK: - 14 Built-in Server Ops Skills
+public enum ServerOpsSkillsCatalog {
 
     public static let builtInSkills: [ServerOpsSkill] = [
         ServerOpsSkill(
