@@ -13,6 +13,8 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
 ### Added
 - **Live Dynamic Island and Lock Screen activity for running AI Assistant tasks on iOS.** Keeps a live presence in the Dynamic Island and Lock Screen while AI Assistant runs — showing the active phase (`Thinking`, `Running`, `Approval`, `Replying`), live elapsed timer, running SSH command or tool status, target servers, tool step count, multi-run badge, and background SSH session indicator. Alerts when a background tool needs approval, deep-links straight to the active conversation on tap (`tamio://assistant/<id>`), respects server redaction settings, transitions back to active SSH terminals on completion, or displays a brief completion/failure summary before dismissing.
 

@@ -74388,6 +74388,210 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "Redesigned macOS AI Assistant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redesigned macOS AI Assistant"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新された macOS AI アシスタント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새롭게 개편된 macOS AI 어시스턴트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新重构的 macOS AI 助手"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新重構的 macOS AI 助理"
+          }
+        }
+      }
+    },
+    "Integrated AI controls into the native macOS Liquid Glass toolbar, added a frosted-glass conversation rail with previews and pinned filters, brought official vector AI provider badges, and upgraded AI Providers into a two-column Master-Detail manager." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integrated AI controls into the native macOS Liquid Glass toolbar, added a frosted-glass conversation rail with previews and pinned filters, brought official vector AI provider badges, and upgraded AI Providers into a two-column Master-Detail manager."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI コントロールを macOS ネイティブの Liquid Glass ツールバーに統合し、プレビューとピン留めフィルタ付きのすりガラス会話レール、公式ベクターブランドバッジ、2 カラム構成のプロバイダー管理画面を追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 컨트롤을 기본 macOS Liquid Glass 도구 막대에 통합하고, 미리보기 및 고정 필터가 포함된 반투명 대화 레일, 공식 벡터 브랜드 배지, 2열 Master-Detail 제공자 관리 화면을 추가했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 AI 控制区融入原生 macOS 液态玻璃工具栏，新增支持预览与置顶筛选的悬浮毛玻璃会话栏，引入官方矢量服务商品牌图标，并将服务商管理升级为双栏 Master-Detail 布局。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 AI 控制區融入原生 macOS 液態玻璃工具列，新增支援預覽與釘選篩選的懸浮毛玻璃對話欄，引入官方向量服務商品牌圖示，並將服務商管理升級為雙欄 Master-Detail 版面。"
+          }
+        }
+      }
+    },
+    "AI Assistant Dynamic Island & Live Activity" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Assistant Dynamic Island & Live Activity"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI アシスタントの Dynamic Island とライブアクティビティ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 어시스턴트 Dynamic Island 및 실시간 현황"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手灵动岛与实时活动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助理動態島與即時動態"
+          }
+        }
+      }
+    },
+    "Stay updated while AI Assistant runs with a persistent Dynamic Island and Lock Screen activity showing live phase, elapsed timer, active SSH commands, target hosts, approval alerts, and one-tap deep linking." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay updated while AI Assistant runs with a persistent Dynamic Island and Lock Screen activity showing live phase, elapsed timer, active SSH commands, target hosts, approval alerts, and one-tap deep linking."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI アシスタントの実行中、Dynamic Island とロック画面に常駐し、進行フェーズ、経過時間、実行中の SSH コマンド、対象ホスト、承認アラートを表示し、タップで該当チャットへ移動できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 어시스턴트 실행 중 Dynamic Island와 잠금 화면에 상주하여 현재 단계, 경과 시간, 실행 중인 SSH 명령, 대상 호스트, 승인 알림을 표시하고 탭 한 번으로 해당 대화로 이동합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手运行时常驻灵动岛与锁屏实时活动，实时显示运行阶段、耗时计时器、当前 SSH 命令、目标主机、审批提醒，并支持轻点直达当前对话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助理執行時常駐動態島與鎖定畫面即時動態，即時顯示執行階段、耗時計時器、目前 SSH 指令、目標主機、核准提醒，並支援輕點直達目前對話。"
+          }
+        }
+      }
+    },
+    "Refined About Pages & Accurate Geo Flight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refined About Pages & Accurate Geo Flight"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "洗練された「このアプリについて」と高精度な接続フライト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개선된 정보 페이지 및 정확한 연결 경로 애니메이션"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "焕新关于页面与精准飞行定位"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "煥新關於頁面與精準飛行定位"
+          }
+        }
+      }
+    },
+    "Polished macOS and iOS About pages, added local/LAN region flags, expanded GeoCatalog to 120+ countries for accurate SSH flight routes, and fixed an iOS swipe-to-delete crash." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polished macOS and iOS About pages, added local/LAN region flags, expanded GeoCatalog to 120+ countries for accurate SSH flight routes, and fixed an iOS swipe-to-delete crash."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS・iOS の「このアプリについて」を刷新し、ローカル/LAN サーバーの地域国旗表示と 120 カ国以上対応の GeoCatalog による正確な SSH フライト経路、および iOS のスワイプ削除クラッシュ修正を行いました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 및 iOS 정보 페이지를 다듬고 로컬/LAN 지역 국기를 추가했으며, 120개국 이상을 지원하는 GeoCatalog 확장으로 SSH 비행 경로 정확도를 높이고 iOS 스와이프 삭제 충돌을 수정했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全面优化 macOS 与 iOS 关于页面，新增局域网/本地 IP 区域国旗，扩展全球 GeoCatalog 至 120+ 国家/地区以修正 SSH 飞行路线目的地，并修复 iOS 左滑删除崩溃。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全面最佳化 macOS 與 iOS 關於頁面，新增區域網路/本機 IP 區域國旗，擴展全球 GeoCatalog 至 120+ 國家/地區以修正 SSH 飛行路線目的地，並修復 iOS 左滑刪除閃退。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
