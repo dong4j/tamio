@@ -59,12 +59,13 @@ Tamio 是一款基于 **Swift 6 / SwiftUI** 打造的苹果全平台原生 SSH �
 ### 1. 集群概览仪表盘、NASA 3D 地球与高帧率首页卡片
 - **可折叠集群概览仪表盘**：首页顶部提供 4 项核心 KPI 指标（在线节点、平均 CPU、内存占用、分布地区）、基于 RealityKit Metal PBR 渲染的 **3D 地球**（macOS 15+ / iOS 18+，旧系统无缝回退 SceneKit），采用 NASA 昼夜贴图、3D 锚定地区徽章与瑞利大气辉光，支持一键切换 **360° 交互式平面地图**与支持悬停/滑动钉选的 **实时聚合网络流量图表**。
 - **丝滑滚动与离屏节能**：地球贴图在后台异步解码与调色（macOS 保留 4K，iOS 降采样至 2K 降低显存占用），滑出屏幕时自动暂停 RealityKit 渲染循环；每张首页卡片合并为单一实时状态订阅，指标进度条与迷你折线图均采用单次 `Canvas` 绘制，大幅降低滚动掉帧。
-- **4 种卡片视图与自动 GeoIP 识别**：支持 **标准**、**遥测**、**紧凑**、**列表** 四种风格切换，在线/离线等高对齐；内置带缓存的地区识别引擎（支持 ISO/IATA 机房代码、中英文国家/城市名、主机名与公网 IP 批量回填，自动跳过内网及 Tailscale 地址），并支持编辑页手动选择地区或一键探测。
+- **4 种卡片视图、自定义排序与自动 GeoIP 识别**：支持 **标准**、**遥测**、**紧凑**、**列表** 四种风格切换，支持拖拽自定义排序（自定义顺序 / 在线优先 / 名称 / CPU / 内存 / 负载）与一键**隐藏离线节点**（附带隐藏计数与快速恢复）；内置带缓存的地区识别引擎（支持 ISO/IATA 机房代码、中英文国家/城市名、主机名与公网 IP 批量回填，自动跳过内网及 Tailscale 地址），并支持编辑页手动选择地区或一键探测。
 
 ### 2. AI 集群助手、终端 SSH Copilot 与独立 MCP 中枢
 - **独立 MCP 侧边栏（`⌘6`，macOS）与 35 个共享工具**：采用等高卡片与官方矢量图标，支持 **Claude Code、Codex CLI、Cursor、Claude Desktop、Windsurf、VS Code、Gemini CLI** 一键安装/更新/卸载配置、实时 JSON-RPC 握手验证、Tamio Skill 安装与按主机粒度授权，Socket 写入与配置扫描全离主线程。内置 26 个服务器运维工具及 9 个带审批的应用管理控制工具（`get_app_status`、`open_terminal`、`open_files`、`open_monitor`、`navigate_app` 等）。
 - **终端内嵌 SSH AI Copilot**：macOS 支持拖拽分割线、阅读宽度扩展及弹出为独立**始终置顶**悬浮窗；iOS/iPadOS 半屏面板开启时底层终端依然可直接操作，顶部实时脉冲横幅追踪 AI 执行状态。AI 执行的远程命令会以行内 **SSH 操作卡片** 实时呈现输出、耗时与复制/插入/运行操作。
 - **200K–1M 长上下文与零卡顿交互架构**：默认 200K Token 上下文预算（最高可调至 `1M`），提供可点击用量指示条、长上下文自动压缩与按需原地滚动摘要、保留首尾关键信息的工具输出分级压缩、默认开启跨会话记忆；将 Keychain 校验、`FoundationModels` 探测、上下文估算、终端快照脱敏、对话加载与长文本 Markdown 解析全面移出主线程，海量模型菜单升级为可搜索虚拟化弹窗。
+- **独立 `Packages/AssistantKit` 引擎与 Metal 流体消散动效**：通用多服务商流式对话引擎、Keychain 存储、滚动上下文压缩、审批门控与 SwiftUI 对话组件已解耦为独立可复用包 `Packages/AssistantKit`（`AssistantKit` + `AssistantUI`），并在双端删除 AI 会话或消息时引入 Telegram 风格的 2D Stable Fluids **Metal GPU 流体流沙消散动效**（遵循减弱动态效果设置）。
 - **多模型生态、安全护栏与运维技能**：支持 **10+ 远程模型服务商**（OpenAI、Anthropic Claude、Google Gemini、DeepSeek、OpenRouter、xAI、Ollama 及 OpenAI/Anthropic 兼容中转，支持连接延迟测试与拉取模型列表）和 **Apple Intelligence**（端侧与 Private Cloud Compute）；发往模型前自动本地脱敏私钥与令牌，对命令执行本地风险分级（只读 / 修改 / 高危）与行内审批，内置 **14 套运维技能**并支持本地或 GitHub URL 导入自定义 `SKILL.md`。
 
 ### 3. Ghostty 终端、4K SSH 飞行动画与系统自动化
@@ -86,7 +87,7 @@ Tamio 是一款基于 **Swift 6 / SwiftUI** 打造的苹果全平台原生 SSH �
 
 ## 安装下载
 
-前往 **[GitHub Releases](https://github.com/zxfccmm4/tamio/releases/latest)** 下载最新预构建安装包：
+每次推送到 `main`（或推送 `v*` 标签）都会自动构建并发布双端安装包到 **[GitHub Releases](https://github.com/zxfccmm4/tamio/releases/latest)**：
 
 | 平台 | 安装包 | 安装说明 |
 | :--- | :--- | :--- |
@@ -140,6 +141,7 @@ zip -r -q TamioMobile-ios.ipa Payload
 ### 单元测试与工程生成
 
 ```sh
+swift test --package-path Packages/AssistantKit
 swift test --package-path Foundation/TamioModule
 swift test --package-path Foundation/TamioAssistant
 swift test --package-path Foundation/TamioTerminal
@@ -155,12 +157,13 @@ swift test --package-path Foundation/MachineStatus
 | :--- | :--- |
 | `Application/Tamio` | 原生 macOS 应用（SwiftUI + AppKit、Ghostty、MCP 面板、自动更新） |
 | `Application/TamioMobile` | 原生 iOS / iPadOS 应用及 `TamioMobileWidgets` 实时活动扩展 |
+| `Packages/AssistantKit` | 独立多服务商 AI 对话引擎（`AssistantKit`）与 SwiftUI / Metal 动效组件（`AssistantUI`） |
 | `Foundation/TamioModule` | 核心数据存储、iCloud 同步、SFTP 引擎、GeoIP 与 MCP 服务（`Agent/`） |
-| `Foundation/TamioAssistant` | 跨端 AI 服务商存储、对话管线、上下文压缩与流式 Markdown UI |
+| `Foundation/TamioAssistant` | 基于 `Packages/AssistantKit` 的轻量 Tamio SSH/MCP 适配层 |
 | `Foundation/TamioDesign` | 共享设计规范、Canvas 图表组件与双端 What's New 欢迎页 |
 | `Foundation/TamioTerminal` | Ghostty 终端封装与配置目录 |
 | `Foundation/MachineStatus*` | 无 Agent SSH 服务器状态采集器与共享状态视图 |
-| `.github/workflows/ios.yml` | 推送任意 `v*` 标签后自动构建并发布 `TamioMobile-<tag>.ipa` 与 `Tamio-<tag>-macOS.dmg` |
+| `.github/workflows/ios.yml` | 每次推送到 `main` 或推送 `v*` 标签后自动构建并发布 `TamioMobile-<tag>.ipa` 与 `Tamio-<tag>-macOS.dmg` |
 
 </details>
 
