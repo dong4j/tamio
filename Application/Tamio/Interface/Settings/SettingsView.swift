@@ -308,7 +308,7 @@ private struct MonitorSettings: View {
                 description: "Display renewal countdown badges and billing details on Home cards and in the Server Inspector.",
                 isOn: $store.showRenewalReminder
             )
-            RXFormRow("Refresh", description: "Visible monitors use this interval. Background readings for each server are at least 15 seconds apart.") {
+            RXFormRow("Refresh", description: "Visible monitors use this interval. Each server card refreshes at most once every 15 seconds, and less often for larger fleets or when another app is active.") {
                 Picker("Refresh", selection: Binding(get: { max(3, store.monitorInterval) }, set: { store.monitorInterval = $0 })) {
                     ForEach(intervals, id: \.self) { seconds in
                         Text("Every \(seconds) s").tag(seconds)

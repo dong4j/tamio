@@ -60634,30 +60634,30 @@
         }
       }
     },
-    "Visible monitors use this interval. Background readings for each server are at least 15 seconds apart." : {
+    "Visible monitors use this interval. Each server card refreshes at most once every 15 seconds, and less often for larger fleets or when another app is active." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "表示中のモニターにこの間隔を使用します。バックグラウンドでは各サーバーを15秒以上の間隔で取得します。"
+            "value" : "表示中のモニターにはこの間隔を使用します。サーバーカードの更新間隔は最短15秒で、サーバー数が多い場合や別のアプリを使用中は長くなります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면에 표시된 모니터에 이 간격을 적용합니다. 백그라운드에서 서버별로 최소 15초 간격으로 수집합니다."
+            "value" : "화면에 표시된 모니터에 이 간격을 적용합니다. 서버 카드는 최소 15초 간격으로 갱신하며, 서버가 많거나 다른 앱을 사용 중이면 간격이 길어집니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当前显示的监控页使用此刷新间隔。后台对每台服务器的采集至少间隔 15 秒。"
+            "value" : "当前显示的监控页按此间隔刷新。服务器卡片的刷新间隔至少为 15 秒，服务器较多或切换到其他应用时，间隔会延长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前顯示的監控頁使用此重新整理間隔。背景對每台伺服器的採集至少間隔 15 秒。"
+            "value" : "目前顯示的監控頁依此間隔重新整理。伺服器卡片的更新間隔至少為 15 秒，伺服器較多或切換到其他 App 時，間隔會延長。"
           }
         }
       }

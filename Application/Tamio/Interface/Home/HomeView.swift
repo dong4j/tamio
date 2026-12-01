@@ -581,6 +581,7 @@ private struct MacServerStatusCard: View {
         }
         .contentShape(cardShape)
         .modifier(HomeCardHover(isHovered: $isHovered))
+        .refreshVisibleServerStatus(machine.id)
         .onTapGesture(perform: onSelect)
         .contextMenu {
             ServerContextMenu(machine: machine.id)
@@ -1120,6 +1121,7 @@ private struct MacServerTelemetryCard: View {
         .offset(y: isHovered ? -1 : 0)
         .contentShape(cardShape)
         .modifier(HomeCardHover(isHovered: $isHovered))
+        .refreshVisibleServerStatus(machine.id)
         .onTapGesture(perform: onSelect)
         .contextMenu { ServerContextMenu(machine: machine.id) }
     }
@@ -1469,6 +1471,7 @@ private struct MacServerCompactCard: View {
         .offset(y: isHovered ? -1 : 0)
         .contentShape(cardShape)
         .modifier(HomeCardHover(isHovered: $isHovered))
+        .refreshVisibleServerStatus(machine.id)
         .onTapGesture(perform: onSelect)
         .contextMenu { ServerContextMenu(machine: machine.id) }
     }
@@ -1772,6 +1775,7 @@ private struct MacServerListRowCard: View {
         .background(rowBg, in: Rectangle())
         .contentShape(Rectangle())
         .modifier(HomeCardHover(isHovered: $isHovered, duration: 0.12))
+        .refreshVisibleServerStatus(machine.id)
         .onTapGesture(perform: onSelect)
         .contextMenu { ServerContextMenu(machine: machine.id) }
     }

@@ -85,6 +85,11 @@ public final class LiveStatusCenter: ObservableObject {
         sync()
     }
 
+    /// An open Mac window still shows cached readings when another app is active.
+    public func setApplicationActive(_ active: Bool) {
+        slots.setApplicationActive(active)
+    }
+
     /// The one session that provides both cached and foreground status.
     public func session(for machine: RDMachine.ID) -> MonitorSession? {
         sessions[machine]
@@ -98,7 +103,7 @@ public final class LiveStatusCenter: ObservableObject {
     }
 
     /// Starts temporary background sessions for `machineIDs` when the main
-    /// window is closed. Requested first readings move ahead of routine polls
+    /// window is closed. Missing or stale readings move ahead of routine polls
     /// while still sharing the background connection limit.
     public func lease(_ machineIDs: [RDMachine.ID], ttl: TimeInterval = 60) {
         guard isEnabled else { return }
@@ -111,23 +116,24 @@ public final class LiveStatusCenter: ObservableObject {
             scheduleLeaseSweep()
             sync()
         }
-        for id in machineIDs { sessions[id]?.prioritizeFirstSample() }
+        for id in machineIDs { sessions[id]?.prioritizeRefreshIfNeeded() }
     }
 
     /// Returns a session with fresh readings, waking a temporary background
     /// session when the main window is closed and MCP asks for metrics.
     public func requestSession(for machineID: RDMachine.ID, ttl: TimeInterval = 60) async -> MonitorSession? {
-        if let open = MonitorCenter.shared.session(for: machineID), open.status.hasData {
+        if let open = MonitorCenter.shared.session(for: machineID), open.status.hasData, !isEnabled || !open.needsFreshReading {
             return open
         }
         lease([machineID], ttl: ttl)
         guard let session = session(for: machineID) else { return nil }
-        if session.status.hasData { return session }
+        guard session.needsFreshReading else { return session }
+        let previous = session.lastUpdate
         for _ in 0 ..< 60 {
             if Task.isCancelled { break }
-            if session.status.hasData { return session }
+            if session.lastUpdate != previous { return session }
             switch session.phase {
-            case .failed, .closed: return nil
+            case .failed, .closed: return session.status.hasData ? session : nil
             case .connecting, .connected: break
             }
             try? await Task.sleep(nanoseconds: 100_000_000)

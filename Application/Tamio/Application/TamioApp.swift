@@ -213,6 +213,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         AppearancePreference.applyStored()
         Mac.mayTerminate = { AppDelegate.shared.mayTerminate() }
         Mac.openApp = { MainWindow.show() }
+        LiveStatusCenter.shared.setApplicationActive(NSApp.isActive)
         observeWindows()
         MenubarTool.shared.restore()
         #if DEBUG
@@ -307,6 +308,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: - Window lifecycle and background residency
+
+    func applicationDidBecomeActive(_: Notification) {
+        LiveStatusCenter.shared.setApplicationActive(true)
+    }
+
+    func applicationDidResignActive(_: Notification) {
+        LiveStatusCenter.shared.setApplicationActive(false)
+    }
 
     private func observeWindows() {
         let center = NotificationCenter.default

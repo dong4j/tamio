@@ -27,5 +27,6 @@ let package = Package(
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
+        .testTarget(name: "MachineStatusViewTests", dependencies: ["MachineStatusView"]),
     ]
 )

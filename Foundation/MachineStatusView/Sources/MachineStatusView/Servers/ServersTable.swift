@@ -106,6 +106,7 @@ public struct ServersTable<Context: View>: View {
         // Drawn again only when what it shows changes: the menu closure is
         // new at every update of the table, so SwiftUI could never tell.
         .equatable()
+        .refreshVisibleServerStatus(machine)
         // Rows rise as the page arrives, not as they scroll into view.
         .rxRise(index, enabled: !arrived)
         .transition(.opacity)

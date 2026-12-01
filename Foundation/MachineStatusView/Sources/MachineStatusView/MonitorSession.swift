@@ -143,7 +143,8 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
     private var updateTask: Task<Void, Never>?
     private var delayTask: Task<Void, Never>?
     private let backgroundSlots: BackgroundMonitorSlots?
-    private var firstSampleRequested = false
+    private var refreshRequested = false
+    private static let signposter = OSSignposter(subsystem: "sb.moe.tamio", category: "BackgroundMonitor")
     @MainActor private var hasWarmShell = false
 
     /// Per-session serial queue: different servers still connect and poll in
@@ -186,10 +187,20 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
         if alreadyDetailed != needsDetail { wakeForScopeChange() }
     }
 
-    @MainActor func prioritizeFirstSample() {
-        guard phase == .connecting else { return }
-        firstSampleRequested = true
+    /// A target requested by the user is stale on the active cadence even
+    /// when routine background reads are farther apart.
+    @MainActor var needsFreshReading: Bool {
+        guard let lastUpdate else { return true }
+        let minimum = isBackground ? backgroundSlots?.activeRefreshInterval ?? 15 : 1
+        return -lastUpdate.timeIntervalSinceNow >= Double(max(minimum, TamioStore.shared.workerMonitorInterval))
+    }
+
+    @MainActor func prioritizeRefreshIfNeeded() {
+        guard !isRefreshing, !refreshRequested, needsFreshReading, !isShutDown else { return }
+        if case .failed = phase { return } // A view reappearing should respect the connection retry delay.
+        refreshRequested = true
         backgroundSlots?.prioritize(id)
+        delayTask?.cancel()
     }
 
     @MainActor private func wakeForScopeChange() {
@@ -269,6 +280,7 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
     @MainActor private func updateLoop() async {
         var failures = 0
         var emptyRounds = 0
+        var priority = BackgroundMonitorSlots.Priority.firstReading
         while !Task.isCancelled {
             let slots = isBackground ? backgroundSlots : nil
             if let slots {
@@ -277,7 +289,7 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
                     hasWarmShell = false
                     if Task.isCancelled || !isBackground { continue }
                 }
-                guard await slots.acquire(for: id, urgent: firstSampleRequested) else { continue }
+                guard await slots.acquire(for: id, priority: refreshRequested ? .requested : priority) else { continue }
                 if Task.isCancelled || !isBackground {
                     slots.release()
                     continue
@@ -292,7 +304,8 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
             isRefreshing = false
             slots?.release()
             if Task.isCancelled { break }
-            firstSampleRequested = false
+            refreshRequested = false
+            priority = .routine
             var retryDelay = 0
             switch round {
             case .cancelled:
@@ -319,13 +332,18 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
                     retryDelay = emptyRounds == 1 ? 1 : min(30, 5 * (emptyRounds - 1))
                 }
             }
-            // The visible page can change while SSH is still reading.
-            if background != isBackground || scope != self.scope { continue }
-            let delay = retryDelay == 0 ? refreshInterval : max(isBackground ? refreshInterval : 0, retryDelay)
-            let sleeper = Task<Void, Never> { try? await Task.sleep(for: .seconds(delay)) }
-            delayTask = sleeper
-            await sleeper.value
-            delayTask = nil
+            let finished = ContinuousClock.now
+            // Recheck after a wake: the app may have lost focus during a
+            // shorter foreground sleep, or a visible card may need us now.
+            while !Task.isCancelled, !refreshRequested, background == isBackground, scope == self.scope {
+                let delay = retryDelay == 0 ? refreshInterval : max(isBackground ? refreshInterval : 0, retryDelay)
+                let deadline = finished.advanced(by: .seconds(delay))
+                guard ContinuousClock.now < deadline else { break }
+                let sleeper = Task<Void, Never> { try? await Task.sleep(until: deadline, clock: .continuous) }
+                delayTask = sleeper
+                await sleeper.value
+                delayTask = nil
+            }
         }
         phase = .closed
     }
@@ -353,6 +371,7 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
         self.shell = shell
         let opened = !(shell.isConnected && shell.isAuthenticated)
         if opened {
+            if background { Self.signposter.emitEvent("Background connection attempt") }
             status.resetSessionStatics()
             let outcome = shell.connectAndAuthenticate(
                 identity: identity,
@@ -364,9 +383,11 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
                 closeShell()
                 return .failed(error)
             }
+            if background { Self.signposter.emitEvent("Background authenticated") }
         }
         let banner = opened && !background ? shell.remoteBanner : nil
         let read = !isShutDown && status.requestInfoAndWait(with: shell, timeout: timeout, scope: scope)
+        if background, read { Self.signposter.emitEvent("Background summary read") }
         if background || !read { closeShell() }
         #if DEBUG
             Self.trace("\(machine.name) round \(read ? "read" : "empty")")
