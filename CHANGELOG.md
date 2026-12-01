@@ -13,6 +13,8 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
 ### Added
 - **Custom server card sorting and Hide Offline toggle on Home (macOS & iOS).** Reorder server cards via drag-and-drop (plus Move to Top/Bottom in the macOS context menu and a native Reorder Servers sheet on iOS), switch between Custom Order, Online First, Name, CPU Usage, Memory Usage, and System Load, and hide offline hosts with a live hidden-count badge and one-click restore.
 - **Telegram-inspired Metal GPU fluid & glittering dust disintegration animation when deleting AI conversations or messages on iOS and macOS.** Deleting a history conversation, clearing history, deleting the active chat, or removing individual/subsequent transcript messages now runs a 2D Stable Fluids GPU solver (curl + stream-function projection with RK2 advection) driving per-point instanced Metal particles with pre-break loosening shiver, a wandering Perlin-noise sweep front, coherent patch lifetimes, square-to-disc-to-1px grain dwindling, warm-white firework-crackle glint with Gaussian bloom, soft iOS haptics, and a floating confirmation toast, falling back cleanly when Reduce Motion is enabled.
