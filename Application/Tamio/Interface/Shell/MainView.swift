@@ -209,10 +209,8 @@ struct MainView: View {
     }
 }
 
-/// Every open terminal, file browser and monitor stays mounted; the route only
-/// decides which one is visible. Switching between a server's Terminal, Files
-/// and Monitor (or between servers) is then a change of visibility, with no
-/// page or terminal surface rebuilt and scroll positions kept.
+/// Keep terminal surfaces, file browsers and each monitor's selected tab
+/// across navigation. A monitor mounts its live content only on its own route.
 private struct SessionPages: View {
     let route: Route
     @ObservedObject var terminals = TerminalManager.shared

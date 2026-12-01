@@ -161,7 +161,7 @@ final class AppRouter: ObservableObject {
 
     func openMonitor(machine: RDMachine.ID) {
         do {
-            let session = try MonitorCenter.shared.begin(for: machine)
+            let session = try MonitorCenter.shared.begin(for: machine, keepsDetailWhileOpen: false)
             route = .monitor(session.id)
         } catch {
             Dialogs.presentError(with: error.localizedDescription)

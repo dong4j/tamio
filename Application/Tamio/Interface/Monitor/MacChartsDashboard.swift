@@ -58,61 +58,31 @@ final class MacTelemetryChartsStore: ObservableObject {
     func sync(from session: MonitorSession) {
         guard !isPaused else { return }
         let history = session.history
-
-        if samples.isEmpty, !history.cpu.isEmpty {
-            let count = history.cpu.count
-            let fallbackInterval = Double(max(1, session.refreshInterval))
-            let anchor = session.lastUpdate ?? Date()
-            var seeded: [Sample] = []
-            seeded.reserveCapacity(count)
-
-            for index in 0 ..< count {
-                let ts: Date = if index < history.timestamps.count {
-                    history.timestamps[index]
-                } else {
-                    anchor.addingTimeInterval(Double(index - (count - 1)) * fallbackInterval)
-                }
-                seeded.append(Sample(
-                    id: allocateSampleID(),
-                    timestamp: ts,
-                    cpu: history.cpu[index],
-                    memory: index < history.memory.count ? history.memory[index] : 0,
-                    swap: index < history.swap.count ? history.swap[index] : session.status.swapUsedPercent,
-                    disk: index < history.disk.count ? history.disk[index] : session.status.primaryDiskUsedPercent,
-                    processes: index < history.processes.count ? history.processes[index] : Double(session.status.system.totalProcs),
-                    upload: index < history.transmit.count ? history.transmit[index] : 0,
-                    download: index < history.receive.count ? history.receive[index] : 0
-                ))
-            }
-            samples = Array(seeded.suffix(Self.capacity))
-            lastSyncedDate = session.lastUpdate ?? seeded.last?.timestamp
-            return
-        }
-
         guard let updatedAt = session.lastUpdate else { return }
-        if let lastSyncedDate, updatedAt <= lastSyncedDate { return }
-        lastSyncedDate = updatedAt
+        let cutoff = lastSyncedDate ?? .distantPast
+        guard updatedAt > cutoff else { return }
 
-        let status = session.status
-        guard status.hasData else { return }
-        samples.append(Sample(
-            id: allocateSampleID(),
-            timestamp: updatedAt,
-            cpu: Double(status.processor.summary.sumUsed),
-            memory: status.memoryUsedPercent,
-            swap: status.swapUsedPercent,
-            disk: status.primaryDiskUsedPercent,
-            processes: Double(status.system.totalProcs),
-            upload: Double(status.physicalTransmitPerSecond),
-            download: Double(status.physicalReceivePerSecond)
-        ))
-        if samples.count > Self.capacity {
-            samples.removeFirst(samples.count - Self.capacity)
+        var next = samples
+        // Fill in readings collected while the charts were off-screen.
+        for (index, timestamp) in history.timestamps.enumerated() where timestamp > cutoff {
+            next.append(Sample(
+                id: allocateSampleID(),
+                timestamp: timestamp,
+                cpu: history.cpu[index],
+                memory: history.memory[index],
+                swap: history.swap[index],
+                disk: history.disk[index],
+                processes: history.processes[index],
+                upload: history.physicalTransmit[index],
+                download: history.physicalReceive[index]
+            ))
         }
+        samples = Array(next.suffix(Self.capacity))
+        lastSyncedDate = updatedAt
     }
 
     func pollSockets(_ session: MonitorSession) async {
-        guard !isPaused, !pollingSockets, session.phase == .connected else { return }
+        guard !Task.isCancelled, !isPaused, !pollingSockets, session.phase == .connected else { return }
         pollingSockets = true
         defer { pollingSockets = false }
 
@@ -123,7 +93,7 @@ final class MacTelemetryChartsStore: ObservableObject {
         awk '/^TCP:/ {t+=$3} /^TCP6:/ {t+=$3} /^UDP:/ {u+=$3} /^UDP6:/ {u+=$3} END {printf "tcp %d\\nudp %d\\n", t+0, u+0}' /proc/net/sockstat /proc/net/sockstat6 2>/dev/null; \
         fi
         """
-        guard let output = await session.run(command, timeout: 10) else { return }
+        guard let output = await session.run(command, timeout: 10), !Task.isCancelled else { return }
 
         var tcp: Double?
         var udp: Double?

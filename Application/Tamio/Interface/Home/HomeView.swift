@@ -195,6 +195,7 @@ private struct HomeContent: View {
                     if showOverviewDashboard {
                         HomeOverviewDashboard(
                             machines: machines,
+                            fleetSize: allMachines.count,
                             sessions: activeSessions,
                             onHide: {
                                 withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86)) {
@@ -279,6 +280,7 @@ private struct HomeContent: View {
                             }
                         }
                     }
+                    .environment(\.rxButtonsTrackHover, machines.count <= 20)
                     .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: cardStyle)
                 }
                 .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.86), value: showOverviewDashboard)
@@ -415,6 +417,25 @@ private struct MacFleetSummaryLine: View {
 }
 
 // MARK: - Redesigned Compact macOS Server Card
+
+/// Removing tracking from a dense grid avoids repeating hover hit tests
+/// whenever scrolling or a live reading moves content under the pointer.
+private struct HomeCardHover: ViewModifier {
+    @Environment(\.rxButtonsTrackHover) private var tracksHover
+    @Binding var isHovered: Bool
+    var duration = 0.14
+
+    func body(content: Content) -> some View {
+        if tracksHover {
+            content.onHover { hovering in
+                withAnimation(.easeOut(duration: duration)) { isHovered = hovering }
+            }
+            .onDisappear { isHovered = false }
+        } else {
+            content
+        }
+    }
+}
 
 private struct MacServerStatusCard: View {
     let machine: RDMachine
@@ -559,9 +580,7 @@ private struct MacServerStatusCard: View {
             }
         }
         .contentShape(cardShape)
-        .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.14)) { isHovered = hovering }
-        }
+        .modifier(HomeCardHover(isHovered: $isHovered))
         .onTapGesture(perform: onSelect)
         .contextMenu {
             ServerContextMenu(machine: machine.id)
@@ -612,11 +631,17 @@ private struct MacCardStatusDot: View {
             case .connecting: .orange
             case .failed, .closed: .red
             }
-            RXLivePulseDot(
-                color: color,
-                size: 7,
-                isActive: session.phase == .connected && session.status.hasData
-            )
+            // A pulse on every card keeps the grid rendering even at rest.
+            RXLivePulseDot(color: color, size: 7, isActive: false)
+                .help(lastReading)
+        }
+
+        private var lastReading: Text {
+            if let updated = session.lastUpdate {
+                Text("Last reading: \(updated, format: .dateTime.month().day().hour().minute().second())")
+            } else {
+                Text("Waiting for telemetry…")
+            }
         }
     }
 }
@@ -1094,9 +1119,7 @@ private struct MacServerTelemetryCard: View {
         }
         .offset(y: isHovered ? -1 : 0)
         .contentShape(cardShape)
-        .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.14)) { isHovered = hovering }
-        }
+        .modifier(HomeCardHover(isHovered: $isHovered))
         .onTapGesture(perform: onSelect)
         .contextMenu { ServerContextMenu(machine: machine.id) }
     }
@@ -1141,7 +1164,7 @@ private struct MacServerTelemetryCard: View {
 
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 6) {
-                            RXLivePulseDot(color: cpuTint, size: 5.5, isActive: true)
+                            RXLivePulseDot(color: cpuTint, size: 5.5, isActive: false)
                             Text(String(localized: "CPU Trend"))
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(.rxInkSecondary)
@@ -1445,9 +1468,7 @@ private struct MacServerCompactCard: View {
         }
         .offset(y: isHovered ? -1 : 0)
         .contentShape(cardShape)
-        .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.14)) { isHovered = hovering }
-        }
+        .modifier(HomeCardHover(isHovered: $isHovered))
         .onTapGesture(perform: onSelect)
         .contextMenu { ServerContextMenu(machine: machine.id) }
     }
@@ -1750,9 +1771,7 @@ private struct MacServerListRowCard: View {
         .frame(minHeight: 56)
         .background(rowBg, in: Rectangle())
         .contentShape(Rectangle())
-        .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.12)) { isHovered = hovering }
-        }
+        .modifier(HomeCardHover(isHovered: $isHovered, duration: 0.12))
         .onTapGesture(perform: onSelect)
         .contextMenu { ServerContextMenu(machine: machine.id) }
     }

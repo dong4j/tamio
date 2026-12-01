@@ -3,8 +3,8 @@
 //  MachineStatusView
 //
 //  Keeps every saved server's status current for the server cards and the
-//  Servers table, without opening a monitor: one quiet background session per
-//  server that has credentials. An open monitor is used instead of its own.
+//  Servers table using a bounded set of background connections. A server's
+//  cards and its open monitor share one session and its cached readings.
 //
 
 import Combine
@@ -34,6 +34,7 @@ public final class LiveStatusCenter: ObservableObject {
     private var leaseTimer: Task<Void, Never>?
     private var windowVisible = true
     private var cancellables = Set<AnyCancellable>()
+    private let slots = BackgroundMonitorSlots(limit: 6)
 
     private struct Fingerprint: Equatable {
         let address: String
@@ -42,6 +43,10 @@ public final class LiveStatusCenter: ObservableObject {
         let identity: String?
         let secret: String
         let withoutCredentials: Bool
+        let proxyCommand: String?
+        let jumpHosts: [RDMachine.ID]
+        let agentSocket: String?
+        let publicKey: String?
 
         init(_ machine: RDMachine, _ identity: RDIdentity?) {
             address = machine.remoteAddress
@@ -50,6 +55,10 @@ public final class LiveStatusCenter: ObservableObject {
             self.identity = machine.associatedIdentity
             secret = (identity?.password ?? "") + (identity?.privateKey ?? "")
             withoutCredentials = machine.signsInWithoutCredentials
+            proxyCommand = machine.proxyCommand
+            jumpHosts = machine.jumpHostIDs
+            agentSocket = identity?.agentSocket
+            publicKey = identity?.publicKey
         }
     }
 
@@ -76,27 +85,33 @@ public final class LiveStatusCenter: ObservableObject {
         sync()
     }
 
-    /// The freshest session for a server: its open monitor, else the
-    /// background one.
+    /// The one session that provides both cached and foreground status.
     public func session(for machine: RDMachine.ID) -> MonitorSession? {
-        MonitorCenter.shared.session(for: machine) ?? sessions[machine]
+        sessions[machine]
+    }
+
+    func openSession(for machine: RDMachine) -> MonitorSession {
+        if let existing = sessions[machine.id] { return existing }
+        let session = makeSession(for: machine)
+        sessions[machine.id] = session
+        return session
     }
 
     /// Starts temporary background sessions for `machineIDs` when the main
-    /// window is closed so multiple servers connect in parallel. With live
-    /// status turned off, an agent's request does not connect either.
+    /// window is closed. Requested first readings move ahead of routine polls
+    /// while still sharing the background connection limit.
     public func lease(_ machineIDs: [RDMachine.ID], ttl: TimeInterval = 60) {
-        guard isEnabled, !windowVisible else { return }
-        let store = TamioStore.shared
-        let expiry = Date().addingTimeInterval(ttl)
-        var changed = false
-        for id in machineIDs where Self.canFollow(store.machineGroup[id]) {
-            leasedUntil[id] = expiry
-            changed = true
+        guard isEnabled else { return }
+        if !windowVisible {
+            let store = TamioStore.shared
+            let expiry = Date().addingTimeInterval(ttl)
+            for id in machineIDs where Self.canFollow(store.machineGroup[id]) {
+                leasedUntil[id] = expiry
+            }
+            scheduleLeaseSweep()
+            sync()
         }
-        guard changed else { return }
-        scheduleLeaseSweep(after: ttl)
-        sync()
+        for id in machineIDs { sessions[id]?.prioritizeFirstSample() }
     }
 
     /// Returns a session with fresh readings, waking a temporary background
@@ -120,12 +135,14 @@ public final class LiveStatusCenter: ObservableObject {
         return session.status.hasData ? session : nil
     }
 
-    private func scheduleLeaseSweep(after delay: TimeInterval) {
+    private func scheduleLeaseSweep() {
         leaseTimer?.cancel()
+        guard let next = leasedUntil.values.min() else { return }
         leaseTimer = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(max(1, delay + 0.5) * Double(NSEC_PER_SEC)))
+            try? await Task.sleep(for: .seconds(max(0, next.timeIntervalSinceNow)))
             guard let self, !Task.isCancelled else { return }
             self.sync()
+            self.scheduleLeaseSweep()
         }
     }
 
@@ -164,24 +181,32 @@ public final class LiveStatusCenter: ObservableObject {
         } else {
             wanted = []
         }
-        let wantedIDs = Set(wanted.map(\.id))
+        let openIDs = Set(MonitorCenter.shared.sessions.map(\.machine.id))
+        let wantedIDs = Set(wanted.map(\.id)).union(openIDs)
+        slots.setFleetSize(wantedIDs.count)
         var nextSessions = sessions
         for (id, session) in sessions where !wantedIDs.contains(id) {
             session.shutdown()
             nextSessions[id] = nil
             startedFrom[id] = nil
         }
-        for machine in wanted {
+        for machine in wanted where !openIDs.contains(machine.id) {
             let identity = store.associatedIdentity(for: machine)
-            let fingerprint = Fingerprint(machine, identity)
-            if nextSessions[machine.id] != nil, startedFrom[machine.id] == fingerprint { continue }
+            if nextSessions[machine.id] != nil, startedFrom[machine.id] == Fingerprint(machine, identity) { continue }
             nextSessions[machine.id]?.shutdown()
-            nextSessions[machine.id] = MonitorSession(machine: machine, identity: identity, recordsConnection: false, detailed: false)
-            startedFrom[machine.id] = fingerprint
+            nextSessions[machine.id] = makeSession(for: machine)
         }
         if nextSessions != sessions {
             sessions = nextSessions
         }
+    }
+
+    private func makeSession(for machine: RDMachine) -> MonitorSession {
+        let identity = TamioStore.shared.associatedIdentity(for: machine)
+        startedFrom[machine.id] = Fingerprint(machine, identity)
+        return MonitorSession(
+            machine: machine, identity: identity, recordsConnection: false, detailed: false, backgroundSlots: slots
+        )
     }
 }
 

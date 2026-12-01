@@ -285,7 +285,7 @@ private struct MonitorSettings: View {
         RXDividedStack {
             SwitchRow(
                 "Live server status",
-                description: "Every server with a password or key shows its load, CPU, memory, disk and traffic, over a connection of its own.",
+                description: "Show the latest load, CPU, memory, disk and traffic for servers that can sign in.",
                 isOn: $live.isEnabled
             )
             SwitchRow(
@@ -308,7 +308,7 @@ private struct MonitorSettings: View {
                 description: "Display renewal countdown badges and billing details on Home cards and in the Server Inspector.",
                 isOn: $store.showRenewalReminder
             )
-            RXFormRow("Refresh", description: "How often servers and open monitors are read.") {
+            RXFormRow("Refresh", description: "Visible monitors use this interval. Background readings for each server are at least 15 seconds apart.") {
                 Picker("Refresh", selection: Binding(get: { max(3, store.monitorInterval) }, set: { store.monitorInterval = $0 })) {
                     ForEach(intervals, id: \.self) { seconds in
                         Text("Every \(seconds) s").tag(seconds)

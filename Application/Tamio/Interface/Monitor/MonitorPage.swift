@@ -12,16 +12,31 @@ import TamioModule
 import SwiftUI
 
 struct MonitorPage: View {
-    @ObservedObject var session: MonitorSession
-    @EnvironmentObject var store: TamioStore
+    let session: MonitorSession
+    @Environment(\.isActivePage) private var isActive
     @State private var mode: Mode = .overview
 
-    private enum Mode: String, CaseIterable {
+    fileprivate enum Mode: String, CaseIterable {
         case overview
         case charts
         case processes
         case containers
     }
+
+    var body: some View {
+        // Keep the selected tab, but mount metric observers only while visible.
+        if isActive {
+            MonitorPageContent(session: session, mode: $mode)
+                .onAppear { session.holdDetail() }
+                .onDisappear { session.releaseDetail() }
+        }
+    }
+}
+
+private struct MonitorPageContent: View {
+    @ObservedObject var session: MonitorSession
+    @EnvironmentObject var store: TamioStore
+    @Binding var mode: MonitorPage.Mode
 
     var body: some View {
         PageScaffold {

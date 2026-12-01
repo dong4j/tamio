@@ -25,6 +25,8 @@ public struct MonitorHistory: Equatable {
     public private(set) var processes: [Double] = []
     public private(set) var receive: [Double] = []
     public private(set) var transmit: [Double] = []
+    public private(set) var physicalReceive: [Double] = []
+    public private(set) var physicalTransmit: [Double] = []
 
     public init() {}
 
@@ -40,6 +42,8 @@ public struct MonitorHistory: Equatable {
         Self.push(Double(status.system.totalProcs), to: &processes)
         Self.push(Double(status.totalReceivePerSecond), to: &receive)
         Self.push(Double(status.totalTransmitPerSecond), to: &transmit)
+        Self.push(Double(status.physicalReceivePerSecond), to: &physicalReceive)
+        Self.push(Double(status.physicalTransmitPerSecond), to: &physicalTransmit)
     }
 
     private static func push(_ value: Double, to list: inout [Double]) {
@@ -117,10 +121,9 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
     public let id = UUID()
     public let machine: RDMachine
     let identity: RDIdentity?
-    /// Whether each refresh is recorded on the server as its last
-    /// connection. Background status (server cards) is not: it would save
-    /// and sync the store every few seconds.
-    let recordsConnection: Bool
+    /// Whether opening an authenticated connection updates the server record.
+    /// Background readings never write to the store.
+    private var recordsConnection: Bool
 
     public let status = ServerStatus()
     @Published public private(set) var phase: Phase = .connecting {
@@ -136,8 +139,12 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
     @Published public private(set) var lastUpdate: Date?
     public private(set) var isRefreshing = false
 
-    private var shell: NSRemoteShell
+    private var shell: NSRemoteShell?
     private var updateTask: Task<Void, Never>?
+    private var delayTask: Task<Void, Never>?
+    private let backgroundSlots: BackgroundMonitorSlots?
+    private var firstSampleRequested = false
+    @MainActor private var hasWarmShell = false
 
     /// Per-session serial queue: different servers still connect and poll in
     /// parallel, while operations on the same NSRemoteShell (connect, poll,
@@ -149,29 +156,59 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
     /// the quiet sessions behind the cards read the summary, and the whole
     /// while the inspector (which shows disk I/O, TCP and addresses) holds
     /// one open with `holdDetail`.
-    public var scope: ServerStatus.Scope {
-        detailHolders.withLock { $0 > 0 } ? .full : .summary
+    @MainActor public var scope: ServerStatus.Scope {
+        needsDetail ? .full : .summary
     }
 
-    private let detailHolders: OSAllocatedUnfairLock<Int>
+    private var detailHolders: Int
+    private var openMonitorNeedsDetail = false
+
+    @MainActor private var needsDetail: Bool { detailHolders > 0 || openMonitorNeedsDetail }
+    @MainActor private var isBackground: Bool { backgroundSlots != nil && !needsDetail }
 
     /// Has the session read every reading until the matching `releaseDetail`.
-    public func holdDetail() {
-        detailHolders.withLock { $0 += 1 }
+    @MainActor public func holdDetail() {
+        let alreadyDetailed = needsDetail
+        detailHolders += 1
+        if !alreadyDetailed { wakeForScopeChange() }
     }
 
-    public func releaseDetail() {
-        detailHolders.withLock { $0 = max(0, $0 - 1) }
+    @MainActor public func releaseDetail() {
+        let alreadyDetailed = needsDetail
+        detailHolders = max(0, detailHolders - 1)
+        if alreadyDetailed, !needsDetail { wakeForScopeChange() }
     }
 
-    public init(machine: RDMachine, identity: RDIdentity?, recordsConnection: Bool = true, detailed: Bool = true) {
+    @MainActor func setMonitorOpen(_ open: Bool, keepsDetail: Bool = false) {
+        let alreadyDetailed = needsDetail
+        recordsConnection = open
+        openMonitorNeedsDetail = open && keepsDetail
+        if alreadyDetailed != needsDetail { wakeForScopeChange() }
+    }
+
+    @MainActor func prioritizeFirstSample() {
+        guard phase == .connecting else { return }
+        firstSampleRequested = true
+        backgroundSlots?.prioritize(id)
+    }
+
+    @MainActor private func wakeForScopeChange() {
+        delayTask?.cancel()
+        backgroundSlots?.withdraw(id)
+    }
+
+    public convenience init(machine: RDMachine, identity: RDIdentity?, recordsConnection: Bool = true, detailed: Bool = true) {
+        self.init(machine: machine, identity: identity, recordsConnection: recordsConnection, detailed: detailed, backgroundSlots: nil)
+    }
+
+    init(machine: RDMachine, identity: RDIdentity?, recordsConnection: Bool, detailed: Bool, backgroundSlots: BackgroundMonitorSlots?) {
         self.machine = machine
         self.identity = identity
         self.recordsConnection = recordsConnection
-        detailHolders = .init(initialState: detailed ? 1 : 0)
+        self.backgroundSlots = backgroundSlots
+        detailHolders = detailed ? 1 : 0
         workQueue = DispatchQueue(label: "sb.moe.tamio.monitor.\(id.uuidString)")
-        shell = NSRemoteShell.configured(for: machine, timeout: TamioStore.shared.timeoutNumber)
-        updateTask = Task.detached { [weak self] in
+        updateTask = Task { @MainActor [weak self] in
             await self?.updateLoop()
         }
     }
@@ -187,9 +224,9 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
             self.machine = machine
             identity = nil
             recordsConnection = false
-            detailHolders = .init(initialState: 1)
+            detailHolders = 1
+            backgroundSlots = nil
             workQueue = DispatchQueue(label: "sb.moe.tamio.monitor.preview.\(id.uuidString)")
-            shell = NSRemoteShell()
             let core = ServerStatus.ProcessPercentInfo(system: 6.2, user: 18.4, iowait: 1.1, nice: 0.3, sum: 26)
             var cores: [String: ServerStatus.ProcessPercentInfo] = [:]
             for index in 0 ..< 8 {
@@ -224,74 +261,124 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
         lhs.id == rhs.id
     }
 
-    public var refreshInterval: Int {
-        // Read from the update loop's task; the store's worker snapshot.
-        max(1, TamioStore.shared.workerMonitorInterval)
+    @MainActor public var refreshInterval: Int {
+        let minimum = isBackground ? backgroundSlots?.minimumRefreshInterval ?? 15 : 1
+        return max(minimum, TamioStore.shared.workerMonitorInterval)
     }
 
-    private func updateLoop() async {
+    @MainActor private func updateLoop() async {
         var failures = 0
-        /// Rounds in a row that read nothing; a server that never answers
-        /// is not reconnected every second.
         var emptyRounds = 0
         while !Task.isCancelled {
-            if !(shell.isConnected && shell.isAuthenticated) {
-                // Statics belong to the connection; a reconnect may land on
-                // a reimaged or different host.
-                status.resetSessionStatics()
-                onMainThread { if self.phase != .connected { self.phase = .connecting } }
-                await blocking { self.connectAndAuthenticate() }
-            }
-            if Task.isCancelled { break }
-            if shell.isConnected, shell.isAuthenticated {
-                failures = 0
-                onMainThread {
-                    if self.phase != .connected { self.phase = .connected }
-                    self.isRefreshing = true
-                    guard self.recordsConnection else { return }
-                    var read = TamioStore.shared.machineGroup[self.machine.id]
-                    if read.isNotPlaceholder() {
-                        read.lastBanner = self.shell.remoteBanner ?? read.lastBanner
-                        read.lastConnection = Date()
-                        TamioStore.shared.machineGroup[self.machine.id] = read
-                    }
+            let slots = isBackground ? backgroundSlots : nil
+            if let slots {
+                if hasWarmShell {
+                    await onWorker { self.closeShell() }
+                    hasWarmShell = false
+                    if Task.isCancelled || !isBackground { continue }
                 }
-                let timeout = max(10, Double(refreshInterval * 2))
-                let round = RoundResult()
-                let scope = scope
-                await blocking { round.read = self.status.requestInfoAndWait(with: self.shell, timeout: timeout, scope: scope) }
-                #if DEBUG
-                    Self.trace("\(machine.name) round \(round.read ? "read" : "empty") hasData \(status.hasData)")
-                #endif
-                if !round.read {
-                    // Nothing came back: the connection is gone (the Mac slept,
-                    // the network changed). The last readings stay on screen;
-                    // the connection is dropped and made again in a second.
-                    onMainThread { self.isRefreshing = false }
-                    await blocking { self.shell.requestDisconnectAndWait() }
-                    emptyRounds += 1
-                    let pause = emptyRounds == 1 ? 1 : min(30, 5 * (emptyRounds - 1))
-                    try? await Task.sleep(nanoseconds: UInt64(pause) * NSEC_PER_SEC)
+                guard await slots.acquire(for: id, urgent: firstSampleRequested) else { continue }
+                if Task.isCancelled || !isBackground {
+                    slots.release()
                     continue
                 }
-                emptyRounds = 0
-                // The status updates were queued on main; record after them.
-                onMainThread {
-                    self.history.record(self.status)
-                    self.lastUpdate = Date()
-                    self.isRefreshing = false
-                }
-            } else {
-                failures += 1
-                let message = shell.hostKeyRefusal ?? shell.getLastError() ?? String(localized: "Unable to connect or authenticate")
-                onMainThread { self.phase = .failed(message) }
             }
-            let wait = failures > 0 ? min(30, 5 * failures) : refreshInterval
-            // Parks the task instead of squatting on a thread in sleep(1);
-            // cancellation from shutdown() lands here right away.
-            try? await Task.sleep(nanoseconds: UInt64(wait) * NSEC_PER_SEC)
+
+            let scope = self.scope
+            let timeout = max(10, Double(TamioStore.shared.workerMonitorInterval) * 2)
+            let background = slots != nil
+            isRefreshing = true
+            let round = await onWorker { self.poll(scope: scope, timeout: timeout, background: background) }
+            isRefreshing = false
+            slots?.release()
+            if Task.isCancelled { break }
+            firstSampleRequested = false
+            var retryDelay = 0
+            switch round {
+            case .cancelled:
+                phase = .closed
+                return
+            case let .failed(message):
+                hasWarmShell = false
+                failures += 1
+                let failed = Phase.failed(message)
+                if phase != failed { phase = failed }
+                retryDelay = min(30, 5 * failures)
+            case let .connected(read, opened, banner):
+                hasWarmShell = !background && read
+                failures = 0
+                if phase != .connected { phase = .connected }
+                if opened, !background, recordsConnection { recordConnection(banner: banner) }
+                if read {
+                    emptyRounds = 0
+                    let now = Date()
+                    history.record(status, at: now)
+                    lastUpdate = now
+                } else {
+                    emptyRounds += 1
+                    retryDelay = emptyRounds == 1 ? 1 : min(30, 5 * (emptyRounds - 1))
+                }
+            }
+            // The visible page can change while SSH is still reading.
+            if background != isBackground || scope != self.scope { continue }
+            let delay = retryDelay == 0 ? refreshInterval : max(isBackground ? refreshInterval : 0, retryDelay)
+            let sleeper = Task<Void, Never> { try? await Task.sleep(for: .seconds(delay)) }
+            delayTask = sleeper
+            await sleeper.value
+            delayTask = nil
         }
-        onMainThread { self.phase = .closed }
+        phase = .closed
+    }
+
+    @MainActor private func recordConnection(banner: String?) {
+        let store = TamioStore.shared
+        var machine = store.machineGroup[self.machine.id]
+        guard machine.isNotPlaceholder() else { return }
+        machine.lastBanner = banner ?? machine.lastBanner
+        machine.lastConnection = Date()
+        store.machineGroup[machine.id] = machine
+    }
+
+    private enum RoundResult: Sendable {
+        case cancelled
+        case failed(String)
+        case connected(read: Bool, opened: Bool, banner: String?)
+    }
+
+    /// Parked summary sessions keep their readings without owning a shell.
+    /// An on-screen monitor can reuse an authenticated shell across rounds.
+    private func poll(scope: ServerStatus.Scope, timeout: Double, background: Bool) -> RoundResult {
+        guard !isShutDown else { return .cancelled }
+        let shell = shell ?? NSRemoteShell.configured(for: machine, timeout: TamioStore.shared.workerTimeoutNumber)
+        self.shell = shell
+        let opened = !(shell.isConnected && shell.isAuthenticated)
+        if opened {
+            status.resetSessionStatics()
+            let outcome = shell.connectAndAuthenticate(
+                identity: identity,
+                autoIdentities: TamioStore.shared.workerIdentitiesForAutoAuth,
+                for: machine
+            )
+            guard outcome == .success else {
+                let error = shell.hostKeyRefusal ?? shell.getLastError() ?? String(localized: "Unable to connect or authenticate")
+                closeShell()
+                return .failed(error)
+            }
+        }
+        let banner = opened && !background ? shell.remoteBanner : nil
+        let read = !isShutDown && status.requestInfoAndWait(with: shell, timeout: timeout, scope: scope)
+        if background || !read { closeShell() }
+        #if DEBUG
+            Self.trace("\(machine.name) round \(read ? "read" : "empty")")
+        #endif
+        return .connected(read: read, opened: opened, banner: banner)
+    }
+
+    private func closeShell() {
+        guard let shell else { return }
+        self.shell = nil
+        shell.requestDisconnectAndWait()
+        shell.destroyPermanently()
     }
 
     #if DEBUG
@@ -305,22 +392,13 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
         }
     #endif
 
-    /// Whether a refresh round read anything, set on the monitor queue.
-    private final class RoundResult: @unchecked Sendable {
-        var read = false
-    }
-
-    /// The SSH API blocks; run it on this session's serial queue so the loop's
-    /// task suspends at the await without racing with shutdown().
-    private func blocking(_ work: @escaping () -> Void) async {
-        guard !isShutDown else { return }
-        let workQueue = workQueue
+    /// Finish on main after the queued status update so the history and
+    /// `lastUpdate` describe the new snapshot.
+    private func onWorker<Result: Sendable>(_ work: @escaping @Sendable () -> Result) async -> Result {
         await withCheckedContinuation { continuation in
-            workQueue.async { [weak self] in
-                if let self, !self.isShutDown {
-                    work()
-                }
-                continuation.resume()
+            workQueue.async {
+                let result = work()
+                DispatchQueue.main.async { continuation.resume(returning: result) }
             }
         }
     }
@@ -329,28 +407,24 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
         shutdownState.withLock { $0 }
     }
 
-    /// Runs a command over the session's connection (a process list, the
-    /// containers), nil while it is not connected.
-    public func run(_ command: String, timeout: Double = 15) async -> String? {
-        guard phase == .connected, !isShutDown else { return nil }
-        let shell = shell
-        nonisolated(unsafe) var output: String?
-        await blocking {
-            guard shell.isConnected, shell.isAuthenticated else { return }
-            output = ServerStatus.downloadResultFrom(shell: shell, command: command, timeout: timeout)
+    /// Runs a detail query over the authenticated shell. A cached status can
+    /// already be visible while the foreground shell is still reconnecting.
+    @MainActor public func run(_ command: String, timeout: Double = 15) async -> String? {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(timeout))
+        while !isBackground, phase == .connected, !isShutDown, !Task.isCancelled {
+            if hasWarmShell {
+                return await onWorker {
+                    guard !self.isShutDown, let shell = self.shell, shell.isConnected, shell.isAuthenticated else { return nil }
+                    return ServerStatus.downloadResultFrom(shell: shell, command: command, timeout: timeout)
+                }
+            }
+            guard ContinuousClock.now < deadline else { break }
+            try? await Task.sleep(for: .milliseconds(100))
         }
-        return output
+        return nil
     }
 
-    private func connectAndAuthenticate() {
-        shell.connectAndAuthenticate(
-            identity: identity,
-            autoIdentities: TamioStore.shared.workerIdentitiesForAutoAuth,
-            for: machine
-        )
-    }
-
-    public func shutdown() {
+    @MainActor public func shutdown() {
         let shouldShutdown = shutdownState.withLock { already -> Bool in
             if already { return false }
             already = true
@@ -358,11 +432,8 @@ public final class MonitorSession: ObservableObject, Identifiable, Equatable {
         }
         guard shouldShutdown else { return }
         updateTask?.cancel()
-        let shell = shell
-        workQueue.async {
-            shell.requestDisconnectAndWait()
-            shell.destroyPermanently()
-        }
+        wakeForScopeChange()
+        workQueue.async { self.closeShell() }
     }
 }
 
@@ -396,11 +467,12 @@ public final class MonitorCenter: ObservableObject {
 
     /// Returns the running monitor for the server, or starts one.
     @discardableResult
-    public func begin(for machineID: RDMachine.ID) throws -> MonitorSession {
+    public func begin(for machineID: RDMachine.ID, keepsDetailWhileOpen: Bool = true) throws -> MonitorSession {
         if let existing = session(for: machineID) { return existing }
         let machine = TamioStore.shared.machineGroup[machineID]
         guard machine.isNotPlaceholder() else { throw BeginError.malformedMachine }
-        let session = MonitorSession(machine: machine, identity: TamioStore.shared.associatedIdentity(for: machine))
+        let session = LiveStatusCenter.shared.openSession(for: machine)
+        session.setMonitorOpen(true, keepsDetail: keepsDetailWhileOpen)
         sessions.append(session)
         TamioStore.shared.storeRecentIfNeeded(from: machineID)
         return session
@@ -409,14 +481,16 @@ public final class MonitorCenter: ObservableObject {
     public func end(_ id: MonitorSession.ID) {
         guard let index = sessions.firstIndex(where: { $0.id == id }) else { return }
         let session = sessions.remove(at: index)
-        session.shutdown()
+        session.setMonitorOpen(false)
+        LiveStatusCenter.shared.sync()
     }
 
     public func closeAll() {
         guard !sessions.isEmpty else { return }
         let open = sessions
         sessions = []
-        for session in open { session.shutdown() }
+        for session in open { session.setMonitorOpen(false) }
+        LiveStatusCenter.shared.sync()
     }
 
 }

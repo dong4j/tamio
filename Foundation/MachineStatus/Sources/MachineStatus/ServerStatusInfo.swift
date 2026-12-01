@@ -15,13 +15,17 @@ import NSRemoteShell
 func onMainThread(delay: Double = 0, run: @escaping () -> Void) {
     // Preserve the legacy model callbacks without claiming the models are Sendable.
     nonisolated(unsafe) let run = run
-    guard delay == 0, Thread.isMainThread else {
+    if delay != 0 {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             run()
         }
-        return
+    } else if Thread.isMainThread {
+        run()
+    } else {
+        DispatchQueue.main.async {
+            run()
+        }
     }
-    run()
 }
 
 /// Hands a value out of a @Sendable dispatch block without capturing a

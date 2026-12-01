@@ -61,20 +61,21 @@ public struct ServerInspector: View {
             if tab == .activity {
                 ServerActivity(machine: machine)
             } else if let session = live.session(for: machine) {
-                switch tab {
-                case .overview:
-                    ScrollView { InspectorOverview(session: session, machine: machine).padding(.horizontal, RX.Space.s4).padding(.bottom, RX.Space.s4) }
-                        // Disk I/O, TCP and addresses are read only while shown.
-                        .id(session.id)
-                        .onAppear { session.holdDetail() }
-                        .onDisappear { session.releaseDetail() }
-                case .processes:
-                    ProcessList(session: session, machine: machine)
-                case .containers:
-                    ContainerList(session: session, machine: machine)
-                case .activity:
-                    EmptyView()
+                Group {
+                    switch tab {
+                    case .overview:
+                        ScrollView { InspectorOverview(session: session, machine: machine).padding(.horizontal, RX.Space.s4).padding(.bottom, RX.Space.s4) }
+                    case .processes:
+                        ProcessList(session: session, machine: machine)
+                    case .containers:
+                        ContainerList(session: session, machine: machine)
+                    case .activity:
+                        EmptyView()
+                    }
                 }
+                .id(session.id)
+                .onAppear { session.holdDetail() }
+                .onDisappear { session.releaseDetail() }
             } else {
                 EmptyStateView("No live status", systemImage: "key", message: "Add a password or key to this server to see it.")
                     .frame(maxHeight: .infinity)

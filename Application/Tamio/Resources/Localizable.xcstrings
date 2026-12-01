@@ -20809,40 +20809,6 @@
         }
       }
     },
-    "Every server with a password or key shows its load, CPU, memory, disk and traffic, over a connection of its own." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every server with a password or key shows its load, CPU, memory, disk and traffic, over a connection of its own."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "パスワードまたは鍵が設定されたすべてのサーバーで、専用の接続を通じて負荷、CPU、メモリ、ディスク、トラフィックが表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "암호 또는 키가 있는 모든 서버는 자체 연결을 통해 부하, CPU, 메모리, 디스크 및 트래픽을 표시합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每台有密码或密钥的服务器都会通过独立连接显示其负载、CPU、内存、磁盘和流量。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每台設有密碼或金鑰的伺服器都會透過獨立連線顯示其負載、CPU、記憶體、磁碟與流量。"
-          }
-        }
-      }
-    },
     "Execute Begin" : {
       "localizations" : {
         "en" : {
@@ -25231,40 +25197,6 @@
         }
       }
     },
-    "How often servers and open monitors are read." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How often servers and open monitors are read."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サーバーと開いているモニターの情報を読み取る間隔です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서버와 열려 있는 모니터를 읽어오는 주기입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "读取服务器和已打开监控的频率。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "讀取伺服器與已開啟監控的頻率。"
-          }
-        }
-      }
-    },
     "I have read and agree to the license" : {
       "localizations" : {
         "en" : {
@@ -29018,6 +28950,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次檢查時間：%@。"
+          }
+        }
+      }
+    },
+    "Last reading: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終取得：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 수집: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次采集：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次採集：%@"
           }
         }
       }
@@ -49866,6 +49826,34 @@
         }
       }
     },
+    "Show the latest load, CPU, memory, disk and traffic for servers that can sign in." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続できるサーバーの最新の負荷、CPU、メモリ、ディスク、トラフィックを表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인할 수 있는 서버의 최신 부하, CPU, 메모리, 디스크 및 트래픽을 표시합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示可登录服务器最新的负载、CPU、内存、磁盘和流量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示可登入伺服器最新的負載、CPU、記憶體、磁碟與流量。"
+          }
+        }
+      }
+    },
     "Show thinking and SSH tool operations inline" : {
       "localizations" : {
         "en" : {
@@ -60642,6 +60630,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等待中"
+          }
+        }
+      }
+    },
+    "Visible monitors use this interval. Background readings for each server are at least 15 seconds apart." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示中のモニターにこの間隔を使用します。バックグラウンドでは各サーバーを15秒以上の間隔で取得します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면에 표시된 모니터에 이 간격을 적용합니다. 백그라운드에서 서버별로 최소 15초 간격으로 수집합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前显示的监控页使用此刷新间隔。后台对每台服务器的采集至少间隔 15 秒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前顯示的監控頁使用此重新整理間隔。背景對每台伺服器的採集至少間隔 15 秒。"
           }
         }
       }
