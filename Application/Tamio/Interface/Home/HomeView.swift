@@ -688,6 +688,23 @@ private struct HomeCardHover: ViewModifier {
     }
 }
 
+/// A session keeps its identity while its readings change in place. The phase and
+/// sample time let SwiftUI update the card body from the parent's single subscription.
+private struct HomeCardReading: Equatable {
+    private let session: MonitorSession
+    let phase: MonitorSession.Phase
+    let lastUpdate: Date?
+
+    init(_ session: MonitorSession) {
+        self.session = session
+        phase = session.phase
+        lastUpdate = session.lastUpdate
+    }
+
+    var status: ServerStatus { session.status }
+    var cpuHistory: [Double] { session.history.cpu }
+}
+
 private struct MacCardHeaderVisuals {
     let dotColor: Color
     let releaseName: String?
@@ -696,18 +713,18 @@ private struct MacCardHeaderVisuals {
 
     static let idle = MacCardHeaderVisuals(dotColor: Color.secondary.opacity(0.4), releaseName: nil, uptimeSec: 0, lastUpdate: nil)
 
-    static func from(_ session: MonitorSession) -> MacCardHeaderVisuals {
-        let isConnected = session.phase == .connected && session.status.hasData
-        let color: Color = switch session.phase {
+    static func from(_ reading: HomeCardReading) -> MacCardHeaderVisuals {
+        let isConnected = reading.phase == .connected && reading.status.hasData
+        let color: Color = switch reading.phase {
         case .connected: isConnected ? .green : .orange
         case .connecting: .orange
         case .failed, .closed: .red
         }
         return MacCardHeaderVisuals(
             dotColor: color,
-            releaseName: isConnected ? session.status.system.releaseName : nil,
-            uptimeSec: isConnected ? session.status.system.uptimeSec : 0,
-            lastUpdate: session.lastUpdate
+            releaseName: isConnected ? reading.status.system.releaseName : nil,
+            uptimeSec: isConnected ? reading.status.system.uptimeSec : 0,
+            lastUpdate: reading.lastUpdate
         )
     }
 
@@ -802,17 +819,18 @@ private struct MacServerStatusCard: View {
         let isSelected: Bool
 
         var body: some View {
+            let reading = HomeCardReading(session)
             VStack(alignment: .leading, spacing: 0) {
                 MacCardHeaderRow(
                     machine: machine,
-                    visuals: .from(session),
+                    visuals: .from(reading),
                     redacted: redacted,
                     showServerNotes: showServerNotes,
                     showRenewalReminder: showRenewalReminder,
                     isHovered: isHovered,
                     isSelected: isSelected
                 )
-                MacCardLiveBody(session: session, machine: machine)
+                MacCardLiveBody(reading: reading, machine: machine)
             }
         }
     }
@@ -1025,7 +1043,7 @@ private struct MacCardSubtitle: View {
 }
 
 private struct MacCardLiveBody: View {
-    let session: MonitorSession
+    let reading: HomeCardReading
     let machine: RDMachine
 
     @Environment(\.serverActions) private var actions
@@ -1033,12 +1051,12 @@ private struct MacCardLiveBody: View {
     @State private var showsNetTotals = false
 
     var body: some View {
-        let isConnected = session.phase == .connected && session.status.hasData
+        let isConnected = reading.phase == .connected && reading.status.hasData
         Group {
             if isConnected {
-                connectedBody(session.status)
+                connectedBody(reading.status)
                     .transition(.opacity)
-            } else if case let .failed(reason) = session.phase, !session.status.hasData {
+            } else if case let .failed(reason) = reading.phase, !reading.status.hasData {
                 offlineBody(reason: reason)
                     .transition(.opacity)
             } else {
@@ -1454,15 +1472,16 @@ private struct MacServerTelemetryCard: View {
         let isSelected: Bool
 
         var body: some View {
+            let reading = HomeCardReading(session)
             VStack(alignment: .leading, spacing: 0) {
                 TelemetryHeader(
                     machine: machine,
-                    visuals: .from(session),
+                    visuals: .from(reading),
                     redacted: redacted,
                     isHovered: isHovered,
                     isSelected: isSelected
                 )
-                TelemetryBody(session: session, machine: machine)
+                TelemetryBody(reading: reading, machine: machine)
             }
         }
     }
@@ -1528,13 +1547,13 @@ private struct MacServerTelemetryCard: View {
     }
 
     private struct TelemetryBody: View {
-        let session: MonitorSession
+        let reading: HomeCardReading
         let machine: RDMachine
         @Environment(\.serverActions) private var actions
 
         var body: some View {
-            if session.phase == .connected, session.status.hasData {
-                let status = session.status
+            if reading.phase == .connected, reading.status.hasData {
+                let status = reading.status
                 let cpu = Double(status.processor.summary.sumUsed)
                 let mem = status.memoryUsedPercent
                 let rootDisk = status.fileSystem.elements.first { $0.mountPoint == "/" }
@@ -1548,7 +1567,7 @@ private struct MacServerTelemetryCard: View {
                     : "—"
                 let diskDetail = rootDisk.map { "\($0.used)/\($0.size)" } ?? "—"
                 let cpuTint = rxUsageColor(cpu, base: .rxAccent)
-                let peakCPU = session.history.cpu.max() ?? cpu
+                let peakCPU = reading.cpuHistory.max() ?? cpu
                 let load1 = Double(status.system.load1)
                 let loadRatio = load1 / Double(max(1, status.cores))
                 let loadTint: Color = loadRatio >= 1.0 ? .red : (loadRatio >= 0.75 ? .orange : .rxSuccess)
@@ -1581,7 +1600,7 @@ private struct MacServerTelemetryCard: View {
                             }
                         }
                         Sparkline(
-                            session.history.cpu,
+                            reading.cpuHistory,
                             maxValue: 100,
                             color: cpuTint,
                             smooth: true,
@@ -1634,7 +1653,7 @@ private struct MacServerTelemetryCard: View {
                     .padding(.vertical, 8)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            } else if case let .failed(reason) = session.phase, !session.status.hasData {
+            } else if case let .failed(reason) = reading.phase, !reading.status.hasData {
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: 8) {
@@ -1893,7 +1912,7 @@ private struct MacServerCompactCard: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     CompactHeader(machine: machine, redacted: redacted, isHovered: isHovered, isSelected: isSelected)
-                    CompactLiveStrip(session: session, machine: machine)
+                    CompactLiveStrip(reading: HomeCardReading(session), machine: machine)
                 }
             }
         }
@@ -1951,13 +1970,13 @@ private struct MacServerCompactCard: View {
     }
 
     private struct CompactLiveStrip: View {
-        let session: MonitorSession
+        let reading: HomeCardReading
         let machine: RDMachine
         @Environment(\.serverActions) private var actions
 
         var body: some View {
-            if session.phase == .connected, session.status.hasData {
-                let status = session.status
+            if reading.phase == .connected, reading.status.hasData {
+                let status = reading.status
                 let cpu = Double(status.processor.summary.sumUsed)
                 let mem = status.memoryUsedPercent
                 let disk = status.primaryDiskUsedPercent
@@ -2012,7 +2031,7 @@ private struct MacServerCompactCard: View {
                     .padding(.vertical, 6)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            } else if case let .failed(reason) = session.phase {
+            } else if case let .failed(reason) = reading.phase {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 5) {
                         Image(systemName: "exclamationmark.triangle.fill")
@@ -2291,7 +2310,8 @@ private struct MacServerListRowCard: View {
         @Environment(\.serverActions) private var actions
 
         var body: some View {
-            let visuals = MacCardHeaderVisuals.from(session)
+            let reading = HomeCardReading(session)
+            let visuals = MacCardHeaderVisuals.from(reading)
             HStack(alignment: .center, spacing: 14) {
                 HStack(spacing: 8) {
                     MacCardHealthRail(color: MacCardHealthRail.color(for: session))
@@ -2314,7 +2334,7 @@ private struct MacServerListRowCard: View {
                 }
                 .frame(minWidth: 190, maxWidth: 250, alignment: .leading)
 
-                ListLiveColumns(session: session, machine: machine)
+                ListLiveColumns(reading: reading, machine: machine)
 
                 HStack(spacing: 4) {
                     homeQuickIconButton("terminal", help: "Open Terminal") { actions.openTerminal(machine.id) }
@@ -2381,13 +2401,13 @@ private struct MacServerListRowCard: View {
     }
 
     private struct ListLiveColumns: View {
-        let session: MonitorSession
+        let reading: HomeCardReading
         let machine: RDMachine
         @Environment(\.serverActions) private var actions
 
         var body: some View {
-            if session.phase == .connected, session.status.hasData {
-                let status = session.status
+            if reading.phase == .connected, reading.status.hasData {
+                let status = reading.status
                 let cpu = Double(status.processor.summary.sumUsed)
                 let mem = status.memoryUsedPercent
                 let disk = status.primaryDiskUsedPercent
@@ -2434,7 +2454,7 @@ private struct MacServerListRowCard: View {
                         .frame(minWidth: 72, alignment: .trailing)
                 }
                 .frame(maxWidth: .infinity)
-            } else if case let .failed(reason) = session.phase {
+            } else if case let .failed(reason) = reading.phase {
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")

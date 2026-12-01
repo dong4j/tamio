@@ -14,6 +14,7 @@ the user. To release, rename that heading to the version and date
 ## [Unreleased]
 
 ### Fixed
+- **Home cards on macOS now show fresh readings as they arrive.** Connected servers leave the animated loading state on their first reading, and subsequent samples update the metrics in all four card styles.
 - **Reduced background SSH logins while using other Mac apps.** With 60 monitored servers, routine summaries are spaced at least two minutes apart per server and their connections start at most once every two seconds. Returning to a visible card or asking for metrics gives stale readings priority.
 - **Kept Home responsive with large server lists and open monitors.** Server cards use static status dots, and hidden Mac monitor pages stop rendering. The visible monitor and its server cards share readings. Background status rotates through at most six SSH sessions with at least 15 seconds between refreshes of a server. A monitor updates the last connection time when it connects.
 - **Reduced idle CPU use on Home.** The fleet overview defaults to the flat map above 20 servers, the 3D globe rests between interactions, and overview charts update at most every five seconds while visible. Lists with more than 20 visible servers skip card hover effects. Larger fleets space out background refreshes, with at least 30 seconds between rounds for 60 servers.
