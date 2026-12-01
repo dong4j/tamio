@@ -90,45 +90,12 @@ enum FleetRegionCatalog {
     }
 
     static func coordinates(for code: String) -> (lat: Double, lon: Double) {
-        coordinateTable[code.uppercased()] ?? (35.68, 139.69)
+        if let coord = GeoCatalog.coordinates(forCountry: code) {
+            return (coord.latitude, coord.longitude)
+        }
+        let origin = GeoCatalog.currentLocalOrigin()
+        return (origin.latitude, origin.longitude)
     }
-
-    private static let coordinateTable: [String: (Double, Double)] = [
-        "JP": (35.68, 139.69),
-        "HK": (22.32, 114.17),
-        "SG": (1.35, 103.82),
-        "MY": (3.14, 101.69),
-        "TW": (25.03, 121.56),
-        "KR": (37.57, 126.98),
-        "CN": (31.23, 121.47),
-        "IN": (19.08, 72.88),
-        "AU": (-33.87, 151.21),
-        "NZ": (-36.85, 174.76),
-        "VN": (21.03, 105.85),
-        "TH": (13.76, 100.50),
-        "ID": (-6.21, 106.85),
-        "PH": (14.60, 120.98),
-        "US": (37.77, -122.42),
-        "CA": (43.65, -79.38),
-        "BR": (-23.55, -46.63),
-        "MX": (19.43, -99.13),
-        "GB": (51.51, -0.13),
-        "DE": (50.11, 8.68),
-        "FR": (48.86, 2.35),
-        "NL": (52.37, 4.90),
-        "CH": (47.37, 8.54),
-        "SE": (59.33, 18.07),
-        "FI": (60.17, 24.94),
-        "NO": (59.91, 10.75),
-        "PL": (52.23, 21.01),
-        "IT": (45.46, 9.19),
-        "ES": (40.42, -3.70),
-        "IE": (53.35, -6.26),
-        "RU": (55.76, 37.62),
-        "TR": (41.01, 28.98),
-        "AE": (25.20, 55.27),
-        "ZA": (-26.20, 28.05),
-    ]
 }
 
 // MARK: - Unified Zoom Command Channel

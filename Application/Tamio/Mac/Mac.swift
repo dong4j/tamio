@@ -9,6 +9,7 @@
 
 import AppKit
 import SwiftUI
+import TamioDesign
 import TamioModule
 
 enum Mac {
@@ -29,19 +30,54 @@ enum Mac {
         for item in MacStatusItem.live.allObjects { item.popover?.appearance = NSApp.appearance }
     }
 
-    /// The standard About panel, with the copyright set in lines: Tamio's
-    /// own, then, apart, what it is based on, one copyright to a line. The
-    /// Info.plist keeps it in one line, for Finder's Get Info.
-    @MainActor static func showAbout() {
-        let copyright = """
-        Copyright © 2026 MOE AI LLC
+    @MainActor private static var aboutPanel: NSPanel?
 
-        Based on Rayon
-        © 2022 Lakr Aream
-        © 2026 mizorewww and catussh contributors
-        """
+    /// Custom native macOS About panel (an `NSPanel`, so Bench's About preview
+    /// capture and standard panel behavior both work cleanly).
+    @MainActor static func showAbout() {
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(options: [NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): copyright])
+        if let existing = aboutPanel {
+            existing.center()
+            existing.makeKeyAndOrderFront(nil)
+            return
+        }
+        let panel = NSPanel(
+            contentRect: NSRect(x: 0, y: 0, width: 340, height: 392),
+            styleMask: [.titled, .closable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        panel.title = ""
+        panel.titleVisibility = .hidden
+        panel.titlebarAppearsTransparent = true
+        panel.isMovableByWindowBackground = true
+        panel.isReleasedWhenClosed = false
+        panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
+        panel.standardWindowButton(.zoomButton)?.isHidden = true
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
+
+        let backdrop = NSVisualEffectView(frame: panel.contentRect(forFrameRect: panel.frame))
+        backdrop.autoresizingMask = [.width, .height]
+        backdrop.material = .popover
+        backdrop.blendingMode = .behindWindow
+        backdrop.state = .active
+
+        let host = NSHostingView(rootView: MacAboutPanelView { [weak panel] in
+            panel?.close()
+        })
+        host.translatesAutoresizingMaskIntoConstraints = false
+        backdrop.addSubview(host)
+        NSLayoutConstraint.activate([
+            host.leadingAnchor.constraint(equalTo: backdrop.leadingAnchor),
+            host.trailingAnchor.constraint(equalTo: backdrop.trailingAnchor),
+            host.topAnchor.constraint(equalTo: backdrop.topAnchor),
+            host.bottomAnchor.constraint(equalTo: backdrop.bottomAnchor),
+        ])
+        panel.contentView = backdrop
+        panel.center()
+        panel.makeKeyAndOrderFront(nil)
+        aboutPanel = panel
     }
 
     @MainActor static func terminate() {

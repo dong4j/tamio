@@ -24,11 +24,13 @@ struct AssistantView: View {
     @EnvironmentObject private var store: TamioStore
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var assistant = ServerAssistant.shared
     @State private var providerStore = AIProviderStore.shared
     @State private var skillStore = ServerOpsSkillStore.shared
     @State private var bridge = AssistantAgentBridge.shared
+    @State private var disintegration = AssistantDisintegrationController()
 
     @State private var inputText = ""
     @State private var pendingAttachments: [AssistantAttachment] = []
@@ -178,7 +180,14 @@ struct AssistantView: View {
                         Divider()
 
                         Button(role: .destructive) {
-                            assistant.deleteConversation(activeConversation.id)
+                            let targetID = activeConversation.id
+                            disintegration.disintegrate(
+                                id: targetID,
+                                reduceMotion: reduceMotion,
+                                toast: AssistantDisintegrationController.conversationDeletedToast
+                            ) {
+                                assistant.deleteConversation(targetID)
+                            }
                         } label: {
                             Label("Delete Conversation", systemImage: "trash")
                         }
@@ -265,24 +274,15 @@ struct AssistantView: View {
             }
         }
         .sheet(isPresented: $showModelPicker) {
-            if let active = activeCustomProvider {
-                AIModelPickerSheet(
-                    providerName: active.name,
-                    iconSource: AIProviderIconSource.from(provider: active),
-                    selectedModel: Binding(
-                        get: { assistant.activeModelLabel(for: activeConversation.id) },
-                        set: { assistant.setActiveConversationModel($0, for: active.id) }
-                    ),
-                    availableModels: Binding(
-                        get: { providerStore.provider(id: active.id)?.mergedModels ?? active.mergedModels },
-                        set: { _ in }
-                    ),
-                    recommendedModels: active.kind.recommendedModels,
-                    onRefreshModels: {
-                        try await providerStore.fetchModels(for: active)
-                    }
-                )
-            }
+            AssistantIOSModelPickerSheet(
+                assistant: assistant,
+                conversationID: activeConversation.id,
+                onManageProviders: {
+                    showModelPicker = false
+                    showProvidersSheet = true
+                }
+            )
+            .tamioAssistantTheme()
         }
         .sheet(isPresented: $showScopePicker) {
             TargetScopePickerSheet(
@@ -295,9 +295,8 @@ struct AssistantView: View {
             )
         }
         .sheet(isPresented: $showRenameSheet) {
-            RenameConversationSheet(conversation: activeConversation) { newTitle, newIcon in
-                assistant.renameConversation(activeConversation.id, title: newTitle, icon: newIcon)
-            }
+            AssistantIOSRenameSheet(assistant: assistant, conversation: activeConversation)
+                .tamioAssistantTheme()
         }
     }
 
@@ -461,9 +460,15 @@ struct AssistantView: View {
                         inputFocused = true
                     }
                 )
+                .assistantDisintegrationTarget(id: activeConversation.id, controller: disintegration)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .assistantDisintegrationHost(
+            disintegration,
+            toastAlignment: .bottom,
+            toastBottomPadding: 20
+        )
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if showExpandedComposer {
                 VStack(spacing: 6) {
@@ -794,7 +799,7 @@ struct AssistantView: View {
                             assistant.togglePinnedSkill(skill.id)
                         }
                     } label: {
-                        Label(skill.name, systemImage: pinned ? "checkmark.circle.fill" : skill.category.systemImage)
+                        Label(skill.name, systemImage: pinned ? "checkmark.circle.fill" : skill.opsCategory.systemImage)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(pinned ? Color.accentColor : .secondary)
                             .padding(.horizontal, 10)

@@ -246,6 +246,7 @@
       }
     },
     "%@ / %@ · Online nodes" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -315,6 +316,7 @@
       }
     },
     "%@ JSON" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -349,6 +351,7 @@
       }
     },
     "%@ Models" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1573,6 +1576,7 @@
       "shouldTranslate" : false
     },
     "%lld Offline" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1743,6 +1747,7 @@
       }
     },
     "%lld active · %lld uncovered" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2045,6 +2050,7 @@
       }
     },
     "%lld nodes reporting" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2600,6 +2606,7 @@
       }
     },
     "%llds live record · Aggregated online nodes" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3344,6 +3351,7 @@
       }
     },
     "16K" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3650,6 +3658,7 @@
       }
     },
     "4K Earth SSH Flight Animation & Live AI Banner" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4099,6 +4108,7 @@
       }
     },
     "A native welcome sheet highlights what changed after each update and on first setup, and can be reopened anytime from About or the app menu." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5245,6 +5255,7 @@
       }
     },
     "Adaptive Home Fleet Dashboard with 4 KPI tiles, native RealityKit 4K NASA day/night 3D Globe with anchored region badges, 360° Flat Map, and Live Network charts." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5901,6 +5912,7 @@
       }
     },
     "Add or edit servers, generate write-only Ed25519 keys, and manage snippets." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6109,6 +6121,7 @@
       }
     },
     "Added async streaming backpressure and isolated historical messages from live replies so long SSH AI Copilot conversations stay smooth and never freeze mid-answer." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6535,6 +6548,7 @@
       }
     },
     "Agent Prompt" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6569,6 +6583,7 @@
       }
     },
     "Agent Skills" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6638,6 +6653,7 @@
       }
     },
     "Agentless CPU, memory, disk, network, processes & Docker" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6931,6 +6947,7 @@
       }
     },
     "All Online" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7338,6 +7355,7 @@
       }
     },
     "Allows installed MCP clients on this Mac to connect over the private Unix socket." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7488,6 +7506,7 @@
       }
     },
     "Always on Top (On)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7878,6 +7897,7 @@
       }
     },
     "App Status" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8416,6 +8436,7 @@
       }
     },
     "Apple native interface & secure credential storage" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8552,7 +8573,6 @@
       }
     },
     "Approval Required" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8587,6 +8607,7 @@
       }
     },
     "Approval policy" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8656,6 +8677,7 @@
       }
     },
     "Approval-gated synchronous and background shell execution across one or many servers using Tamio's saved keys." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9740,6 +9762,7 @@
       }
     },
     "Auto-Compact Long Context" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9774,6 +9797,7 @@
       }
     },
     "Auto-Compact Long Context (rolling summary when near budget)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9946,6 +9970,7 @@
       }
     },
     "Automatic VPS Region & Country Flags" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9980,6 +10005,7 @@
       }
     },
     "Automatic VPS Region & IP GeoIP Picker" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10014,6 +10040,7 @@
       }
     },
     "Automatic daily update checks against GitHub Releases with sidebar notices, streaming DMG downloads, SHA-256 verification, and one-click install and relaunch." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10151,6 +10178,7 @@
       }
     },
     "Average across online nodes" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10220,6 +10248,7 @@
       }
     },
     "Background public-IP region backfill on Home plus a manual Region picker and one-click Detect from IP in Add/Edit Server." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11119,6 +11148,7 @@
       }
     },
     "Browse models" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11257,6 +11287,7 @@
       }
     },
     "Built directly on Tamio's MCP tool engine with Apple Intelligence, OpenAI, Claude, Gemini, DeepSeek, Ollama, and 14 built-in ops skills to audit and manage servers in parallel." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11714,6 +11745,7 @@
       }
     },
     "Cached Apple Intelligence readiness and Keychain lookups off the main thread, debounced draft saves, and moved conversation loading and Markdown parsing to the background." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11748,6 +11780,7 @@
       }
     },
     "Cached VPS region detection and static date formatting, batched GeoIP backfills, guarded redundant status broadcasts, and added bounded LRU eviction to mobile server detail caches." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12059,6 +12092,7 @@
       }
     },
     "Capacity sublabels on Telemetry ring gauges, richer CPU Trend sparklines with peak & traffic chips, health rails on Compact tiles, and a unified aligned table container for List view." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12963,6 +12997,7 @@
       }
     },
     "Checking GitHub Releases for updates…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12997,6 +13032,7 @@
       }
     },
     "Checking GitHub Releases…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13031,6 +13067,7 @@
       }
     },
     "Checking Tamio app status…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13100,6 +13137,7 @@
       }
     },
     "Checks zxfccmm4/tamio GitHub Releases once a day and shows a notice at the bottom of the sidebar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13687,6 +13725,7 @@
       }
     },
     "Cinematic 3D Earth flight route on SSH connect, pulsing live AI banner above the terminal, inline SSH ops cards, and interactive half-sheet Copilot passthrough." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13721,6 +13760,7 @@
       }
     },
     "Cinematic 4K Earth SSH Flight Animation" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13755,6 +13795,7 @@
       }
     },
     "Claude Code" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13789,6 +13830,7 @@
       }
     },
     "Claude Code CLI" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14526,6 +14568,7 @@
       }
     },
     "Close Tamio session" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14768,6 +14811,7 @@
       }
     },
     "Closing Tamio session…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14916,6 +14960,7 @@
       }
     },
     "Codex & Shared Agents" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14950,6 +14995,7 @@
       }
     },
     "Codex TOML" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15018,6 +15064,7 @@
       }
     },
     "Collecting live samples…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15189,6 +15236,7 @@
       }
     },
     "Compact Dense Grid" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15223,6 +15271,7 @@
       }
     },
     "Compact In-Place" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15257,6 +15306,7 @@
       }
     },
     "Compacted" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15291,6 +15341,7 @@
       }
     },
     "Compacting earlier context…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15888,6 +15939,7 @@
       }
     },
     "Connect an Agent" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16095,6 +16147,7 @@
       }
     },
     "Connecting to a remote server opens with the full 4K Earth, dives into your location, and tracks the airplane along a glowing 3D orbital arc to your VPS." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16232,6 +16285,7 @@
       }
     },
     "Connection Check Failed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16439,6 +16493,7 @@
       }
     },
     "Consolidated per-card live status subscriptions, switched metric bars and sparklines to single-pass Canvas, loaded 2K Earth textures off the main thread, and paused offscreen 3D globe rendering." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16541,6 +16596,7 @@
       }
     },
     "Context Window" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16575,6 +16631,7 @@
       }
     },
     "Context window usage and memory settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16677,6 +16734,7 @@
       }
     },
     "Control Tamio" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16813,7 +16871,6 @@
       }
     },
     "Copied" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16848,6 +16905,7 @@
       }
     },
     "Copied %@ config snippet." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16882,6 +16940,7 @@
       }
     },
     "Copied Claude Code CLI command." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16916,6 +16975,7 @@
       }
     },
     "Copied Codex CLI config snippet." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16984,6 +17044,7 @@
       }
     },
     "Copied agent prompt." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17018,6 +17079,7 @@
       }
     },
     "Copied skill install command." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17052,6 +17114,7 @@
       }
     },
     "Copied socket path." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17086,6 +17149,7 @@
       }
     },
     "Copied tamio-mcp path." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17257,6 +17321,7 @@
       }
     },
     "Copy Config" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17404,6 +17469,7 @@
       }
     },
     "Copy Prompt" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17609,6 +17675,7 @@
       }
     },
     "Copy ready-to-use configuration for Claude Code, Codex, Cursor, or any MCP client. Actions require your approval and secrets never leave Tamio." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17900,6 +17967,7 @@
       }
     },
     "Could not check for updates: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18178,6 +18246,7 @@
       }
     },
     "Could not mount the downloaded disk image." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18786,6 +18855,7 @@
       }
     },
     "Covered Regions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18900,6 +18970,7 @@
       }
     },
     "Create local and remote SSH port forwards on the go, and discover or connect to Ghost Remote sessions over your local network or relay profiles." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18968,6 +19039,7 @@
       }
     },
     "Create, start, and stop local, remote, and SOCKS5 tunnels on demand." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -19141,6 +19213,7 @@
       }
     },
     "Credentials are encrypted on device and stored in Apple Keychain. Protect sessions with Face ID / Passcode lock, app-switcher blur, and strict SSH host key verification." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -19239,6 +19312,7 @@
       }
     },
     "Cross-Mac Agent History" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -19443,6 +19517,7 @@
       }
     },
     "Current version: Tamio %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -19997,6 +20072,7 @@
       }
     },
     "Dedicated MCP Sidebar Tab & One-Click Install" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -20065,6 +20141,7 @@
       }
     },
     "Default 200K token budget (up to 1M), automatic in-place rolling compaction, head-and-tail tool output preservation, live context usage meter, 24K terminal scrollback capture, and default-on cross-session memory." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -21235,6 +21312,7 @@
       }
     },
     "Destructive" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -21372,6 +21450,7 @@
       }
     },
     "Detect region from server IP" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -21406,6 +21485,7 @@
       }
     },
     "Detected" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -21508,6 +21588,7 @@
       }
     },
     "Diagnose Issues" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22237,6 +22318,7 @@
       }
     },
     "Display a live summary dashboard with node counts, average CPU and memory, an interactive 3D region globe, and aggregated network traffic above the Home server cards." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22375,6 +22457,7 @@
       }
     },
     "Dock Back to Terminal" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22753,6 +22836,7 @@
       }
     },
     "Download & Install" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22925,6 +23009,7 @@
       }
     },
     "Downloaded update failed SHA-256 verification." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22959,6 +23044,7 @@
       }
     },
     "Downloading %@…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22993,6 +23079,7 @@
       }
     },
     "Downloading Tamio %@ (%lld%%)…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -23062,6 +23149,7 @@
       }
     },
     "Downloads new disk images in the background so installation is ready immediately." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -23096,6 +23184,7 @@
       }
     },
     "Drag to resize · Double-click to reset" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -23130,6 +23219,7 @@
       }
     },
     "Drag to rotate · Click region to locate" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -23199,6 +23289,7 @@
       }
     },
     "Drop files or images to attach" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -23268,6 +23359,7 @@
       }
     },
     "Dual-pane browser, code editor & transfer queue" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -23474,6 +23566,7 @@
       }
     },
     "Dynamic Island, Lock Screen & StandBy" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -23595,6 +23688,7 @@
       }
     },
     "Earlier context compacted into rolling memory to keep the session running cleanly." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -24704,6 +24798,7 @@
       }
     },
     "End-to-end iCloud sync, Keychain & Face ID lock" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -24910,6 +25005,7 @@
       }
     },
     "Equal-Height Cards Across Online & Offline" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25117,6 +25213,7 @@
       }
     },
     "Establishing SSH telemetry stream…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25151,6 +25248,7 @@
       }
     },
     "Estimated %@ tokens of %@ budget" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25358,6 +25456,7 @@
       }
     },
     "Execute parallel shell commands and snippets with approval and secret redaction." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25634,6 +25733,7 @@
       }
     },
     "Existing config file is not a valid JSON object: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25737,6 +25837,7 @@
       }
     },
     "Expand Side Panel" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25771,6 +25872,7 @@
       }
     },
     "Expanded AI Context Window & Rolling Memory" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -26217,6 +26319,7 @@
       }
     },
     "Expose Tamio's %lld tools over a private local Unix socket (`0600`) for any stdio MCP client without exposing passwords or keys." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -26286,6 +26389,7 @@
       }
     },
     "Extracting Tamio.app from disk image…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -26718,6 +26822,7 @@
       }
     },
     "Failed to stage Tamio.app for installation." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -26821,6 +26926,7 @@
       }
     },
     "Faster AI Streaming & Smoother Assistant" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -26855,6 +26961,7 @@
       }
     },
     "Faster Activity Cards & Lower Idle CPU" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -26889,6 +26996,7 @@
       }
     },
     "Faster, Non-Blocking AI Assistant" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -27357,6 +27465,7 @@
       }
     },
     "Filter models…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -27391,6 +27500,7 @@
       }
     },
     "Filter servers" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -27530,6 +27640,7 @@
       }
     },
     "Find in SSH terminals now toggles cleanly and includes a dedicated glass close button that dismisses search and the keyboard immediately." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -27840,6 +27951,7 @@
       }
     },
     "Fleet Overview Dashboard & 4K 3D Globe" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -27874,6 +27986,7 @@
       }
     },
     "Floating SSH AI Copilot & Live Ops Cards" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -28185,6 +28298,7 @@
       }
     },
     "For: %@\n\n" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -28840,6 +28954,7 @@
       }
     },
     "Full Trace" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -28909,6 +29024,7 @@
       }
     },
     "GPU-accelerated SSH shell with themes & keyboard bar" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -29659,6 +29775,7 @@
       }
     },
     "Hang-Free AI Settings & SSH Copilot" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -29693,6 +29810,7 @@
       }
     },
     "Hang-Free SSH AI Streaming" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -29829,6 +29947,7 @@
       }
     },
     "Heartbeat · %llds ago" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -29863,6 +29982,7 @@
       }
     },
     "Heartbeat · just now" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -30270,6 +30390,7 @@
       }
     },
     "Hide Output" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -30590,6 +30711,7 @@
       }
     },
     "Horizontal List Overview" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -30749,6 +30871,7 @@
       }
     },
     "Hover to inspect · Click chart to pin" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -31163,6 +31286,7 @@
       }
     },
     "Identities, Snippets & Port Forwards" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32127,6 +32251,7 @@
     },
     "Inline Activity Steps" : {},
     "Inline Steps" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32369,6 +32494,7 @@
       }
     },
     "Inspect Fleet" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32403,6 +32529,7 @@
       }
     },
     "Inspect Full Activity Trace" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32646,6 +32773,7 @@
       }
     },
     "Install" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32680,6 +32808,7 @@
       }
     },
     "Install & Relaunch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32714,6 +32843,7 @@
       }
     },
     "Install Issue" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32748,6 +32878,7 @@
       }
     },
     "Install SKILL.md into ~/.agents/skills/tamio for Codex CLI, Antigravity, and other compatible coding agents." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32817,6 +32948,7 @@
       }
     },
     "Install Tamio MCP into Claude Code, Codex, Cursor, Windsurf, VS Code, or Gemini CLI with one click." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32851,6 +32983,7 @@
       }
     },
     "Install the built-in Tamio skill into ~/.claude/skills/tamio so Claude Code reads server history first and manages SSH through Tamio." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32885,6 +33018,7 @@
       }
     },
     "Install to Detected (%lld)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32919,6 +33053,7 @@
       }
     },
     "Installed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32953,6 +33088,7 @@
       }
     },
     "Installed Tamio MCP for %@. Restart your client to reload MCP tools." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -32987,6 +33123,7 @@
       }
     },
     "Installed Tamio skill in %@/tamio." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -33056,6 +33193,7 @@
       }
     },
     "Interactive local shell" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -33402,6 +33540,7 @@
       }
     },
     "Invalid response from GitHub." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -33471,6 +33610,7 @@
       }
     },
     "Inventory, live CPU/memory/disk/network metrics, SSH config export, and adding or editing saved servers." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -33972,6 +34112,7 @@
       }
     },
     "Keep interacting with your live SSH terminal behind the half-sheet Copilot, track live AI commands from a pulsing terminal banner, and expand inline SSH operation cards." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -34971,6 +35112,7 @@
       }
     },
     "Later" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35107,6 +35249,7 @@
       }
     },
     "Length-adaptive streaming cadence, background Markdown parsing, cached transcripts, live thinking tails, and polished composer micro-interactions across macOS and iOS." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35141,6 +35284,7 @@
       }
     },
     "Let agents inspect app status, open/close Terminal, SFTP Files, or Monitor tabs, navigate pages, and adjust safe preferences." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35382,6 +35526,7 @@
       }
     },
     "Lighter Home Dashboard, Settings & SFTP" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35502,6 +35647,7 @@
       }
     },
     "List Groups & Tags" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35606,6 +35752,7 @@
       }
     },
     "List Open Sessions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -35896,6 +36043,7 @@
       }
     },
     "Listing open Tamio sessions…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36035,6 +36183,7 @@
       }
     },
     "Listing server groups and tags…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36103,6 +36252,7 @@
       }
     },
     "Live Activities now stay in sync across Dynamic Island, Lock Screen, and StandBy with live CPU and memory updates and dimmed night-mode contrast." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36137,6 +36287,7 @@
       }
     },
     "Live CPU, memory, disk, load, network traffic, and server inventory." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36240,6 +36391,7 @@
       }
     },
     "Live SSH AI Copilot & Terminal Activity Banner" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36274,6 +36426,7 @@
       }
     },
     "Live Server Monitor" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36514,6 +36667,7 @@
       }
     },
     "Live view of node resources and fleet network telemetry." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36548,6 +36702,7 @@
       }
     },
     "Live · %llds" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37186,6 +37341,7 @@
       }
     },
     "Local Time" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37255,6 +37411,7 @@
       }
     },
     "Local/remote SSH tunnels & LAN terminal discovery" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37528,6 +37685,7 @@
       }
     },
     "Lower CPU & Memory Footprint Across Sessions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37596,6 +37754,7 @@
       }
     },
     "MCP JSON-RPC handshake failed." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37630,6 +37789,7 @@
       }
     },
     "MCP Ready" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37664,6 +37824,7 @@
       }
     },
     "MCP Server" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37698,6 +37859,7 @@
       }
     },
     "MCP Tab" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37801,6 +37963,7 @@
       }
     },
     "MCP server is currently turned off." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37835,6 +37998,7 @@
       }
     },
     "MCP socket active · %lld tools ready" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -38277,6 +38441,7 @@
       }
     },
     "Manage Fleet" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -38311,6 +38476,7 @@
       }
     },
     "Manage SSH key identities (write-only secrets), reusable command snippets, and local/remote/SOCKS5 tunnels." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -38345,6 +38511,7 @@
       }
     },
     "Manage Tamio Sessions & Preferences Over MCP" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -39448,6 +39615,7 @@
       }
     },
     "Moved Keychain checks, FoundationModels probes, context estimation, terminal snapshot redaction, and conversation loading off the main thread, and replaced huge model menus with searchable popovers." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -39482,6 +39650,7 @@
       }
     },
     "Moved terminal transcript capture, agent activity persistence, and background command redaction off the main thread, and fixed a secret-redaction regex slowdown." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -39551,6 +39720,7 @@
       }
     },
     "Multi-provider AI & 23 MCP tools for batch server ops" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -39865,6 +40035,7 @@
       }
     },
     "Native macOS Auto-Updates via GitHub Releases" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -39899,6 +40070,7 @@
       }
     },
     "Navigate App" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -39933,6 +40105,7 @@
       }
     },
     "Navigating Tamio…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -40001,6 +40174,7 @@
       }
     },
     "Needs Update" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -40186,7 +40360,6 @@
       }
     },
     "Network" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -40326,6 +40499,7 @@
       }
     },
     "New Compressed Chat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -41151,6 +41325,7 @@
       }
     },
     "Nine new approval-gated MCP tools let AI agents inspect app status and groups, open or close Terminal, Files, and Monitor tabs, navigate pages, and update safe preferences." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -41962,7 +42137,6 @@
       }
     },
     "No credentials" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -42136,6 +42310,7 @@
       }
     },
     "No macOS disk image was found in the latest GitHub release." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -42411,6 +42586,7 @@
       }
     },
     "No saved servers" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -42956,6 +43132,7 @@
       }
     },
     "Not Installed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -43106,6 +43283,7 @@
       }
     },
     "Not installed: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -43580,6 +43758,7 @@
       }
     },
     "Offloaded Terminal Snapshots & Agent I/O" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -43805,6 +43984,7 @@
       }
     },
     "One-Click Client Setup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -43839,6 +44019,7 @@
       }
     },
     "One-tap local and remote SSH tunnel management" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44011,6 +44192,7 @@
       }
     },
     "Open %@ in Tamio" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44228,6 +44410,7 @@
       }
     },
     "Open MCP Tab" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44262,6 +44445,7 @@
       }
     },
     "Open MCP directly from the sidebar (⌘6) to install Tamio into Claude Code, Codex, Cursor, Claude Desktop, Windsurf, VS Code, or Gemini CLI in one click, verify live handshakes, and control Tamio sessions, navigation, and settings via MCP." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44365,6 +44549,7 @@
       }
     },
     "Open Monitor on %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44433,6 +44618,7 @@
       }
     },
     "Open Releases Page" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44467,6 +44653,7 @@
       }
     },
     "Open SFTP Files on %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44847,6 +45034,7 @@
       }
     },
     "Open in Full AI Assistant" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44881,6 +45069,7 @@
       }
     },
     "Open local Mac terminal" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44915,6 +45104,7 @@
       }
     },
     "Open on GitHub" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44949,6 +45139,7 @@
       }
     },
     "Open or close Terminal, Files, and Monitor tabs, navigate pages, and adjust settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -45017,6 +45208,7 @@
       }
     },
     "Open terminal on %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -45587,6 +45779,7 @@
       }
     },
     "Opening Monitor in Tamio…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -45621,6 +45814,7 @@
       }
     },
     "Opening SFTP Files in Tamio…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -45655,6 +45849,7 @@
       }
     },
     "Opening terminal in Tamio…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -46215,6 +46410,7 @@
       }
     },
     "Other agents: paste the install command or prompt into your agent." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -46319,6 +46515,7 @@
       }
     },
     "Output (%lld lines)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -47276,6 +47473,7 @@
       }
     },
     "Pause Rotation" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -47378,6 +47576,7 @@
       }
     },
     "Per-Server AI & MCP Access" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -47584,6 +47783,7 @@
       }
     },
     "Pin Window on Top" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -47959,6 +48159,7 @@
       }
     },
     "Points to %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -48028,6 +48229,7 @@
       }
     },
     "Pop Out into Floating Window" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -48346,6 +48548,7 @@
       }
     },
     "Powered by the native Ghostty terminal engine with full truecolor, Nerd Fonts, themes, scrollback search, interaction lock, customizable touch keyboard bar, and Live Activities." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -48380,6 +48583,7 @@
       }
     },
     "Precomputed activity titles, SSH operations, and output line counts, removed per-frame JSON parsing and line splitting, and replaced heavy shimmer overlays with scene-aware breathing indicators." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -48448,6 +48652,7 @@
       }
     },
     "Preparing restart…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -50508,6 +50713,7 @@
       }
     },
     "Read logs, processes, containers, and cross-Mac agent history." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -50606,6 +50812,7 @@
       }
     },
     "Read-only" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -50675,6 +50882,7 @@
       }
     },
     "Read-only tools run immediately. Commands, UI navigation, settings changes, and fleet mutations ask you first. Destructive commands always prompt again even during a 1-hour allowance." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -50790,6 +50998,7 @@
       }
     },
     "Reads live telemetry directly over SSH without installing any daemon on your servers—covering CPU rings, memory cache breakdown, animated 6-chart history, per-mount disk I/O, processes, and Docker containers." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -50859,6 +51068,7 @@
       }
     },
     "Ready to connect" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -50893,6 +51103,7 @@
       }
     },
     "Ready to install into %@ and relaunch." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -51067,6 +51278,7 @@
       }
     },
     "Recognizes 3-letter/IATA codes, English and CJK country or city names, hostnames, and public IPs (skipping private/LAN addresses), with a manual Region picker in Server settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -51504,6 +51716,7 @@
       }
     },
     "Refined Monitor Curves & Ring Gauges" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -51538,6 +51751,7 @@
       }
     },
     "Refined Telemetry, Compact & Table List Styles" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -51845,7 +52059,6 @@
       }
     },
     "Release Notes" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -51880,6 +52093,7 @@
       }
     },
     "Releases" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -51914,6 +52128,7 @@
       }
     },
     "Reliable Terminal Find Bar" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -52165,6 +52380,7 @@
       }
     },
     "Remote Commands & Snippets" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -52268,6 +52484,7 @@
       }
     },
     "Remove" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -52732,6 +52949,7 @@
       }
     },
     "Removed Tamio MCP from %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -52766,6 +52984,7 @@
       }
     },
     "Removed Tamio skill from %@/tamio." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -52800,6 +53019,7 @@
       }
     },
     "Removed duplicate 3D globe and chart evaluation, paused offscreen globe and hidden Settings preview timers, cached external editor lookups and SFTP sorting, and moved MCP scans off the main thread." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -54020,6 +54240,7 @@
       }
     },
     "Resize, expand, or pop out the terminal AI Copilot into a floating Always-on-Top window with live inline SSH command cards, collapsible output, and a terminal activity banner." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -54226,6 +54447,7 @@
       }
     },
     "Restore Side Panel Width" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -54363,6 +54585,7 @@
       }
     },
     "Resume Rotation" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -54743,6 +54966,7 @@
       }
     },
     "Risk: %@%@\n\n" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -54881,6 +55105,7 @@
       }
     },
     "Run Commands" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -55469,6 +55694,7 @@
       }
     },
     "Running %@…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -55607,6 +55833,7 @@
       }
     },
     "Running · %lld tools" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -56243,6 +56470,7 @@
       }
     },
     "SSH AI Copilot — %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -57034,6 +57262,7 @@
       }
     },
     "Safety & Approvals" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -58068,6 +58297,7 @@
       }
     },
     "Search models…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -58788,6 +59018,7 @@
       }
     },
     "Selectable Card Styles & Refined Monitor" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -59108,6 +59339,7 @@
       }
     },
     "Send us an email" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -59210,6 +59442,7 @@
       }
     },
     "Sent SIGKILL to PID %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -59244,6 +59477,7 @@
       }
     },
     "Sent SIGTERM to PID %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -59501,6 +59735,7 @@
       }
     },
     "Server Status" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -59535,6 +59770,7 @@
       }
     },
     "Server cards in every Home grid row now match height pixel-for-pixel across online, connecting, offline, and unmonitored states with a unified divider and Edit footer." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -59569,6 +59805,7 @@
       }
     },
     "Server off" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -59671,6 +59908,7 @@
       }
     },
     "Servers & Live Metrics" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -59913,6 +60151,7 @@
       }
     },
     "Set All" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -60154,6 +60393,7 @@
       }
     },
     "Shared audit trail synced across your Macs so every agent sees prior changes." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -60749,6 +60989,7 @@
       }
     },
     "Show a brief 3D Earth flight animation from your location to the server when connecting to a remote SSH terminal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -60992,6 +61233,7 @@
       }
     },
     "Show live SSH commands and output inline" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -61131,6 +61373,7 @@
       }
     },
     "Show thinking and SSH tool operations inline" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -61443,6 +61686,7 @@
       }
     },
     "Silky-Smooth Home Feed & 2K 3D Globe" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -61580,6 +61824,7 @@
       }
     },
     "Skip This Version" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -61921,6 +62166,7 @@
       }
     },
     "Software Update" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -62196,6 +62442,7 @@
       }
     },
     "Standard Cards (Default)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -63524,6 +63771,7 @@
       }
     },
     "Switch Home cards between Standard, Telemetry, Compact, and List styles, and enjoy smooth sparkline curves, hover scrubbing, ring gauges, and live process/container indicators." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -64466,6 +64714,7 @@
       "shouldTranslate" : false
     },
     "Tamio %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -64500,6 +64749,7 @@
       }
     },
     "Tamio %@ is available." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -64534,6 +64784,7 @@
       }
     },
     "Tamio %@ is ready to install and relaunch." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -64568,6 +64819,7 @@
       }
     },
     "Tamio %@ is the latest available release." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -64671,6 +64923,7 @@
       }
     },
     "Tamio Software & Session Control" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -64895,6 +65148,7 @@
       }
     },
     "Tamio is a native SSH client and AI-powered server operations hub for iOS, iPadOS, and macOS—combining a GPU-accelerated Ghostty terminal, agentless live telemetry with animated charts, concurrent SFTP, end-to-end encrypted iCloud sync, and an in-app AI Fleet Assistant." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -65016,6 +65270,7 @@
       }
     },
     "Tamio.app was not found inside the downloaded disk image." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -65513,6 +65768,7 @@
       }
     },
     "Telemetry Cards (Live Gauges & Sparkline)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -65995,6 +66251,7 @@
       "shouldTranslate" : false
     },
     "Test Connection" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -66097,6 +66354,7 @@
       }
     },
     "Testing…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -68162,7 +68420,6 @@
       }
     },
     "Thinking…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -70011,6 +70268,7 @@
       }
     },
     "Toggle a live Home dashboard with 4 KPI tiles, a Metal PBR 4K NASA day/night 3D Globe with anchored region badges, a 360° interactive Flat Map, and aggregated Live Network charts." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -70045,6 +70303,7 @@
       }
     },
     "Token Budget" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -71181,6 +71440,7 @@
       }
     },
     "Unexpected bundle identifier in update: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -71300,6 +71560,7 @@
       }
     },
     "Unix Socket Path" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -71334,6 +71595,7 @@
       }
     },
     "Unix socket was not found at %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72075,6 +72337,7 @@
       }
     },
     "Up to date (Tamio %@)." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72144,6 +72407,7 @@
       }
     },
     "Update App Settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72178,6 +72442,7 @@
       }
     },
     "Update Path" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72282,6 +72547,7 @@
       }
     },
     "Update Tamio app settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72316,6 +72582,7 @@
       }
     },
     "Update failed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72350,6 +72617,7 @@
       }
     },
     "Updated" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72487,6 +72755,7 @@
       }
     },
     "Updating Tamio settings…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -72626,6 +72895,7 @@
       }
     },
     "Upgraded smooth Bezier sparklines with live pulsing endpoints, animated CPU and Memory ring gauges, load health badges, and fluid Summary/Cores and RAM/Swap transitions." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -73729,6 +73999,7 @@
       }
     },
     "Verifying checksum…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -73798,7 +74069,6 @@
       }
     },
     "Version %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -73833,6 +74103,7 @@
       }
     },
     "Version %@ (%@)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -73954,6 +74225,7 @@
       }
     },
     "View Releases on GitHub" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -74195,6 +74467,7 @@
       }
     },
     "Waiting for telemetry…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -74663,6 +74936,7 @@
       }
     },
     "What’s New on Every Update" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -75331,6 +75605,7 @@
       }
     },
     "You’re up to date" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -78808,6 +79083,7 @@
       }
     },
     "iOS & iPadOS Fleet Overview & 4K 3D Globe" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -84086,6 +84362,7 @@
       }
     },
     "snippet: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -84344,6 +84621,7 @@
       }
     },
     "v%@ → v%@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -84661,6 +84939,7 @@
       }
     },
     "⚠️ Risk: %@%@\n\n" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -84711,6 +84990,2456 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "$ %@" : {},
+    "%@ ↑%@ ↓%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ ↑%2$@ ↓%3$@"
+          }
+        }
+      }
+    },
+    "%@/s" : {},
+    "%lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "/ %lld" : {},
+    "200K" : {},
+    "3D Globe & Live Monitor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D Globe & Live Monitor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D地球とライブ監視"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D 지구 및 실시간 모니터"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D 地球与实时监控"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D 地球與即時監控"
+          }
+        }
+      }
+    },
+    "3D Globe & Live Status" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D Globe & Live Status"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D地球とリアルタイム監視"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D 지구 및 실시간 상태"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D 地球与实时状态"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D 地球與即時狀態"
+          }
+        }
+      }
+    },
+    "4K NASA globe, 4 card styles & agentless CPU, RAM, disk, net & Docker" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K NASA globe, 4 card styles & agentless CPU, RAM, disk, net & Docker"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K NASA地球、4種カードスタイル、エージェント不要のCPU/メモリ/ディスク/ネットワーク/Docker監視"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K NASA 지구, 4가지 카드 스타일 및 에이전트 없는 CPU/메모리/디스크/네트워크/Docker 모니터링"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K NASA 地球、4 种卡片样式与无代理 CPU/内存/磁盘/网络/Docker 监控"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K NASA 地球、4 種卡片樣式與無代理 CPU/記憶體/磁碟/網路/Docker 監控"
+          }
+        }
+      }
+    },
+    "Agentless telemetry, charts & 4K fleet map" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agentless telemetry, charts & 4K fleet map"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェント不要の監視、チャート、4Kマップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트 없는 원격 측정, 차트 및 4K 지도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无代理遥测监控、动态图表与 4K 节点地图"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無代理遙測監控、動態圖表與 4K 節點地圖"
+          }
+        }
+      }
+    },
+    "AI Assistant & MCP" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Assistant & MCP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AIアシスタント＆MCP"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 어시스턴트 및 MCP"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手与 MCP"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手與 MCP"
+          }
+        }
+      }
+    },
+    "All SSH passwords, private keys, passphrases, and AI API keys stay exclusively in your Mac Keychain and never leave your control." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All SSH passwords, private keys, passphrases, and AI API keys stay exclusively in your Mac Keychain and never leave your control."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのSSHパスワード、秘密鍵、パスフレーズ、AI APIキーはMacのキーチェーンにのみ保存され、外部へ送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 SSH 비밀번호, 개인 키, 암호문 및 AI API 키는 Mac 키체인에만 보관되며 외부로 유출되지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有 SSH 密码、私钥、口令及 AI API 密钥仅保存在您的 Mac 钥匙串中，始终由您掌控。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有 SSH 密碼、私鑰、密碼片語及 AI API 金鑰僅儲存在您的 Mac 鑰匙圈中，始終由您掌控。"
+          }
+        }
+      }
+    },
+    "Approval required" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approval required"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認待ち"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승인 대기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待审批"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待核准"
+          }
+        }
+      }
+    },
+    "Approval-gated AI & MCP" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approval-gated AI & MCP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認制のAI＆MCP"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승인 기반 AI 및 MCP"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "审批保护的 AI 与 MCP"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准保護的 AI 與 MCP"
+          }
+        }
+      }
+    },
+    "Base" : {},
+    "Built directly on Tamio's MCP tool engine with Apple Intelligence, OpenAI, Claude, Gemini, DeepSeek, Ollama, live SSH terminal Copilot, and built-in ops skills to audit and manage servers in parallel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built directly on Tamio's MCP tool engine with Apple Intelligence, OpenAI, Claude, Gemini, DeepSeek, Ollama, live SSH terminal Copilot, and built-in ops skills to audit and manage servers in parallel."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TamioのMCPツールエンジン上に構築され、Apple Intelligence、OpenAI、Claude、Gemini、DeepSeek、Ollama、SSHターミナルコパイロット、組み込み運用スキルで複数サーバーを並列管理できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamio의 MCP 도구 엔진을 기반으로 Apple Intelligence, OpenAI, Claude, Gemini, DeepSeek, Ollama, 실시간 SSH 터미널 코파일럿 및 내장 운영 스킬을 활용해 여러 서버를 병렬로 점검하고 관리합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接构建在 Tamio 的 MCP 工具引擎之上，支持 Apple Intelligence、OpenAI、Claude、Gemini、DeepSeek、Ollama、终端实时 AI 副驾驶与内置运维技能，可并行巡检并管理多台服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接建構在 Tamio 的 MCP 工具引擎之上，支援 Apple Intelligence、OpenAI、Claude、Gemini、DeepSeek、Ollama、終端即時 AI 副駕駛與內建維運技能，可並行巡檢並管理多台伺服器。"
+          }
+        }
+      }
+    },
+    "Check for Updates" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트 확인"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查更新"
+          }
+        }
+      }
+    },
+    "Click to copy version" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to copy version"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリックしてバージョンをコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클릭하여 버전 복사"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击复制版本号"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點擊複製版本號"
+          }
+        }
+      }
+    },
+    "Community & feedback" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community & feedback"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コミュニティとフィードバック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커뮤니티 및 피드백"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "社区与反馈"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "社群與意見回饋"
+          }
+        }
+      }
+    },
+    "Concurrent transfers & remote code editor" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concurrent transfers & remote code editor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並列転送キュー＆リモートコードエディタ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동시 전송 대기열 및 원격 코드 편집기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "并发传输队列与远程代码编辑器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並行傳輸佇列與遠端程式碼編輯器"
+          }
+        }
+      }
+    },
+    "Copy System Info" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy System Info"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム情報をコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 정보 복사"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制系统信息"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複製系統資訊"
+          }
+        }
+      }
+    },
+    "Copy Version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Version"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョンをコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 복사"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制版本号"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複製版本號"
+          }
+        }
+      }
+    },
+    "Create local, remote, and dynamic SOCKS5 SSH port forwards on the go, and discover or connect to Ghost Remote sessions over your local network or relay profiles." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create local, remote, and dynamic SOCKS5 SSH port forwards on the go, and discover or connect to Ghost Remote sessions over your local network or relay profiles."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外出先からローカル・リモート・SOCKS5のSSHポートフォワードを作成でき、ローカルネットワークやリレー設定経由でGhost Remoteセッションを検出・接続できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동 중에도 로컬, 원격 및 동적 SOCKS5 SSH 포트 포워딩을 생성하고, 로컬 네트워크나 릴레이 프로필을 통해 Ghost Remote 세션을 검색 및 연결할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随时随地创建本地、远程及动态 SOCKS5 SSH 端口转发，并通过局域网发现或中继配置快速连接 Ghost Remote 会话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨時隨地建立本機、遠端及動態 SOCKS5 SSH 連接埠轉發，並透過區域網路探索或中繼設定快速連線 Ghost Remote 工作階段。"
+          }
+        }
+      }
+    },
+    "Credentials are encrypted on device and stored in Apple Keychain. Protect sessions with Face ID / Passcode lock, encrypted backup export/import, app-switcher blur, and strict SSH host key verification." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credentials are encrypted on device and stored in Apple Keychain. Protect sessions with Face ID / Passcode lock, encrypted backup export/import, app-switcher blur, and strict SSH host key verification."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認証情報は端末内で暗号化されAppleキーチェーンに保存されます。Face ID/パスコードロック、暗号化バックアップ、アプリ切替時のぼかし、厳格なSSHホスト鍵検証でセッションを保護します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자격 증명은 기기에서 암호화되어 Apple 키체인에 저장됩니다. Face ID/암호 잠금, 암호화된 백업 내보내기/가져오기, 앱 전환기 블러 및 엄격한 SSH 호스트 키 검증으로 세션을 보호합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有凭证均在设备本地加密并存入 Apple 钥匙串，支持面容 ID / 密码锁定、加密备份导入导出、后台切换模糊与严格的 SSH 主机密钥校验。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有憑證均在裝置本機加密並存入 Apple 鑰匙圈，支援 Face ID / 密碼鎖定、加密備份匯入匯出、多工切換模糊與嚴格的 SSH 主機金鑰驗證。"
+          }
+        }
+      }
+    },
+    "Designed for direct, private server operations." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Designed for direct, private server operations."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接かつプライベートなサーバー運用のために設計されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접적이고 프라이빗한 서버 운영을 위해 설계되었습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专为直连、私密的服务器运维体验而设计。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專為直連、私密的伺服器維運體驗而設計。"
+          }
+        }
+      }
+    },
+    "Direct server connections" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct server connections"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーへの直接接続"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 직접 연결"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直连您的服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直連您的伺服器"
+          }
+        }
+      }
+    },
+    "Dual-pane browser, code editor & concurrent transfer queue" : {},
+    "Dual-Pane SFTP" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dual-Pane SFTP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2ペイン SFTP"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "듀얼 페인 SFTP"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "双栏 SFTP"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雙欄 SFTP"
+          }
+        }
+      }
+    },
+    "Email" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子郵件"
+          }
+        }
+      }
+    },
+    "Encrypted Sync & Backup" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted Sync & Backup"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化同期＆バックアップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화 동기화 및 백업"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密同步与备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密同步與備份"
+          }
+        }
+      }
+    },
+    "End-to-end encrypted iCloud Sync" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End-to-end encrypted iCloud Sync"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E2E暗号化 iCloud 同期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종단간 암호화 iCloud 동기화"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端到端加密 iCloud 同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端對端加密 iCloud 同步"
+          }
+        }
+      }
+    },
+    "End-to-end iCloud sync, AES-256-GCM backup, Keychain & Face ID lock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End-to-end iCloud sync, AES-256-GCM backup, Keychain & Face ID lock"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E2E iCloud同期、AES-256-GCMバックアップ、キーチェーン＆Face IDロック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종단간 iCloud 동기화, AES-256-GCM 백업, 키체인 및 Face ID 잠금"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端到端 iCloud 同步、AES-256-GCM 备份、钥匙串与面容 ID 锁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端對端 iCloud 同步、AES-256-GCM 備份、鑰匙圈與 Face ID 鎖"
+          }
+        }
+      }
+    },
+    "Follow updates, chat, or report bugs and feature requests." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow updates, chat, or report bugs and feature requests."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新情報の確認、コミュニティ参加、バグ報告や機能要望はこちらから。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트 소식을 받아보거나 버그 신고 및 기능 제안을 보내세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关注更新动态、加入交流，或提交问题与功能建议。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關注更新動態、加入交流，或回報問題與功能建議。"
+          }
+        }
+      }
+    },
+    "GPU-accelerated Ghostty terminal, 4K 3D Globe live telemetry, dual-pane SFTP, end-to-end encrypted iCloud sync, and approval-gated MCP AI tools." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU-accelerated Ghostty terminal, 4K 3D Globe live telemetry, dual-pane SFTP, end-to-end encrypted iCloud sync, and approval-gated MCP AI tools."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU高速化Ghosttyターミナル、4K 3D地球リアルタイム監視、2ペインSFTP、E2E暗号化iCloud同期、承認制MCP AIツールを統合。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 가속 Ghostty 터미널, 4K 3D 지구 실시간 원격 측정, 듀얼 페인 SFTP, 종단간 암호화 iCloud 동기화 및 승인 기반 MCP AI 도구를 통합합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集 GPU 加速 Ghostty 终端、4K 3D 地球实时遥测、双栏 SFTP、端到端加密 iCloud 同步与需审批的 MCP AI 工具于一体。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集 GPU 加速 Ghostty 終端機、4K 3D 地球即時遙測、雙欄 SFTP、端對端加密 iCloud 同步與需核准的 MCP AI 工具於一體。"
+          }
+        }
+      }
+    },
+    "GPU-accelerated shell, themes & split panes" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU-accelerated shell, themes & split panes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU高速化シェル、テーマ、画面分割"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 가속 셸, 테마 및 분할 창"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 加速终端、丰富主题与分屏布局"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 加速終端機、豐富主題與分割窗格"
+          }
+        }
+      }
+    },
+    "GPU-accelerated SSH shell with themes, flight animation & keyboard bar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU-accelerated SSH shell with themes, flight animation & keyboard bar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU高速化SSHシェル、テーマ、フライト演出、キーボードバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 가속 SSH 셸, 테마, 비행 애니메이션 및 키보드 바"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 加速 SSH 终端、主题、3D 航线动画与快捷键盘栏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU 加速 SSH 終端機、主題、3D 航線動畫與快捷鍵盤列"
+          }
+        }
+      }
+    },
+    "Install & Relaunch…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install & Relaunch…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストールして再起動…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 및 재실행…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装并重新启动…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝並重新啟動…"
+          }
+        }
+      }
+    },
+    "Legal & privacy" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal & privacy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法的情報とプライバシー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "법적 고지 및 개인정보"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法律与隐私"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法律與隱私"
+          }
+        }
+      }
+    },
+    "Libraries & imagery" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libraries & imagery"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリと画像素材"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브러리 및 이미지"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开源库与影像资源"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開源函式庫與影像資源"
+          }
+        }
+      }
+    },
+    "Local Keychain storage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local Keychain storage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルキーチェーン保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 키체인 저장"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机钥匙串存储"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本機鑰匙圈儲存"
+          }
+        }
+      }
+    },
+    "Local, remote & SOCKS5 SSH tunnels" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local, remote & SOCKS5 SSH tunnels"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカル・リモート・SOCKS5 SSHトンネル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬, 원격 및 SOCKS5 SSH 터널"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地、远程与 SOCKS5 动态 SSH 隧道"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本機、遠端與 SOCKS5 動態 SSH 通道"
+          }
+        }
+      }
+    },
+    "Local, remote & SOCKS5 SSH tunnels plus LAN terminal discovery" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local, remote & SOCKS5 SSH tunnels plus LAN terminal discovery"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカル・リモート・SOCKS5トンネルとLAN端末検出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬, 원격 및 SOCKS5 SSH 터널과 LAN 터미널 검색"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地、远程与 SOCKS5 动态隧道及局域网终端发现"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本機、遠端與 SOCKS5 動態通道及區域網路終端發現"
+          }
+        }
+      }
+    },
+    "missuo/tamio — Original Tamio macOS & Foundation project (MIT)." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missuo/tamio — Original Tamio macOS & Foundation project (MIT)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missuo/tamio — オリジナルの Tamio macOS および基盤プロジェクト（MIT）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missuo/tamio — 원본 Tamio macOS 및 파운데이션 프로젝트 (MIT)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missuo/tamio — 原始 Tamio macOS 与核心基础库项目（MIT）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missuo/tamio — 原始 Tamio macOS 與核心基礎庫專案（MIT）。"
+          }
+        }
+      }
+    },
+    "mizorewww/catussh · Lakr233/Rayon — Originally created by Lakr Aream (@Lakr233) with @__oquery, @zlind0, @unixzii, @82flex and @xnth97. This version is not affiliated with or endorsed by them." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mizorewww/catussh · Lakr233/Rayon — Originally created by Lakr Aream (@Lakr233) with @__oquery, @zlind0, @unixzii, @82flex and @xnth97. This version is not affiliated with or endorsed by them."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mizorewww/catussh · Lakr233/Rayon — Lakr Aream (@Lakr233) と @__oquery、@zlind0、@unixzii、@82flex、@xnth97 により創設。本バージョンはこれらと提携・承認関係にありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mizorewww/catussh · Lakr233/Rayon — Lakr Aream (@Lakr233) 및 @__oquery, @zlind0, @unixzii, @82flex, @xnth97가 최초 제작했습니다. 이 버전은 원작자와 제휴하거나 보증받지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mizorewww/catussh · Lakr233/Rayon — 最初由 Lakr Aream (@Lakr233) 与 @__oquery、@zlind0、@unixzii、@82flex 及 @xnth97 创建。本版本与原作者无隶属或背书关系。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mizorewww/catussh · Lakr233/Rayon — 最初由 Lakr Aream (@Lakr233) 與 @__oquery、@zlind0、@unixzii、@82flex 及 @xnth97 建立。本版本與原作者無隸屬或背書關係。"
+          }
+        }
+      }
+    },
+    "Multi-provider AI Copilot & approval-gated MCP server ops" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multi-provider AI Copilot & approval-gated MCP server ops"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マルチプロバイダAIコパイロット＆承認制MCP一括運用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "멀티 프로바이더 AI 코파일럿 및 승인 기반 MCP 서버 운영"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多模型 AI 副驾驶与人工审批保护的 MCP 批量运维"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多模型 AI 副駕駛與人工核准保護的 MCP 批次維運"
+          }
+        }
+      }
+    },
+    "Multi-provider Copilot & approval-gated tools" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multi-provider Copilot & approval-gated tools"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マルチプロバイダ対応＆承認制の運用ツール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "멀티 프로바이더 코파일럿 및 승인 기반 도구"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多模型副驾驶与人工审批保护的运维工具"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多模型副駕駛與人工核准保護的維運工具"
+          }
+        }
+      }
+    },
+    "One-tap local, remote, and SOCKS5 SSH tunnel management" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-tap local, remote, and SOCKS5 SSH tunnel management"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカル・リモート・SOCKS5トンネルをワンタップ管理"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원탭 로컬, 원격 및 SOCKS5 SSH 터널 관리"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一键管理本地、远程与 SOCKS5 SSH 隧道"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一鍵管理本機、遠端與 SOCKS5 SSH 通道"
+          }
+        }
+      }
+    },
+    "Only your prompts and explicitly approved command outputs are sent to the AI provider you configure—never passwords or private keys." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only your prompts and explicitly approved command outputs are sent to the AI provider you configure—never passwords or private keys."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定したAIプロバイダへ送信されるのはプロンプトと明示的に承認したコマンド出力のみで、パスワードや秘密鍵は一切送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자가 입력한 프롬프트와 명시적으로 승인한 명령 출력만 설정한 AI 공급자로 전송되며 비밀번호나 개인 키는 절대 전송되지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅将您的提问与明确审批后的命令输出发送至您配置的 AI 服务商，绝不发送密码或私钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅將您的提問與明確核准後的指令輸出傳送至您設定的 AI 供應商，絕不傳送密碼或私鑰。"
+          }
+        }
+      }
+    },
+    "Optional iCloud Sync seals your server inventory under your own passphrase before storing it in your private Apple iCloud account." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional iCloud Sync seals your server inventory under your own passphrase before storing it in your private Apple iCloud account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オプションのiCloud同期は、ご自身のパスフレーズでサーバー一覧をE2E暗号化してから個人のApple iCloudに保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택적 iCloud 동기화는 개인 암호문으로 서버 목록을 종단간 암호화한 후 개인 Apple iCloud 계정에 저장합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选的 iCloud 同步会先用您的个人口令端到端加密服务器清单，再存入您的私人 Apple iCloud 账户。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可選的 iCloud 同步會先以您的個人密語端對端加密伺服器清單，再存入您的私人 Apple iCloud 帳號。"
+          }
+        }
+      }
+    },
+    "Port Forwarding" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port Forwarding"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポートフォワーディング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포트 포워딩"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端口转发"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接埠轉發"
+          }
+        }
+      }
+    },
+    "Powered by the native Ghostty terminal engine with full truecolor, Nerd Fonts, themes, scrollback search, 3D Earth SSH flight animation, customizable touch keyboard bar, and Live Activities." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powered by the native Ghostty terminal engine with full truecolor, Nerd Fonts, themes, scrollback search, 3D Earth SSH flight animation, customizable touch keyboard bar, and Live Activities."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネイティブGhosttyエンジンを搭載し、トゥルーカラー、Nerd Fonts、テーマ、スクロールバック検索、3D地球SSHフライト演出、カスタマイズ可能なキーボードバー、ライブアクティビティに対応します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이티브 Ghostty 터미널 엔진을 기반으로 트루컬러, Nerd Fonts, 테마, 스크롤백 검색, 3D 지구 SSH 비행 애니메이션, 사용자 정의 터치 키보드 바 및 실시간 현황을 지원합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于原生 Ghostty 终端引擎，完整支持真彩色、Nerd Fonts、丰富主题、回滚搜索、3D 地球 SSH 飞行动画、可自定义触控键盘栏与实时活动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基於原生 Ghostty 終端機引擎，完整支援真彩色、Nerd Fonts、豐富主題、回捲搜尋、3D 地球 SSH 飛行動畫、可自訂觸控鍵盤列與即時動態。"
+          }
+        }
+      }
+    },
+    "Privacy…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인정보 처리방침…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權政策…"
+          }
+        }
+      }
+    },
+    "Public-domain 4K Earth imagery for the 3D Globe & flat map" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public-domain 4K Earth imagery for the 3D Globe & flat map"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D地球および平面マップ用のパブリックドメイン4K地球画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D 지구 및 평면 지도에 사용된 퍼블릭 도메인 4K 지구 이미지"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于 3D 地球与平面地图的公有领域 4K 地球影像"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於 3D 地球與平面地圖的公有領域 4K 地球影像"
+          }
+        }
+      }
+    },
+    "Reasoning…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reasoning…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推論中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추론 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在深度思考…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在深度思考…"
+          }
+        }
+      }
+    },
+    "Release" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リリース"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "릴리스"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本信息"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本資訊"
+          }
+        }
+      }
+    },
+    "Report a Problem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Problem"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題を報告"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 신고"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反馈问题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回報問題"
+          }
+        }
+      }
+    },
+    "Response ready" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Response ready"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "応答が完了しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답 완료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回复已完成"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回覆已完成"
+          }
+        }
+      }
+    },
+    "Running command…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running command…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コマンドを実行中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명령 실행 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在执行命令…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在執行指令…"
+          }
+        }
+      }
+    },
+    "Running tool…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running tool…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツールを実行中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도구 실행 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在执行工具…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在執行工具…"
+          }
+        }
+      }
+    },
+    "Show Progress…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Progress…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進行状況を表示…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진행 상태 보기…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看进度…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視進度…"
+          }
+        }
+      }
+    },
+    "SSH credentials, private keys, and AI API keys stay strictly in your Mac Keychain." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH credentials, private keys, and AI API keys stay strictly in your Mac Keychain."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH認証情報、秘密鍵、AI APIキーはMacのキーチェーン内にのみ安全に保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH 자격 증명, 개인 키 및 AI API 키는 Mac 키체인에만 안전하게 보관됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的 SSH 凭证、私钥与 AI API 密钥仅保存在本机 Mac 钥匙串中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的 SSH 憑證、私鑰與 AI API 金鑰僅儲存在本機 Mac 鑰匙圈中。"
+          }
+        }
+      }
+    },
+    "SSH, SFTP, and live monitoring traffic goes directly from your Mac to your servers with no relay or third-party proxy." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH, SFTP, and live monitoring traffic goes directly from your Mac to your servers with no relay or third-party proxy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH、SFTP、ライブ監視の通信はMacからサーバーへ直接行われ、リレーや第三者プロキシを経由しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH, SFTP 및 실시간 모니터링 트래픽은 중계 서버나 서드파티 프록시 없이 Mac에서 서버로 직접 연결됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH、SFTP 与实时监控流量均由您的 Mac 直连目标服务器，不经过任何中转或第三方代理。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH、SFTP 與即時監控流量均由您的 Mac 直連目標伺服器，不經過任何中繼或第三方代理。"
+          }
+        }
+      }
+    },
+    "Tamio is a native SSH client and AI-powered server operations hub for iOS, iPadOS, and macOS—combining a GPU-accelerated Ghostty terminal, 4K 3D Globe fleet overview, agentless live telemetry with animated charts, concurrent SFTP, end-to-end encrypted iCloud sync, and an in-app AI Fleet Assistant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamio is a native SSH client and AI-powered server operations hub for iOS, iPadOS, and macOS—combining a GPU-accelerated Ghostty terminal, 4K 3D Globe fleet overview, agentless live telemetry with animated charts, concurrent SFTP, end-to-end encrypted iCloud sync, and an in-app AI Fleet Assistant."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TamioはiOS・iPadOS・macOS向けのネイティブSSHクライアント兼AIサーバー運用ハブです。GPU高速化Ghosttyターミナル、4K 3D地球フリート概要、エージェント不要のライブ監視とチャート、並列SFTP、E2E暗号化iCloud同期、アプリ内AIアシスタントを統合しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamio는 iOS, iPadOS, macOS용 네이티브 SSH 클라이언트이자 AI 서버 운영 허브입니다. GPU 가속 Ghostty 터미널, 4K 3D 지구 플릿 개요, 에이전트 없는 실시간 모니터링 및 차트, 동시 SFTP, 종단간 암호화 iCloud 동기화, 앱 내 AI 어시스턴트를 하나로 통합했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamio 是一款面向 iOS、iPadOS 与 macOS 的原生 SSH 客户端及 AI 服务器运维中枢，融合了 GPU 加速 Ghostty 终端、4K 3D 地球集群总览、无代理实时遥测与动态图表、并发 SFTP、端到端加密 iCloud 同步与应用内 AI 集群助手。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamio 是一款面向 iOS、iPadOS 與 macOS 的原生 SSH 用戶端及 AI 伺服器維運中樞，融合了 GPU 加速 Ghostty 終端機、4K 3D 地球叢集總覽、無代理即時遙測與動態圖表、並行 SFTP、端對端加密 iCloud 同步與應用內 AI 叢集助手。"
+          }
+        }
+      }
+    },
+    "Task failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task failed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクが失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务执行失败"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務執行失敗"
+          }
+        }
+      }
+    },
+    "Upstream repository" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upstream repository"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップストリームリポジトリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업스트림 저장소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上游仓库"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上游儲存庫"
+          }
+        }
+      }
+    },
+    "View Update…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Update…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを表示…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트 보기…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看更新…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視更新…"
+          }
+        }
+      }
+    },
+    "Visualize your entire fleet on a 4K NASA 3D Globe or 360° flat map and read live telemetry directly over SSH without installing any daemon—covering 4 Home card styles, animated 6-chart history, per-mount disk I/O, processes, and Docker containers." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualize your entire fleet on a 4K NASA 3D Globe or 360° flat map and read live telemetry directly over SSH without installing any daemon—covering 4 Home card styles, animated 6-chart history, per-mount disk I/O, processes, and Docker containers."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K NASA 3D地球や360°平面マップで全サーバーを可視化し、サーバー側エージェント不要でSSH経由のリアルタイム監視を実現。4種のホームカード、6種の履歴チャート、ディスクI/O、プロセス、Dockerコンテナを網羅します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4K NASA 3D 지구나 360° 평면 지도에서 전체 서버를 시각화하고 서버에 데몬을 설치하지 않고도 SSH로 실시간 지표를 확인합니다. 4가지 홈 카드 스타일, 6종 실시간 차트, 디스크 I/O, 프로세스 및 Docker 컨테이너를 지원합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 4K NASA 3D 地球或 360° 平面地图上直观呈现全部节点，直接通过 SSH 读取实时遥测而无需在服务器安装任何守护进程——涵盖 4 种首页卡片样式、6 项动态历史图表、分挂载点磁盘 I/O、进程管理与 Docker 容器控制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 4K NASA 3D 地球或 360° 平面地圖上直觀呈現全部節點，直接透過 SSH 讀取即時遙測而無需在伺服器安裝任何常駐程式——涵蓋 4 種首頁卡片樣式、6 項動態歷史圖表、分掛載點磁碟 I/O、程序管理與 Docker 容器控制。"
+          }
+        }
+      }
+    },
+    "Website" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウェブサイト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "웹사이트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "官方网站"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "官方網站"
+          }
+        }
+      }
+    },
+    "Writing response…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing response…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "応答を作成中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답 작성 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在生成回复…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在生成回覆…"
+          }
+        }
+      }
+    },
+    "Zero tracking" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zero tracking"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラッキングなし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추적 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "零追踪零统计"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "零追蹤零統計"
+          }
+        }
+      }
+    },
+    "Zero-knowledge iCloud & AES-256-GCM export" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zero-knowledge iCloud & AES-256-GCM export"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゼロ知識iCloud同期＆AES-256-GCMエクスポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영지식 iCloud 동기화 및 AES-256-GCM 내보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "零知识 iCloud 同步与 AES-256-GCM 备份导出"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "零知識 iCloud 同步與 AES-256-GCM 備份匯出"
+          }
+        }
+      }
+    },
+    "zxfccmm4/tamio on GitHub · forked from missuo/tamio" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zxfccmm4/tamio on GitHub · forked from missuo/tamio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub の zxfccmm4/tamio（missuo/tamio よりフォーク）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub의 zxfccmm4/tamio (missuo/tamio에서 포크)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 仓库 zxfccmm4/tamio · 派生自 missuo/tamio"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 儲存庫 zxfccmm4/tamio · 派生自 missuo/tamio"
+          }
+        }
+      }
+    },
+    "© 2026 MOE AI LLC · MIT License" : {},
+    "· %lld%%" : {},
+    "↑%@ ↓%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "↑%1$@ ↓%2$@"
+          }
+        }
+      }
+    },
+    "Redesigned macOS AI Assistant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redesigned macOS AI Assistant"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新された macOS AI アシスタント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새롭게 개편된 macOS AI 어시스턴트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新重构的 macOS AI 助手"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新重構的 macOS AI 助理"
+          }
+        }
+      }
+    },
+    "Integrated AI controls into the native macOS Liquid Glass toolbar, added a frosted-glass conversation rail with previews and pinned filters, brought official vector AI provider badges, and upgraded AI Providers into a two-column Master-Detail manager." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integrated AI controls into the native macOS Liquid Glass toolbar, added a frosted-glass conversation rail with previews and pinned filters, brought official vector AI provider badges, and upgraded AI Providers into a two-column Master-Detail manager."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI コントロールを macOS ネイティブの Liquid Glass ツールバーに統合し、プレビューとピン留めフィルタ付きのすりガラス会話レール、公式ベクターブランドバッジ、2 カラム構成のプロバイダー管理画面を追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 컨트롤을 기본 macOS Liquid Glass 도구 막대에 통합하고, 미리보기 및 고정 필터가 포함된 반투명 대화 레일, 공식 벡터 브랜드 배지, 2열 Master-Detail 제공자 관리 화면을 추가했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 AI 控制区融入原生 macOS 液态玻璃工具栏，新增支持预览与置顶筛选的悬浮毛玻璃会话栏，引入官方矢量服务商品牌图标，并将服务商管理升级为双栏 Master-Detail 布局。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 AI 控制區融入原生 macOS 液態玻璃工具列，新增支援預覽與釘選篩選的懸浮毛玻璃對話欄，引入官方向量服務商品牌圖示，並將服務商管理升級為雙欄 Master-Detail 版面。"
+          }
+        }
+      }
+    },
+    "AI Assistant Dynamic Island & Live Activity" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Assistant Dynamic Island & Live Activity"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI アシスタントの Dynamic Island とライブアクティビティ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 어시스턴트 Dynamic Island 및 실시간 현황"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手灵动岛与实时活动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助理動態島與即時動態"
+          }
+        }
+      }
+    },
+    "Stay updated while AI Assistant runs with a persistent Dynamic Island and Lock Screen activity showing live phase, elapsed timer, active SSH commands, target hosts, approval alerts, and one-tap deep linking." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay updated while AI Assistant runs with a persistent Dynamic Island and Lock Screen activity showing live phase, elapsed timer, active SSH commands, target hosts, approval alerts, and one-tap deep linking."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI アシスタントの実行中、Dynamic Island とロック画面に常駐し、進行フェーズ、経過時間、実行中の SSH コマンド、対象ホスト、承認アラートを表示し、タップで該当チャットへ移動できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 어시스턴트 실행 중 Dynamic Island와 잠금 화면에 상주하여 현재 단계, 경과 시간, 실행 중인 SSH 명령, 대상 호스트, 승인 알림을 표시하고 탭 한 번으로 해당 대화로 이동합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助手运行时常驻灵动岛与锁屏实时活动，实时显示运行阶段、耗时计时器、当前 SSH 命令、目标主机、审批提醒，并支持轻点直达当前对话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 助理執行時常駐動態島與鎖定畫面即時動態，即時顯示執行階段、耗時計時器、目前 SSH 指令、目標主機、核准提醒，並支援輕點直達目前對話。"
+          }
+        }
+      }
+    },
+    "Refined About Pages & Accurate Geo Flight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refined About Pages & Accurate Geo Flight"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "洗練された「このアプリについて」と高精度な接続フライト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개선된 정보 페이지 및 정확한 연결 경로 애니메이션"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "焕新关于页面与精准飞行定位"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "煥新關於頁面與精準飛行定位"
+          }
+        }
+      }
+    },
+    "Polished macOS and iOS About pages, added local/LAN region flags, expanded GeoCatalog to 120+ countries for accurate SSH flight routes, and fixed an iOS swipe-to-delete crash." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polished macOS and iOS About pages, added local/LAN region flags, expanded GeoCatalog to 120+ countries for accurate SSH flight routes, and fixed an iOS swipe-to-delete crash."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS・iOS の「このアプリについて」を刷新し、ローカル/LAN サーバーの地域国旗表示と 120 カ国以上対応の GeoCatalog による正確な SSH フライト経路、および iOS のスワイプ削除クラッシュ修正を行いました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 및 iOS 정보 페이지를 다듬고 로컬/LAN 지역 국기를 추가했으며, 120개국 이상을 지원하는 GeoCatalog 확장으로 SSH 비행 경로 정확도를 높이고 iOS 스와이프 삭제 충돌을 수정했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全面优化 macOS 与 iOS 关于页面，新增局域网/本地 IP 区域国旗，扩展全球 GeoCatalog 至 120+ 国家/地区以修正 SSH 飞行路线目的地，并修复 iOS 左滑删除崩溃。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全面最佳化 macOS 與 iOS 關於頁面，新增區域網路/本機 IP 區域國旗，擴展全球 GeoCatalog 至 120+ 國家/地區以修正 SSH 飛行路線目的地，並修復 iOS 左滑刪除閃退。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

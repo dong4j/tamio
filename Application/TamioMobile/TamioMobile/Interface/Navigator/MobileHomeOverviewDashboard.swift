@@ -68,7 +68,7 @@ final class MobileFleetOverviewModel: ObservableObject {
     @Published private(set) var lastHeartbeatAt: Date?
     @Published private(set) var regions: [FleetRegionSummary] = []
 
-    private var boundMachineIDs: [RDMachine.ID] = []
+    private var boundMachineIDSet: Set<RDMachine.ID> = []
     private var boundMachines: [RDMachine] = []
     private var boundSessions: [RDMachine.ID: MonitorSession] = [:]
     private var cancellables = Set<AnyCancellable>()
@@ -77,15 +77,15 @@ final class MobileFleetOverviewModel: ObservableObject {
     private static let maxStoredSnapshots = 160
 
     func bind(machines: [RDMachine], sessions: [MonitorSession]) {
-        let ids = machines.map(\.id)
+        let idSet = Set(machines.map(\.id))
         let sessionMap = Dictionary(uniqueKeysWithValues: sessions.map { ($0.machine.id, $0) })
-        let sameIDs = ids == boundMachineIDs && sessionMap.count == boundSessions.count
+        let sameMembership = idSet == boundMachineIDSet && Set(sessionMap.keys) == Set(boundSessions.keys)
 
         boundMachines = machines
         boundSessions = sessionMap
 
-        if !sameIDs {
-            boundMachineIDs = ids
+        if !sameMembership {
+            boundMachineIDSet = idSet
             cancellables.removeAll()
 
             for session in sessions {
@@ -247,19 +247,29 @@ final class MobileFleetOverviewModel: ObservableObject {
     }
 
     private func recomputeRegions() {
-        var counts: [String: (online: Int, total: Int)] = [:]
+        var counts: [String: (online: Int, total: Int, coords: [(lat: Double, lon: Double)])] = [:]
         for machine in boundMachines {
             guard let code = FleetRegionCatalog.detectRegionCode(for: machine) else { continue }
-            var entry = counts[code] ?? (0, 0)
+            var entry = counts[code] ?? (0, 0, [])
             entry.total += 1
             if let session = boundSessions[machine.id], session.phase == .connected, session.status.hasData {
                 entry.online += 1
             }
+            if let loc = GeoCatalog.location(for: machine) {
+                entry.coords.append((loc.latitude, loc.longitude))
+            }
             counts[code] = entry
         }
 
-        let nextRegions = counts.map { code, value in
-            let coords = FleetRegionCatalog.coordinates(for: code)
+        let nextRegions = counts.compactMap { code, value -> FleetRegionSummary? in
+            let coords: (lat: Double, lon: Double)
+            if let centroid = EarthGeoMath.centroid(of: value.coords) {
+                coords = centroid
+            } else if let country = GeoCatalog.coordinates(forCountry: code) {
+                coords = (country.latitude, country.longitude)
+            } else {
+                return nil
+            }
             return FleetRegionSummary(
                 code: code,
                 displayName: FleetRegionCatalog.localizedName(for: code),
@@ -296,24 +306,12 @@ struct MobileHomeOverviewDashboard: View {
     let isWide: Bool
 
     @StateObject private var model = MobileFleetOverviewModel()
-    @AppStorage(HomeGlobeStyle.storageKey) private var globeStyleRaw = HomeGlobeStyle.globe.rawValue
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
-
-    @State private var selectedRegionCode: String?
-    @State private var globeResetToken = 0
-    @State private var timeWindow: MobileFleetOverviewModel.TimeWindow = .seconds60
-    @State private var selectedNetworkDate: Date?
-    @State private var pinnedNetworkSnapshotID: Int?
 
     private var latest: MobileFleetOverviewModel.Snapshot? { model.snapshots.last }
 
-    private var globeStyle: HomeGlobeStyle {
-        HomeGlobeStyle(rawValue: globeStyleRaw) ?? .globe
-    }
-
     private var regionSignature: String {
-        machines.map { "\($0.id.uuidString):\($0.regionCode ?? ""):\($0.name)" }.joined(separator: "|")
+        machines.map { "\($0.id.uuidString):\($0.regionCode ?? ""):\($0.name)" }.sorted().joined(separator: "|")
     }
 
     var body: some View {
@@ -341,18 +339,18 @@ struct MobileHomeOverviewDashboard: View {
                 }
             }
 
-            // Row 2: 4K 3D Globe / Flat Map + Aggregated Live Network
+            // Row 2: Isolated child cards so chart scrubbing / globe selection never invalidate the KPI row
             if isWide {
                 HStack(alignment: .top, spacing: 10) {
-                    nodeDistributionCard
+                    MobileNodeDistributionCard(regions: model.regions, isWide: isWide)
                         .frame(maxWidth: .infinity)
-                    liveNetworkCard
+                    MobileLiveNetworkCard(model: model, isWide: isWide)
                         .frame(maxWidth: .infinity)
                 }
             } else {
                 VStack(spacing: 10) {
-                    nodeDistributionCard
-                    liveNetworkCard
+                    MobileNodeDistributionCard(regions: model.regions, isWide: isWide)
+                    MobileLiveNetworkCard(model: model, isWide: isWide)
                 }
             }
         }
@@ -362,7 +360,7 @@ struct MobileHomeOverviewDashboard: View {
         .onChange(of: regionSignature) { _, _ in
             model.bind(machines: machines, sessions: sessions)
         }
-        .onChange(of: sessions.map(\.id)) { _, _ in
+        .onChange(of: Set(sessions.map(\.id))) { _, _ in
             model.bind(machines: machines, sessions: sessions)
         }
     }
@@ -579,10 +577,44 @@ struct MobileHomeOverviewDashboard: View {
         }
     }
 
-    // MARK: - Node Distribution Card (3D Globe / Flat Map)
+}
 
-    private var nodeDistributionCard: some View {
-        mobileCard(minHeight: isWide ? 330 : 300) {
+private func mobileOverviewCard<Content: View>(
+    colorScheme: ColorScheme,
+    minHeight: CGFloat = 104,
+    @ViewBuilder content: () -> Content
+) -> some View {
+    let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+    return content()
+        .padding(13)
+        .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: shape)
+        .overlay(
+            shape.strokeBorder(
+                Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.07),
+                lineWidth: 0.5
+            )
+        )
+}
+
+// MARK: - Isolated Node Distribution Card (3D Globe / Flat Map)
+
+private struct MobileNodeDistributionCard: View {
+    let regions: [FleetRegionSummary]
+    let isWide: Bool
+
+    @AppStorage(HomeGlobeStyle.storageKey) private var globeStyleRaw = HomeGlobeStyle.globe.rawValue
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var selectedRegionCode: String?
+    @State private var globeResetToken = 0
+
+    private var globeStyle: HomeGlobeStyle {
+        HomeGlobeStyle(rawValue: globeStyleRaw) ?? .globe
+    }
+
+    var body: some View {
+        mobileOverviewCard(colorScheme: colorScheme, minHeight: isWide ? 330 : 300) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
@@ -620,7 +652,7 @@ struct MobileHomeOverviewDashboard: View {
                 }
 
                 MobileHomeGlobeMapView(
-                    regions: model.regions,
+                    regions: regions,
                     style: globeStyle,
                     selectedRegionCode: selectedRegionCode,
                     resetToken: globeResetToken
@@ -632,10 +664,10 @@ struct MobileHomeOverviewDashboard: View {
                 .equatable()
                 .frame(height: isWide ? 242 : 226)
 
-                if !model.regions.isEmpty {
+                if !regions.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(model.regions) { region in
+                            ForEach(regions) { region in
                                 let selected = region.code == selectedRegionCode
                                 Button {
                                     HapticsPreference.impact()
@@ -711,10 +743,20 @@ struct MobileHomeOverviewDashboard: View {
         .padding(2)
         .background(Color(uiColor: .tertiarySystemGroupedBackground), in: Capsule())
     }
+}
 
-    // MARK: - Live Network Chart Card
+// MARK: - Isolated Live Network Chart Card
 
-    private var liveNetworkCard: some View {
+private struct MobileLiveNetworkCard: View {
+    @ObservedObject var model: MobileFleetOverviewModel
+    let isWide: Bool
+
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var timeWindow: MobileFleetOverviewModel.TimeWindow = .seconds60
+    @State private var selectedNetworkDate: Date?
+    @State private var pinnedNetworkSnapshotID: Int?
+
+    var body: some View {
         let series = model.snapshots(in: timeWindow)
         let activeSnap: MobileFleetOverviewModel.Snapshot? = {
             if let pinnedID = pinnedNetworkSnapshotID, let hit = series.first(where: { $0.id == pinnedID }) {
@@ -723,7 +765,7 @@ struct MobileHomeOverviewDashboard: View {
             if let date = selectedNetworkDate {
                 return series.min(by: { abs($0.timestamp.timeIntervalSince(date)) < abs($1.timestamp.timeIntervalSince(date)) })
             }
-            return series.last ?? latest
+            return series.last ?? model.snapshots.last
         }()
 
         let upRate = activeSnap?.uploadBytesPerSec ?? 0
@@ -731,7 +773,7 @@ struct MobileHomeOverviewDashboard: View {
         let peakRate = series.map { max($0.uploadBytesPerSec, $0.downloadBytesPerSec) }.max() ?? 0
         let yMax = max(1024.0, peakRate * 1.2)
 
-        return mobileCard(minHeight: isWide ? 330 : 270) {
+        return mobileOverviewCard(colorScheme: colorScheme, minHeight: isWide ? 330 : 270) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {

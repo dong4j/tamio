@@ -735,6 +735,9 @@ struct EditMachineView: View {
 
     private func buildSavePayload(banner capturedBanner: String? = nil) -> SavePayload {
         var target = inEditWith.map { store.machineGroup[$0] } ?? RDMachine(lastConnection: Date(timeIntervalSince1970: 0))
+        if target.remoteAddress != trimmedAddress {
+            target.clearGeoLocation()
+        }
         target.remoteAddress = trimmedAddress
         target.remotePort = draft.port
         target.username = trimmedUsername
@@ -786,7 +789,7 @@ struct EditMachineView: View {
             store.identityGroup = identities
         }
         store.machineGroup.insert(payload.machine)
-        if payload.machine.regionCode == nil, payload.machine.detectedRegionCode == nil {
+        if !payload.machine.isLocalOrPrivateAddress, payload.machine.detectedRegionCode == nil || payload.machine.geoLocation == nil {
             let savedID = payload.machine.id
             Task {
                 await MachineGeoLocator.shared.resolveAndPersistIfNeeded(machineID: savedID, in: store)

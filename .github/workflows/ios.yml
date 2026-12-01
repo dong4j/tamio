@@ -2,20 +2,16 @@ name: iOS & macOS Build / Release
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "Application/**"
-      - "Foundation/**"
-      - "External/**"
-      - ".github/workflows/ios.yml"
-    tags:
-      - "v*"
+    paths-ignore:
+      - "**.md"
+      - "website/**"
+      - "skills/**"
   pull_request:
-    paths:
-      - "Application/**"
-      - "Foundation/**"
-      - "External/**"
-      - ".github/workflows/ios.yml"
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "website/**"
+      - "skills/**"
   workflow_dispatch:
     inputs:
       publish_release:
@@ -30,8 +26,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ios-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-simulator:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -51,20 +52,23 @@ jobs:
             build
 
   package-ipa-release:
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
     runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Build Release App & Package IPA
         id: package
         run: |
           set -euo pipefail
-          TAG="${GITHUB_REF_NAME}"
-          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
             VERSION="$(grep -E 'MARKETING_VERSION:' Application/TamioMobile/project.yml | head -1 | sed -E 's/.*"(.*)".*/\1/')"
-            TAG="v${VERSION}-ios-$(date +%Y%m%d%H%M)"
+            TAG="v${VERSION}-b${{ github.run_number }}"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
@@ -150,6 +154,7 @@ jobs:
           fi
 
           gh release create "$TAG" "${ASSETS[@]}" \
+            --target "${GITHUB_SHA}" \
             --title "Tamio ${TAG}" \
             --notes-file "$NOTES_FILE" \
             --latest

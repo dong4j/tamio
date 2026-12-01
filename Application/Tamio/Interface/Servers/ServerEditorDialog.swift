@@ -693,6 +693,9 @@ struct ServerEditorDialog: View {
     func save(banner capturedBanner: String? = nil) -> RDMachine {
         // A new server has never been connected to; RXFormat shows the epoch as "Never".
         var target = machine.map { store.machineGroup[$0] } ?? RDMachine(lastConnection: Date(timeIntervalSince1970: 0))
+        if target.remoteAddress != trimmedAddress {
+            target.clearGeoLocation()
+        }
         target.remoteAddress = trimmedAddress
         target.remotePort = draft.port
         target.username = trimmedUsername
@@ -731,7 +734,7 @@ struct ServerEditorDialog: View {
         }
         store.machineGroup.insert(target)
         loaded = draft
-        if target.regionCode == nil, target.detectedRegionCode == nil {
+        if !target.isLocalOrPrivateAddress, target.detectedRegionCode == nil || target.geoLocation == nil {
             let savedID = target.id
             let targetStore = store
             Task {

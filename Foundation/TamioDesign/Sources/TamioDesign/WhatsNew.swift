@@ -79,7 +79,7 @@ public struct WhatsNewRelease: Identifiable, Sendable {
 
 public enum WhatsNewCatalog {
     public static var currentAppVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4.4"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.5.0"
     }
 
     public static func releaseNotesURL(for version: String = currentAppVersion) -> URL {
@@ -100,6 +100,36 @@ public enum WhatsNewCatalog {
 
     public static var releases: [WhatsNewRelease] {
         [
+            WhatsNewRelease(
+                version: "0.5.0",
+                releaseNotesURL: releaseNotesURL(for: "0.5.0"),
+                features: [
+                    WhatsNewFeature(
+                        id: "redesigned-macos-ai-assistant",
+                        symbol: "sparkles",
+                        tint: .purple,
+                        title: String(localized: "Redesigned macOS AI Assistant"),
+                        description: String(localized: "Integrated AI controls into the native macOS Liquid Glass toolbar, added a frosted-glass conversation rail with previews and pinned filters, brought official vector AI provider badges, and upgraded AI Providers into a two-column Master-Detail manager."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "ios-ai-dynamic-island",
+                        symbol: "platter.filled.top.iphone",
+                        tint: .indigo,
+                        title: String(localized: "AI Assistant Dynamic Island & Live Activity"),
+                        description: String(localized: "Stay updated while AI Assistant runs with a persistent Dynamic Island and Lock Screen activity showing live phase, elapsed timer, active SSH commands, target hosts, approval alerts, and one-tap deep linking."),
+                        platform: .iOS
+                    ),
+                    WhatsNewFeature(
+                        id: "refined-about-and-geo-fixes",
+                        symbol: "globe.asia.australia.fill",
+                        tint: .blue,
+                        title: String(localized: "Refined About Pages & Accurate Geo Flight"),
+                        description: String(localized: "Polished macOS and iOS About pages, added local/LAN region flags, expanded GeoCatalog to 120+ countries for accurate SSH flight routes, and fixed an iOS swipe-to-delete crash."),
+                        platform: .all
+                    ),
+                ]
+            ),
             WhatsNewRelease(
                 version: "0.4.4",
                 releaseNotesURL: releaseNotesURL(for: "0.4.4"),

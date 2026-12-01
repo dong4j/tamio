@@ -10,6 +10,7 @@
 //
 
 import MachineStatusView
+import TamioAssistant
 import TamioDesign
 import TamioModule
 import SwiftUI
@@ -62,7 +63,15 @@ struct SidebarView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 place(.home, "Home", icon: .home)
-                place(.assistant, "Assistant", icon: .assistant)
+                SidebarRow(isSelected: selection.wrappedValue == .place(.assistant)) {
+                    selection.wrappedValue = .place(.assistant)
+                } label: {
+                    HStack(spacing: 0) {
+                        SidebarLabel("Assistant", icon: .assistant)
+                        AssistantSidebarStatusIndicator()
+                    }
+                }
+                .accessibilityLabel(Text("Assistant"))
                 SidebarRow(isSelected: selection.wrappedValue == .place(.mcp)) {
                     selection.wrappedValue = .place(.mcp)
                 } label: {
@@ -481,6 +490,42 @@ private struct TerminalSidebarRow: View {
             if context.closed { Button("Reconnect") { context.reconnect() } }
             Divider()
             Button("Close Terminal") { TerminalSessionActions.close(context) }
+        }
+    }
+}
+
+/// Isolated live AI activity badge in the sidebar so streaming/execution ticks
+/// never re-render the surrounding sidebar rows.
+private struct AssistantSidebarStatusIndicator: View {
+    @State private var assistant = ServerAssistant.shared
+    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let hasApproval = !assistant.pendingApprovalConversationIDs.isEmpty
+        let isRunning = !assistant.executingConversationIDs.isEmpty
+
+        if hasApproval {
+            Image(systemName: "checkmark.shield.fill")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.orange)
+                .padding(.trailing, 10)
+                .help(String(localized: "AI Assistant is waiting for approval"))
+        } else if isRunning {
+            Circle()
+                .fill(Color.rxAccent)
+                .frame(width: 6, height: 6)
+                .scaleEffect(!reduceMotion && pulse ? 1.3 : 0.8)
+                .opacity(!reduceMotion && pulse ? 1 : 0.45)
+                .padding(.trailing, 10)
+                .onAppear {
+                    guard !reduceMotion else { return }
+                    withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
+                        pulse = true
+                    }
+                }
+                .onDisappear { pulse = false }
+                .help(String(localized: "AI Assistant is running"))
         }
     }
 }

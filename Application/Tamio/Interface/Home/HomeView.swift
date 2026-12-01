@@ -86,12 +86,16 @@ private struct HomeContent: View {
     @EnvironmentObject var store: TamioStore
     @ObservedObject private var live = LiveStatusCenter.shared
     @ObservedObject private var filterStore = HomeGroupFilterStore.shared
+    @ObservedObject private var displayStore = HomeDisplayStore.shared
+    @StateObject private var orderWatcher = HomeLiveOrderWatcher()
     @AppStorage(HomeCardStyle.storageKey) private var cardStyleRaw: String = HomeCardStyle.standard.rawValue
     @AppStorage(HomeOverviewDashboard.enabledKey) private var showOverviewDashboard = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var stylePickerNamespace
     @State private var selection: RDMachine.ID?
     @State private var inspectorWidth: CGFloat = ServerInspector.width
+    @State private var draggingMachineID: RDMachine.ID?
+    @State private var dropTargetMachineID: RDMachine.ID?
 
     private var cardStyle: HomeCardStyle {
         HomeCardStyle(rawValue: cardStyleRaw) ?? .standard
@@ -101,8 +105,17 @@ private struct HomeContent: View {
         min(ServerInspector.width, max(300, width.rounded() - 320 - RX.Space.s4 * 2))
     }
 
-    private var filteredMachines: [RDMachine] {
+    private var groupFilteredMachines: [RDMachine] {
         filterStore.selection.machines(in: store, search: search)
+    }
+
+    private var arranged: (visible: [RDMachine], hiddenOfflineCount: Int) {
+        let _ = orderWatcher.revision
+        return displayStore.arrange(
+            groupFilteredMachines,
+            sessionLookup: { live.session(for: $0) },
+            liveEnabled: live.isEnabled
+        )
     }
 
     private var gridColumns: [GridItem] {
@@ -118,7 +131,15 @@ private struct HomeContent: View {
         }
     }
 
+    private func syncOrderWatcher() {
+        let sessions = groupFilteredMachines.compactMap { live.session(for: $0.id) }
+        let needsPhase = (displayStore.hideOffline && live.isEnabled) || displayStore.sortOrder.tracksSessionPhase
+        let needsMetrics = live.isEnabled && displayStore.sortOrder.tracksLiveMetrics
+        orderWatcher.bind(sessions: sessions, needsPhase: needsPhase, needsMetrics: needsMetrics)
+    }
+
     var body: some View {
+        let visibleIDs = arranged.visible.map(\.id)
         HStack(alignment: .top, spacing: 0) {
             ScrollView {
                 cardsGrid
@@ -141,9 +162,22 @@ private struct HomeContent: View {
             let fitted = Self.inspectorWidth(forPage: width)
             if fitted != inspectorWidth { inspectorWidth = fitted }
         }
+        .onAppear { syncOrderWatcher() }
         .onChange(of: store.machineGroup.machines.map(\.id)) { _, ids in
             if let selection, !ids.contains(selection) { self.selection = nil }
+            syncOrderWatcher()
         }
+        .onChange(of: visibleIDs) { _, ids in
+            if displayStore.hideOffline, let selection, !ids.contains(selection) {
+                self.selection = nil
+            }
+        }
+        .onChange(of: Set(live.sessions.keys)) { _, _ in syncOrderWatcher() }
+        .onChange(of: live.isEnabled) { _, _ in syncOrderWatcher() }
+        .onChange(of: displayStore.hideOffline) { _, _ in syncOrderWatcher() }
+        .onChange(of: displayStore.sortOrder) { _, _ in syncOrderWatcher() }
+        .onChange(of: filterStore.selection) { _, _ in syncOrderWatcher() }
+        .onChange(of: search) { _, _ in syncOrderWatcher() }
         .task {
             await MachineGeoLocator.shared.backfillMissingRegions(in: store)
         }
@@ -177,8 +211,8 @@ private struct HomeContent: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 80)
         } else {
-            let machines = filteredMachines
-            if machines.isEmpty {
+            let groupMachines = groupFilteredMachines
+            if groupMachines.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .font(.title2)
@@ -190,13 +224,20 @@ private struct HomeContent: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 72)
             } else {
-                let activeSessions = machines.compactMap { live.session(for: $0.id) }
+                let result = arranged
+                let machines = result.visible
+                let hiddenOfflineCount = result.hiddenOfflineCount
+                let dashboardSessions = groupMachines.compactMap { live.session(for: $0.id) }
+                let redacted = store.machineRedacted
+                let showNotes = store.showServerNotes
+                let showRenewal = store.showRenewalReminder
+
                 VStack(alignment: .leading, spacing: 14) {
                     if showOverviewDashboard {
                         HomeOverviewDashboard(
-                            machines: machines,
+                            machines: groupMachines,
                             fleetSize: allMachines.count,
-                            sessions: activeSessions,
+                            sessions: dashboardSessions,
                             onHide: {
                                 withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86)) {
                                     showOverviewDashboard = false
@@ -206,7 +247,7 @@ private struct HomeContent: View {
                         .transition(.opacity.combined(with: .move(edge: .top)))
                     }
 
-                    HStack(alignment: .center, spacing: 10) {
+                    HStack(alignment: .center, spacing: 8) {
                         if showOverviewDashboard {
                             HStack(spacing: 7) {
                                 Text(String(localized: "Nodes Overview"))
@@ -220,72 +261,282 @@ private struct HomeContent: View {
                                     .background(Color.rxPill, in: Capsule())
                             }
                             .padding(.horizontal, 2)
-                        } else if live.isEnabled, machines.count > 1 {
+                        } else if live.isEnabled, groupMachines.count > 1 {
                             MacFleetSummaryLine(
-                                machines: machines,
-                                sessions: activeSessions
+                                machines: groupMachines,
+                                sessions: dashboardSessions
                             )
                             .padding(.horizontal, 2)
                         }
 
                         Spacer(minLength: 8)
 
+                        if live.isEnabled {
+                            hideOfflineToggle(hiddenCount: hiddenOfflineCount)
+                        }
+                        sortOrderMenu(allMachines: allMachines)
                         overviewDashboardToggle
                         cardStyleSwitcher
                     }
 
-                    Group {
-                        if cardStyle == .list {
-                            MacServerListTableCard(
-                                machines: machines,
-                                live: live,
-                                selection: selection,
-                                onSelect: { id in selection = (selection == id) ? nil : id }
-                            )
-                        } else {
-                            LazyVGrid(
-                                columns: gridColumns,
-                                spacing: cardStyle == .compact ? 10 : 12
-                            ) {
-                                ForEach(machines) { machine in
-                                    switch cardStyle {
-                                    case .standard:
-                                        MacServerStatusCard(
-                                            machine: machine,
-                                            session: live.session(for: machine.id),
-                                            liveEnabled: live.isEnabled,
-                                            isSelected: selection == machine.id,
-                                            onSelect: { selection = (selection == machine.id) ? nil : machine.id }
-                                        )
-                                    case .telemetry:
-                                        MacServerTelemetryCard(
-                                            machine: machine,
-                                            session: live.session(for: machine.id),
-                                            liveEnabled: live.isEnabled,
-                                            isSelected: selection == machine.id,
-                                            onSelect: { selection = (selection == machine.id) ? nil : machine.id }
-                                        )
-                                    case .compact:
-                                        MacServerCompactCard(
-                                            machine: machine,
-                                            session: live.session(for: machine.id),
-                                            liveEnabled: live.isEnabled,
-                                            isSelected: selection == machine.id,
-                                            onSelect: { selection = (selection == machine.id) ? nil : machine.id }
-                                        )
-                                    case .list:
-                                        EmptyView()
+                    if machines.isEmpty, hiddenOfflineCount > 0 {
+                        VStack(spacing: 10) {
+                            Image(systemName: "eye.slash")
+                                .font(.title2)
+                                .foregroundStyle(.rxInkTertiary)
+                            Text(String(localized: "All matching servers are offline"))
+                                .font(.rxBodyStrong)
+                                .foregroundStyle(.rxInkSecondary)
+                            Text(String(localized: "\(hiddenOfflineCount) offline servers are currently hidden."))
+                                .font(.caption)
+                                .foregroundStyle(.rxInkTertiary)
+                            Button(String(localized: "Show Offline Servers")) {
+                                withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                    displayStore.hideOffline = false
+                                }
+                            }
+                            .buttonStyle(.rxPrimary)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 64)
+                    } else {
+                        Group {
+                            if cardStyle == .list {
+                                MacServerListTableCard(
+                                    machines: machines,
+                                    allMachines: allMachines,
+                                    live: live,
+                                    redacted: redacted,
+                                    selection: selection,
+                                    dropTargetID: $dropTargetMachineID,
+                                    draggingID: $draggingMachineID,
+                                    onSelect: { id in selection = (selection == id) ? nil : id },
+                                    onMove: { sourceID, targetID in
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                            displayStore.move(sourceID: sourceID, to: targetID, visibleMachines: machines, allMachines: allMachines)
+                                        }
+                                    },
+                                    onMoveToTop: { id in
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                            displayStore.moveToTop(id, visibleMachines: machines, allMachines: allMachines)
+                                        }
+                                    },
+                                    onMoveToBottom: { id in
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                            displayStore.moveToBottom(id, visibleMachines: machines, allMachines: allMachines)
+                                        }
+                                    }
+                                )
+                            } else {
+                                LazyVGrid(
+                                    columns: gridColumns,
+                                    spacing: cardStyle == .compact ? 10 : 12
+                                ) {
+                                    ForEach(machines) { machine in
+                                        let isDropTarget = dropTargetMachineID == machine.id && draggingMachineID != machine.id
+                                        Group {
+                                            switch cardStyle {
+                                            case .standard:
+                                                MacServerStatusCard(
+                                                    machine: machine,
+                                                    session: live.session(for: machine.id),
+                                                    liveEnabled: live.isEnabled,
+                                                    redacted: redacted,
+                                                    showServerNotes: showNotes,
+                                                    showRenewalReminder: showRenewal,
+                                                    isSelected: selection == machine.id,
+                                                    isDropTarget: isDropTarget,
+                                                    onSelect: { selection = (selection == machine.id) ? nil : machine.id },
+                                                    onMoveToTop: {
+                                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                                            displayStore.moveToTop(machine.id, visibleMachines: machines, allMachines: allMachines)
+                                                        }
+                                                    },
+                                                    onMoveToBottom: {
+                                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                                            displayStore.moveToBottom(machine.id, visibleMachines: machines, allMachines: allMachines)
+                                                        }
+                                                    }
+                                                )
+                                            case .telemetry:
+                                                MacServerTelemetryCard(
+                                                    machine: machine,
+                                                    session: live.session(for: machine.id),
+                                                    liveEnabled: live.isEnabled,
+                                                    redacted: redacted,
+                                                    isSelected: selection == machine.id,
+                                                    isDropTarget: isDropTarget,
+                                                    onSelect: { selection = (selection == machine.id) ? nil : machine.id },
+                                                    onMoveToTop: {
+                                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                                            displayStore.moveToTop(machine.id, visibleMachines: machines, allMachines: allMachines)
+                                                        }
+                                                    },
+                                                    onMoveToBottom: {
+                                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                                            displayStore.moveToBottom(machine.id, visibleMachines: machines, allMachines: allMachines)
+                                                        }
+                                                    }
+                                                )
+                                            case .compact:
+                                                MacServerCompactCard(
+                                                    machine: machine,
+                                                    session: live.session(for: machine.id),
+                                                    liveEnabled: live.isEnabled,
+                                                    redacted: redacted,
+                                                    isSelected: selection == machine.id,
+                                                    isDropTarget: isDropTarget,
+                                                    onSelect: { selection = (selection == machine.id) ? nil : machine.id },
+                                                    onMoveToTop: {
+                                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                                            displayStore.moveToTop(machine.id, visibleMachines: machines, allMachines: allMachines)
+                                                        }
+                                                    },
+                                                    onMoveToBottom: {
+                                                        withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                                            displayStore.moveToBottom(machine.id, visibleMachines: machines, allMachines: allMachines)
+                                                        }
+                                                    }
+                                                )
+                                            case .list:
+                                                EmptyView()
+                                            }
+                                        }
+                                        .draggable(machine.id.uuidString) {
+                                            HStack(spacing: 6) {
+                                                if let flag = machine.countryFlag { Text(flag) }
+                                                Text(redacted == .all ? "••••••" : machine.name)
+                                                    .font(.caption.weight(.semibold))
+                                            }
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 6)
+                                            .background(Color.rxSurface, in: Capsule())
+                                            .overlay(Capsule().strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1))
+                                            .onAppear { draggingMachineID = machine.id }
+                                        }
+                                        .dropDestination(for: String.self) { items, _ in
+                                            defer {
+                                                draggingMachineID = nil
+                                                dropTargetMachineID = nil
+                                            }
+                                            guard let raw = items.first,
+                                                  let sourceID = UUID(uuidString: raw),
+                                                  sourceID != machine.id
+                                            else { return false }
+                                            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                                                displayStore.move(sourceID: sourceID, to: machine.id, visibleMachines: machines, allMachines: allMachines)
+                                            }
+                                            return true
+                                        } isTargeted: { targeted in
+                                            if targeted {
+                                                dropTargetMachineID = machine.id
+                                            } else if dropTargetMachineID == machine.id {
+                                                dropTargetMachineID = nil
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
+                        .environment(\.rxButtonsTrackHover, machines.count <= 20)
+                        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: cardStyle)
                     }
-                    .environment(\.rxButtonsTrackHover, machines.count <= 20)
-                    .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: cardStyle)
                 }
                 .animation(reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.86), value: showOverviewDashboard)
             }
         }
+    }
+
+    private func hideOfflineToggle(hiddenCount: Int) -> some View {
+        let active = displayStore.hideOffline
+        return Button {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                displayStore.hideOffline.toggle()
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: active ? "eye.slash.fill" : "eye.slash")
+                    .font(.system(size: 11, weight: .semibold))
+                Text(String(localized: "Hide Offline"))
+                    .font(.caption2.weight(.semibold))
+                if active, hiddenCount > 0 {
+                    Text("\(hiddenCount)")
+                        .font(.system(size: 10, weight: .bold).monospacedDigit())
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Color.accentColor.opacity(0.22), in: Capsule())
+                }
+            }
+            .foregroundStyle(active ? Color.accentColor : Color.secondary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                active ? Color.accentColor.opacity(0.14) : Color.rxSurface.opacity(0.65),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule().strokeBorder(
+                    active ? Color.accentColor.opacity(0.32) : Color.rxHairline,
+                    lineWidth: 0.6
+                )
+            )
+        }
+        .buttonStyle(.plain)
+        .help(active
+            ? String(localized: "Show offline servers")
+            : String(localized: "Hide offline servers"))
+    }
+
+    private func sortOrderMenu(allMachines: [RDMachine]) -> some View {
+        Menu {
+            ForEach(HomeSortOrder.allCases) { order in
+                Button {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                        displayStore.sortOrder = order
+                    }
+                } label: {
+                    if displayStore.sortOrder == order {
+                        Label(order.title, systemImage: "checkmark")
+                    } else {
+                        Label(order.title, systemImage: order.systemImage)
+                    }
+                }
+            }
+            if !displayStore.customOrder.isEmpty {
+                Divider()
+                Button {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                        displayStore.resetCustomOrder(allMachines: allMachines)
+                        displayStore.sortOrder = .custom
+                    }
+                } label: {
+                    Label(String(localized: "Reset Custom Order"), systemImage: "arrow.counterclockwise")
+                }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.system(size: 10.5, weight: .semibold))
+                Text(displayStore.sortOrder.shortTitle)
+                    .font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(displayStore.sortOrder == .custom ? Color.secondary : Color.accentColor)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                displayStore.sortOrder == .custom ? Color.rxSurface.opacity(0.65) : Color.accentColor.opacity(0.14),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule().strokeBorder(
+                    displayStore.sortOrder == .custom ? Color.rxHairline : Color.accentColor.opacity(0.32),
+                    lineWidth: 0.6
+                )
+            )
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help(String(localized: "Sort servers · Drag cards to reorder"))
     }
 
     private var overviewDashboardToggle: some View {
@@ -437,14 +688,51 @@ private struct HomeCardHover: ViewModifier {
     }
 }
 
+private struct MacCardHeaderVisuals {
+    let dotColor: Color
+    let releaseName: String?
+    let uptimeSec: Double
+    let lastUpdate: Date?
+
+    static let idle = MacCardHeaderVisuals(dotColor: Color.secondary.opacity(0.4), releaseName: nil, uptimeSec: 0, lastUpdate: nil)
+
+    static func from(_ session: MonitorSession) -> MacCardHeaderVisuals {
+        let isConnected = session.phase == .connected && session.status.hasData
+        let color: Color = switch session.phase {
+        case .connected: isConnected ? .green : .orange
+        case .connecting: .orange
+        case .failed, .closed: .red
+        }
+        return MacCardHeaderVisuals(
+            dotColor: color,
+            releaseName: isConnected ? session.status.system.releaseName : nil,
+            uptimeSec: isConnected ? session.status.system.uptimeSec : 0,
+            lastUpdate: session.lastUpdate
+        )
+    }
+
+    var lastReading: Text {
+        if let lastUpdate {
+            Text("Last reading: \(lastUpdate, format: .dateTime.month().day().hour().minute().second())")
+        } else {
+            Text("Waiting for telemetry…")
+        }
+    }
+}
+
 private struct MacServerStatusCard: View {
     let machine: RDMachine
     let session: MonitorSession?
     let liveEnabled: Bool
+    let redacted: RDMachine.RedactedLevel
+    let showServerNotes: Bool
+    let showRenewalReminder: Bool
     let isSelected: Bool
+    let isDropTarget: Bool
     let onSelect: () -> Void
+    let onMoveToTop: () -> Void
+    let onMoveToBottom: () -> Void
 
-    @EnvironmentObject private var store: TamioStore
     @Environment(\.serverActions) private var actions
     @State private var isHovered = false
 
@@ -453,77 +741,103 @@ private struct MacServerStatusCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Compact header + quick tool buttons
-            HStack(alignment: .center, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        MacCardStatusDot(session: session)
-                        if let flag = machine.countryFlag {
-                            Text(flag).font(.footnote).fixedSize()
-                        }
-                        Text(store.machineRedacted == .all ? "••••••" : machine.name)
-                            .font(.system(size: 13.5, weight: .semibold))
-                            .foregroundStyle(.rxInk)
-                            .lineLimit(1)
-
-                        if store.showRenewalReminder,
-                           let renewal = machine.renewalBadge()
-                        {
-                            let tint: Color = switch renewal.urgency {
-                            case .expired: .red
-                            case .urgent: .orange
-                            case .soon: .yellow
-                            case .normal: .secondary
-                            }
-                            Text(renewal.text)
-                                .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                                .foregroundStyle(renewal.urgency == .soon ? .orange : tint)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 1.5)
-                                .background(tint.opacity(0.14), in: Capsule())
-                                .fixedSize()
-                                .help(renewalTooltip(for: machine))
-                        }
-                    }
-                    MacCardSubtitle(machine: machine, session: session)
-
-                    if store.showServerNotes, !machine.trimmedComment.isEmpty {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Image(systemName: "note.text")
-                                .font(.system(size: 9.5))
-                                .foregroundStyle(.rxInkTertiary)
-                            Text(machine.trimmedComment)
-                                .font(.caption2)
-                                .foregroundStyle(.rxInkSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.top, 2)
-                    }
-                }
-
-                Spacer(minLength: 6)
-
-                HStack(spacing: 4) {
-                    quickButton("terminal", help: "Open Terminal") {
-                        actions.openTerminal(machine.id)
-                    }
-                    quickButton("folder", help: "Open Files") {
-                        actions.openFiles(machine.id)
-                    }
-                    quickButton("waveform.path.ecg", help: "Open Monitor") {
-                        actions.openMonitor(machine.id)
-                    }
-                }
-                .opacity(isHovered || isSelected ? 1 : 0.72)
-            }
-            .padding(.horizontal, 14)
-            .padding(.top, 12)
-            .padding(.bottom, 10)
-
+        Group {
             if let session {
-                MacCardLiveBody(session: session, machine: machine)
+                ObservedCard(
+                    machine: machine,
+                    session: session,
+                    redacted: redacted,
+                    showServerNotes: showServerNotes,
+                    showRenewalReminder: showRenewalReminder,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
             } else {
+                StaticCard(
+                    machine: machine,
+                    liveEnabled: liveEnabled,
+                    redacted: redacted,
+                    showServerNotes: showServerNotes,
+                    showRenewalReminder: showRenewalReminder,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 138, maxHeight: .infinity, alignment: .topLeading)
+        .rxCard()
+        .overlay {
+            if isDropTarget {
+                cardShape.strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            } else if isSelected {
+                cardShape.strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
+            } else if isHovered {
+                cardShape.strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.75)
+            }
+        }
+        .contentShape(cardShape)
+        .modifier(HomeCardHover(isHovered: $isHovered))
+        .refreshVisibleServerStatus(machine.id)
+        .onTapGesture(perform: onSelect)
+        .contextMenu {
+            ServerContextMenu(machine: machine.id)
+            Divider()
+            Button { onMoveToTop() } label: {
+                Label(String(localized: "Move to Top"), systemImage: "arrow.up.to.line")
+            }
+            Button { onMoveToBottom() } label: {
+                Label(String(localized: "Move to Bottom"), systemImage: "arrow.down.to.line")
+            }
+        }
+    }
+
+    /// Single `MonitorSession` observer per card instead of 3 separate subscriptions.
+    private struct ObservedCard: View {
+        let machine: RDMachine
+        @ObservedObject var session: MonitorSession
+        let redacted: RDMachine.RedactedLevel
+        let showServerNotes: Bool
+        let showRenewalReminder: Bool
+        let isHovered: Bool
+        let isSelected: Bool
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 0) {
+                MacCardHeaderRow(
+                    machine: machine,
+                    visuals: .from(session),
+                    redacted: redacted,
+                    showServerNotes: showServerNotes,
+                    showRenewalReminder: showRenewalReminder,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
+                MacCardLiveBody(session: session, machine: machine)
+            }
+        }
+    }
+
+    private struct StaticCard: View {
+        let machine: RDMachine
+        let liveEnabled: Bool
+        let redacted: RDMachine.RedactedLevel
+        let showServerNotes: Bool
+        let showRenewalReminder: Bool
+        let isHovered: Bool
+        let isSelected: Bool
+        @Environment(\.serverActions) private var actions
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 0) {
+                MacCardHeaderRow(
+                    machine: machine,
+                    visuals: .idle,
+                    redacted: redacted,
+                    showServerNotes: showServerNotes,
+                    showRenewalReminder: showRenewalReminder,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
                     HStack(spacing: 8) {
@@ -570,22 +884,92 @@ private struct MacServerStatusCard: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 138, maxHeight: .infinity, alignment: .topLeading)
-        .rxCard()
-        .overlay {
-            if isSelected {
-                cardShape.strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
-            } else if isHovered {
-                cardShape.strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.75)
+    }
+}
+
+private struct MacCardHeaderRow: View {
+    let machine: RDMachine
+    let visuals: MacCardHeaderVisuals
+    let redacted: RDMachine.RedactedLevel
+    let showServerNotes: Bool
+    let showRenewalReminder: Bool
+    let isHovered: Bool
+    let isSelected: Bool
+    @Environment(\.serverActions) private var actions
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    // A pulse on every card keeps the grid rendering even at rest.
+                    RXLivePulseDot(color: visuals.dotColor, size: 7, isActive: false)
+                        .help(visuals.lastReading)
+                    if let flag = machine.countryFlag {
+                        Text(flag).font(.footnote).fixedSize()
+                    }
+                    Text(redacted == .all ? "••••••" : machine.name)
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .foregroundStyle(.rxInk)
+                        .lineLimit(1)
+
+                    if showRenewalReminder,
+                       let renewal = machine.renewalBadge()
+                    {
+                        let tint: Color = switch renewal.urgency {
+                        case .expired: .red
+                        case .urgent: .orange
+                        case .soon: .yellow
+                        case .normal: .secondary
+                        }
+                        Text(renewal.text)
+                            .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(renewal.urgency == .soon ? .orange : tint)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1.5)
+                            .background(tint.opacity(0.14), in: Capsule())
+                            .fixedSize()
+                            .help(renewalTooltip(for: machine))
+                    }
+                }
+                MacCardSubtitle(
+                    machine: machine,
+                    releaseName: visuals.releaseName,
+                    uptimeSec: visuals.uptimeSec,
+                    redacted: redacted
+                )
+
+                if showServerNotes, !machine.trimmedComment.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Image(systemName: "note.text")
+                            .font(.system(size: 9.5))
+                            .foregroundStyle(.rxInkTertiary)
+                        Text(machine.trimmedComment)
+                            .font(.caption2)
+                            .foregroundStyle(.rxInkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, 2)
+                }
             }
+
+            Spacer(minLength: 6)
+
+            HStack(spacing: 4) {
+                homeQuickIconButton("terminal", help: "Open Terminal") {
+                    actions.openTerminal(machine.id)
+                }
+                homeQuickIconButton("folder", help: "Open Files") {
+                    actions.openFiles(machine.id)
+                }
+                homeQuickIconButton("waveform.path.ecg", help: "Open Monitor") {
+                    actions.openMonitor(machine.id)
+                }
+            }
+            .opacity(isHovered || isSelected ? 1 : 0.72)
         }
-        .contentShape(cardShape)
-        .modifier(HomeCardHover(isHovered: $isHovered))
-        .refreshVisibleServerStatus(machine.id)
-        .onTapGesture(perform: onSelect)
-        .contextMenu {
-            ServerContextMenu(machine: machine.id)
-        }
+        .padding(.horizontal, 14)
+        .padding(.top, 12)
+        .padding(.bottom, 10)
     }
 
     private func renewalTooltip(for machine: RDMachine) -> String {
@@ -599,118 +983,49 @@ private struct MacServerStatusCard: View {
         }
         return parts.joined(separator: " · ")
     }
-
-    private func quickButton(_ systemImage: String, help: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 11.5, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 26, height: 26)
-                .background(Color.accentColor.opacity(0.11), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .help(help)
-    }
-}
-
-private struct MacCardStatusDot: View {
-    let session: MonitorSession?
-
-    var body: some View {
-        if let session {
-            Observed(session: session)
-        } else {
-            Circle().fill(Color.secondary.opacity(0.4)).frame(width: 7, height: 7)
-        }
-    }
-
-    private struct Observed: View {
-        @ObservedObject var session: MonitorSession
-        var body: some View {
-            let color: Color = switch session.phase {
-            case .connected: session.status.hasData ? .green : .orange
-            case .connecting: .orange
-            case .failed, .closed: .red
-            }
-            // A pulse on every card keeps the grid rendering even at rest.
-            RXLivePulseDot(color: color, size: 7, isActive: false)
-                .help(lastReading)
-        }
-
-        private var lastReading: Text {
-            if let updated = session.lastUpdate {
-                Text("Last reading: \(updated, format: .dateTime.month().day().hour().minute().second())")
-            } else {
-                Text("Waiting for telemetry…")
-            }
-        }
-    }
 }
 
 private struct MacCardSubtitle: View {
     let machine: RDMachine
-    let session: MonitorSession?
-    @EnvironmentObject private var store: TamioStore
+    let releaseName: String?
+    let uptimeSec: Double
+    let redacted: RDMachine.RedactedLevel
 
     var body: some View {
-        if let session {
-            Observed(machine: machine, session: session)
+        if let releaseName {
+            let release = cleanRelease(releaseName)
+            let uptime = uptimeSec > 0 ? String(localized: "up \(RXFormat.duration(uptimeSec))") : ""
+            let text = [release, uptime].filter { !$0.isEmpty }.joined(separator: " · ")
+            Text(text.isEmpty ? addressString : text)
+                .font(.caption)
+                .foregroundStyle(.rxInkSecondary)
+                .lineLimit(1)
         } else {
-            addressText
+            Text(addressString)
+                .font(.caption.monospaced())
+                .foregroundStyle(.rxInkSecondary)
+                .lineLimit(1)
         }
     }
 
-    private var addressText: some View {
+    private var addressString: String {
+        if redacted != .none { return "••••••" }
         let port = (machine.remotePort.isEmpty || machine.remotePort == "22") ? "" : ":\(machine.remotePort)"
-        let raw = store.machineRedacted != .none ? "••••••" : "\(machine.remoteAddress)\(port)"
-        return Text(raw)
-            .font(.caption.monospaced())
-            .foregroundStyle(.rxInkSecondary)
-            .lineLimit(1)
+        return "\(machine.remoteAddress)\(port)"
     }
 
-    private struct Observed: View {
-        let machine: RDMachine
-        @ObservedObject var session: MonitorSession
-        @EnvironmentObject private var store: TamioStore
-
-        var body: some View {
-            if session.phase == .connected, session.status.hasData {
-                let release = cleanRelease(session.status.system.releaseName)
-                let uptimeSec = session.status.system.uptimeSec
-                let uptime = uptimeSec > 0 ? String(localized: "up \(RXFormat.duration(uptimeSec))") : ""
-                let text = [release, uptime].filter { !$0.isEmpty }.joined(separator: " · ")
-                Text(text.isEmpty ? addressString : text)
-                    .font(.caption)
-                    .foregroundStyle(.rxInkSecondary)
-                    .lineLimit(1)
-            } else {
-                Text(addressString)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.rxInkSecondary)
-                    .lineLimit(1)
-            }
-        }
-
-        private var addressString: String {
-            if store.machineRedacted != .none { return "••••••" }
-            let port = (machine.remotePort.isEmpty || machine.remotePort == "22") ? "" : ":\(machine.remotePort)"
-            return "\(machine.remoteAddress)\(port)"
-        }
-
-        private func cleanRelease(_ raw: String) -> String {
-            var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            if let paren = s.range(of: " (") { s = String(s[..<paren.lowerBound]) }
-            return s.replacingOccurrences(of: " GNU/Linux", with: "")
-                .replacingOccurrences(of: " Linux", with: "")
-                .replacingOccurrences(of: " LTS", with: "")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
+    private func cleanRelease(_ raw: String) -> String {
+        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let paren = s.range(of: " (") { s = String(s[..<paren.lowerBound]) }
+        return s.replacingOccurrences(of: " GNU/Linux", with: "")
+            .replacingOccurrences(of: " Linux", with: "")
+            .replacingOccurrences(of: " LTS", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
 private struct MacCardLiveBody: View {
-    @ObservedObject var session: MonitorSession
+    let session: MonitorSession
     let machine: RDMachine
 
     @Environment(\.serverActions) private var actions
@@ -1024,10 +1339,13 @@ private struct MacServerTelemetryCard: View {
     let machine: RDMachine
     let session: MonitorSession?
     let liveEnabled: Bool
+    let redacted: RDMachine.RedactedLevel
     let isSelected: Bool
+    let isDropTarget: Bool
     let onSelect: () -> Void
+    let onMoveToTop: () -> Void
+    let onMoveToBottom: () -> Void
 
-    @EnvironmentObject private var store: TamioStore
     @Environment(\.serverActions) private var actions
     @State private var isHovered = false
 
@@ -1036,20 +1354,81 @@ private struct MacServerTelemetryCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        Group {
+            if let session {
+                ObservedTelemetryCard(
+                    machine: machine,
+                    session: session,
+                    redacted: redacted,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
+            } else {
+                StaticTelemetryCard(
+                    machine: machine,
+                    liveEnabled: liveEnabled,
+                    redacted: redacted,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 222, maxHeight: .infinity, alignment: .topLeading)
+        .rxCard()
+        .overlay {
+            if isDropTarget {
+                cardShape.strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            } else if isSelected {
+                cardShape.strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
+            } else if isHovered {
+                cardShape.strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.75)
+            }
+        }
+        .offset(y: isHovered ? -1 : 0)
+        .contentShape(cardShape)
+        .modifier(HomeCardHover(isHovered: $isHovered))
+        .refreshVisibleServerStatus(machine.id)
+        .onTapGesture(perform: onSelect)
+        .contextMenu {
+            ServerContextMenu(machine: machine.id)
+            Divider()
+            Button { onMoveToTop() } label: {
+                Label(String(localized: "Move to Top"), systemImage: "arrow.up.to.line")
+            }
+            Button { onMoveToBottom() } label: {
+                Label(String(localized: "Move to Bottom"), systemImage: "arrow.down.to.line")
+            }
+        }
+    }
+
+    private struct TelemetryHeader: View {
+        let machine: RDMachine
+        let visuals: MacCardHeaderVisuals
+        let redacted: RDMachine.RedactedLevel
+        let isHovered: Bool
+        let isSelected: Bool
+        @Environment(\.serverActions) private var actions
+
+        var body: some View {
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .center, spacing: 5) {
-                        MacCardStatusDot(session: session)
+                        RXLivePulseDot(color: visuals.dotColor, size: 7, isActive: false)
+                            .help(visuals.lastReading)
                         if let flag = machine.countryFlag {
                             Text(flag).font(.footnote).fixedSize()
                         }
-                        Text(store.machineRedacted == .all ? "••••••" : machine.name)
+                        Text(redacted == .all ? "••••••" : machine.name)
                             .font(.system(size: 13.5, weight: .semibold))
                             .foregroundStyle(.rxInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    MacCardSubtitle(machine: machine, session: session)
+                    MacCardSubtitle(
+                        machine: machine,
+                        releaseName: visuals.releaseName,
+                        uptimeSec: visuals.uptimeSec,
+                        redacted: redacted
+                    )
                 }
 
                 Spacer(minLength: 4)
@@ -1064,10 +1443,47 @@ private struct MacServerTelemetryCard: View {
             .padding(.horizontal, 14)
             .padding(.top, 12)
             .padding(.bottom, 10)
+        }
+    }
 
-            if let session {
+    private struct ObservedTelemetryCard: View {
+        let machine: RDMachine
+        @ObservedObject var session: MonitorSession
+        let redacted: RDMachine.RedactedLevel
+        let isHovered: Bool
+        let isSelected: Bool
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 0) {
+                TelemetryHeader(
+                    machine: machine,
+                    visuals: .from(session),
+                    redacted: redacted,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
                 TelemetryBody(session: session, machine: machine)
-            } else {
+            }
+        }
+    }
+
+    private struct StaticTelemetryCard: View {
+        let machine: RDMachine
+        let liveEnabled: Bool
+        let redacted: RDMachine.RedactedLevel
+        let isHovered: Bool
+        let isSelected: Bool
+        @Environment(\.serverActions) private var actions
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 0) {
+                TelemetryHeader(
+                    machine: machine,
+                    visuals: .idle,
+                    redacted: redacted,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
                     VStack(spacing: 8) {
@@ -1109,25 +1525,10 @@ private struct MacServerTelemetryCard: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 222, maxHeight: .infinity, alignment: .topLeading)
-        .rxCard()
-        .overlay {
-            if isSelected {
-                cardShape.strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
-            } else if isHovered {
-                cardShape.strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.75)
-            }
-        }
-        .offset(y: isHovered ? -1 : 0)
-        .contentShape(cardShape)
-        .modifier(HomeCardHover(isHovered: $isHovered))
-        .refreshVisibleServerStatus(machine.id)
-        .onTapGesture(perform: onSelect)
-        .contextMenu { ServerContextMenu(machine: machine.id) }
     }
 
     private struct TelemetryBody: View {
-        @ObservedObject var session: MonitorSession
+        let session: MonitorSession
         let machine: RDMachine
         @Environment(\.serverActions) private var actions
 
@@ -1386,10 +1787,13 @@ private struct MacServerCompactCard: View {
     let machine: RDMachine
     let session: MonitorSession?
     let liveEnabled: Bool
+    let redacted: RDMachine.RedactedLevel
     let isSelected: Bool
+    let isDropTarget: Bool
     let onSelect: () -> Void
+    let onMoveToTop: () -> Void
+    let onMoveToBottom: () -> Void
 
-    @EnvironmentObject private var store: TamioStore
     @Environment(\.serverActions) private var actions
     @State private var isHovered = false
 
@@ -1398,34 +1802,119 @@ private struct MacServerCompactCard: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            MacCardHealthRail(session: session)
-                .padding(.vertical, 10)
-                .padding(.leading, 6)
+        Group {
+            if let session {
+                ObservedCompact(
+                    machine: machine,
+                    session: session,
+                    redacted: redacted,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
+            } else {
+                StaticCompact(
+                    machine: machine,
+                    liveEnabled: liveEnabled,
+                    redacted: redacted,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 98, maxHeight: .infinity, alignment: .topLeading)
+        .background(RXCardBackground(radius: 12))
+        .overlay {
+            if isDropTarget {
+                cardShape.strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            } else if isSelected {
+                cardShape.strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
+            } else if isHovered {
+                cardShape.strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.75)
+            }
+        }
+        .offset(y: isHovered ? -1 : 0)
+        .contentShape(cardShape)
+        .modifier(HomeCardHover(isHovered: $isHovered))
+        .refreshVisibleServerStatus(machine.id)
+        .onTapGesture(perform: onSelect)
+        .contextMenu {
+            ServerContextMenu(machine: machine.id)
+            Divider()
+            Button { onMoveToTop() } label: {
+                Label(String(localized: "Move to Top"), systemImage: "arrow.up.to.line")
+            }
+            Button { onMoveToBottom() } label: {
+                Label(String(localized: "Move to Bottom"), systemImage: "arrow.down.to.line")
+            }
+        }
+    }
 
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 6) {
-                    if let flag = machine.countryFlag {
-                        Text(flag).font(.caption).fixedSize()
-                    }
-                    Text(store.machineRedacted == .all ? "••••••" : machine.name)
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .foregroundStyle(.rxInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
-                    HStack(spacing: 3) {
-                        homeQuickIconButton("terminal", size: 22, help: "Open Terminal") { actions.openTerminal(machine.id) }
-                        homeQuickIconButton("waveform.path.ecg", size: 22, help: "Open Monitor") { actions.openMonitor(machine.id) }
-                    }
-                    .opacity(isHovered || isSelected ? 1 : 0.45)
+    private struct CompactHeader: View {
+        let machine: RDMachine
+        let redacted: RDMachine.RedactedLevel
+        let isHovered: Bool
+        let isSelected: Bool
+        @Environment(\.serverActions) private var actions
+
+        var body: some View {
+            HStack(spacing: 6) {
+                if let flag = machine.countryFlag {
+                    Text(flag).font(.caption).fixedSize()
                 }
-                .padding(.horizontal, 10)
-                .padding(.top, 9)
-                .padding(.bottom, 7)
+                Text(redacted == .all ? "••••••" : machine.name)
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(.rxInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                HStack(spacing: 3) {
+                    homeQuickIconButton("terminal", size: 22, help: "Open Terminal") { actions.openTerminal(machine.id) }
+                    homeQuickIconButton("waveform.path.ecg", size: 22, help: "Open Monitor") { actions.openMonitor(machine.id) }
+                }
+                .opacity(isHovered || isSelected ? 1 : 0.45)
+            }
+            .padding(.horizontal, 10)
+            .padding(.top, 9)
+            .padding(.bottom, 7)
+        }
+    }
 
-                if let session {
+    private struct ObservedCompact: View {
+        let machine: RDMachine
+        @ObservedObject var session: MonitorSession
+        let redacted: RDMachine.RedactedLevel
+        let isHovered: Bool
+        let isSelected: Bool
+
+        var body: some View {
+            HStack(spacing: 0) {
+                MacCardHealthRail(color: MacCardHealthRail.color(for: session))
+                    .padding(.vertical, 10)
+                    .padding(.leading, 6)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    CompactHeader(machine: machine, redacted: redacted, isHovered: isHovered, isSelected: isSelected)
                     CompactLiveStrip(session: session, machine: machine)
-                } else {
+                }
+            }
+        }
+    }
+
+    private struct StaticCompact: View {
+        let machine: RDMachine
+        let liveEnabled: Bool
+        let redacted: RDMachine.RedactedLevel
+        let isHovered: Bool
+        let isSelected: Bool
+        @Environment(\.serverActions) private var actions
+
+        var body: some View {
+            HStack(spacing: 0) {
+                MacCardHealthRail(color: Color.secondary.opacity(0.30))
+                    .padding(.vertical, 10)
+                    .padding(.leading, 6)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    CompactHeader(machine: machine, redacted: redacted, isHovered: isHovered, isSelected: isSelected)
                     VStack(spacing: 0) {
                         Spacer(minLength: 0)
                         HStack(spacing: 5) {
@@ -1441,7 +1930,7 @@ private struct MacServerCompactCard: View {
                         Spacer(minLength: 0)
                         Divider().opacity(0.35).padding(.horizontal, 10)
                         HStack {
-                            Text(store.machineRedacted != .none ? "••••••" : machine.remoteAddress)
+                            Text(redacted != .none ? "••••••" : machine.remoteAddress)
                                 .font(.system(size: 9.5, design: .monospaced))
                                 .foregroundStyle(.rxInkTertiary)
                             Spacer(minLength: 4)
@@ -1459,25 +1948,10 @@ private struct MacServerCompactCard: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 98, maxHeight: .infinity, alignment: .topLeading)
-        .background(RXCardBackground(radius: 12))
-        .overlay {
-            if isSelected {
-                cardShape.strokeBorder(Color.accentColor.opacity(0.75), lineWidth: 1.5)
-            } else if isHovered {
-                cardShape.strokeBorder(Color.primary.opacity(0.16), lineWidth: 0.75)
-            }
-        }
-        .offset(y: isHovered ? -1 : 0)
-        .contentShape(cardShape)
-        .modifier(HomeCardHover(isHovered: $isHovered))
-        .refreshVisibleServerStatus(machine.id)
-        .onTapGesture(perform: onSelect)
-        .contextMenu { ServerContextMenu(machine: machine.id) }
     }
 
     private struct CompactLiveStrip: View {
-        @ObservedObject var session: MonitorSession
+        let session: MonitorSession
         let machine: RDMachine
         @Environment(\.serverActions) private var actions
 
@@ -1625,31 +2099,21 @@ private struct MacServerCompactCard: View {
 }
 
 private struct MacCardHealthRail: View {
-    let session: MonitorSession?
+    let color: Color
 
-    var body: some View {
-        if let session {
-            Observed(session: session)
-        } else {
-            Capsule()
-                .fill(Color.secondary.opacity(0.30))
-                .frame(width: 3)
+    static func color(for session: MonitorSession) -> Color {
+        let base: Color = switch session.phase {
+        case .connected: session.status.hasData ? .rxSuccess : .orange
+        case .connecting: .orange
+        case .failed, .closed: .red
         }
+        return base.opacity(0.85)
     }
 
-    private struct Observed: View {
-        @ObservedObject var session: MonitorSession
-
-        var body: some View {
-            let color: Color = switch session.phase {
-            case .connected: session.status.hasData ? .rxSuccess : .orange
-            case .connecting: .orange
-            case .failed, .closed: .red
-            }
-            Capsule()
-                .fill(color.opacity(0.85))
-                .frame(width: 3)
-        }
+    var body: some View {
+        Capsule()
+            .fill(color)
+            .frame(width: 3)
     }
 }
 
@@ -1657,9 +2121,16 @@ private struct MacCardHealthRail: View {
 
 private struct MacServerListTableCard: View {
     let machines: [RDMachine]
+    let allMachines: [RDMachine]
     @ObservedObject var live: LiveStatusCenter
+    let redacted: RDMachine.RedactedLevel
     let selection: RDMachine.ID?
+    @Binding var dropTargetID: RDMachine.ID?
+    @Binding var draggingID: RDMachine.ID?
     let onSelect: (RDMachine.ID) -> Void
+    let onMove: (RDMachine.ID, RDMachine.ID) -> Void
+    let onMoveToTop: (RDMachine.ID) -> Void
+    let onMoveToBottom: (RDMachine.ID) -> Void
 
     var body: some View {
         let headerBg: Color = Color.rxSurfaceSunken.opacity(0.55)
@@ -1694,13 +2165,48 @@ private struct MacServerListTableCard: View {
 
             LazyVStack(spacing: 0) {
                 ForEach(Array(machines.enumerated()), id: \.element.id) { index, machine in
+                    let isDropTarget = dropTargetID == machine.id && draggingID != machine.id
                     MacServerListRowCard(
                         machine: machine,
                         session: live.session(for: machine.id),
                         liveEnabled: live.isEnabled,
+                        redacted: redacted,
                         isSelected: selection == machine.id,
-                        onSelect: { onSelect(machine.id) }
+                        isDropTarget: isDropTarget,
+                        onSelect: { onSelect(machine.id) },
+                        onMoveToTop: { onMoveToTop(machine.id) },
+                        onMoveToBottom: { onMoveToBottom(machine.id) }
                     )
+                    .draggable(machine.id.uuidString) {
+                        HStack(spacing: 6) {
+                            if let flag = machine.countryFlag { Text(flag) }
+                            Text(redacted == .all ? "••••••" : machine.name)
+                                .font(.caption.weight(.semibold))
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color.rxSurface, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1))
+                        .onAppear { draggingID = machine.id }
+                    }
+                    .dropDestination(for: String.self) { items, _ in
+                        defer {
+                            draggingID = nil
+                            dropTargetID = nil
+                        }
+                        guard let raw = items.first,
+                              let sourceID = UUID(uuidString: raw),
+                              sourceID != machine.id
+                        else { return false }
+                        onMove(sourceID, machine.id)
+                        return true
+                    } isTargeted: { targeted in
+                        if targeted {
+                            dropTargetID = machine.id
+                        } else if dropTargetID == machine.id {
+                            dropTargetID = nil
+                        }
+                    }
                     if index < machines.count - 1 {
                         Hairline().padding(.horizontal, 14)
                     }
@@ -1716,39 +2222,142 @@ private struct MacServerListRowCard: View {
     let machine: RDMachine
     let session: MonitorSession?
     let liveEnabled: Bool
+    let redacted: RDMachine.RedactedLevel
     let isSelected: Bool
+    let isDropTarget: Bool
     let onSelect: () -> Void
+    let onMoveToTop: () -> Void
+    let onMoveToBottom: () -> Void
 
-    @EnvironmentObject private var store: TamioStore
-    @Environment(\.serverActions) private var actions
     @State private var isHovered = false
 
     var body: some View {
-        let rowBg: Color = isSelected
-            ? Color.accentColor.opacity(0.10)
-            : (isHovered ? Color.rxRowHover.opacity(0.70) : Color.clear)
+        let rowBg: Color = isDropTarget
+            ? Color.accentColor.opacity(0.16)
+            : (isSelected
+                ? Color.accentColor.opacity(0.10)
+                : (isHovered ? Color.rxRowHover.opacity(0.70) : Color.clear))
 
-        return HStack(alignment: .center, spacing: 14) {
-            // Identity column with leading health rail
-            HStack(spacing: 8) {
-                MacCardHealthRail(session: session)
-                    .frame(height: 28)
-                if let flag = machine.countryFlag {
-                    Text(flag).font(.callout).fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 1.5) {
-                    Text(store.machineRedacted == .all ? "••••••" : machine.name)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.rxInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                    MacCardSubtitle(machine: machine, session: session)
-                }
-            }
-            .frame(minWidth: 190, maxWidth: 250, alignment: .leading)
-
+        Group {
             if let session {
-                ListLiveColumns(session: session, machine: machine)
+                ObservedRow(
+                    machine: machine,
+                    session: session,
+                    redacted: redacted,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
             } else {
+                StaticRow(
+                    machine: machine,
+                    liveEnabled: liveEnabled,
+                    redacted: redacted,
+                    isHovered: isHovered,
+                    isSelected: isSelected
+                )
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(minHeight: 56)
+        .background(rowBg, in: Rectangle())
+        .overlay(alignment: .top) {
+            if isDropTarget {
+                Rectangle().fill(Color.accentColor).frame(height: 2)
+            }
+        }
+        .contentShape(Rectangle())
+        .modifier(HomeCardHover(isHovered: $isHovered, duration: 0.12))
+        .refreshVisibleServerStatus(machine.id)
+        .onTapGesture(perform: onSelect)
+        .contextMenu {
+            ServerContextMenu(machine: machine.id)
+            Divider()
+            Button { onMoveToTop() } label: {
+                Label(String(localized: "Move to Top"), systemImage: "arrow.up.to.line")
+            }
+            Button { onMoveToBottom() } label: {
+                Label(String(localized: "Move to Bottom"), systemImage: "arrow.down.to.line")
+            }
+        }
+    }
+
+    private struct ObservedRow: View {
+        let machine: RDMachine
+        @ObservedObject var session: MonitorSession
+        let redacted: RDMachine.RedactedLevel
+        let isHovered: Bool
+        let isSelected: Bool
+        @Environment(\.serverActions) private var actions
+
+        var body: some View {
+            let visuals = MacCardHeaderVisuals.from(session)
+            HStack(alignment: .center, spacing: 14) {
+                HStack(spacing: 8) {
+                    MacCardHealthRail(color: MacCardHealthRail.color(for: session))
+                        .frame(height: 28)
+                    if let flag = machine.countryFlag {
+                        Text(flag).font(.callout).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 1.5) {
+                        Text(redacted == .all ? "••••••" : machine.name)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.rxInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                        MacCardSubtitle(
+                            machine: machine,
+                            releaseName: visuals.releaseName,
+                            uptimeSec: visuals.uptimeSec,
+                            redacted: redacted
+                        )
+                    }
+                }
+                .frame(minWidth: 190, maxWidth: 250, alignment: .leading)
+
+                ListLiveColumns(session: session, machine: machine)
+
+                HStack(spacing: 4) {
+                    homeQuickIconButton("terminal", help: "Open Terminal") { actions.openTerminal(machine.id) }
+                    homeQuickIconButton("folder", help: "Open Files") { actions.openFiles(machine.id) }
+                    homeQuickIconButton("waveform.path.ecg", help: "Open Monitor") { actions.openMonitor(machine.id) }
+                }
+                .opacity(isHovered || isSelected ? 1 : 0.72)
+                .frame(width: 86, alignment: .trailing)
+            }
+        }
+    }
+
+    private struct StaticRow: View {
+        let machine: RDMachine
+        let liveEnabled: Bool
+        let redacted: RDMachine.RedactedLevel
+        let isHovered: Bool
+        let isSelected: Bool
+        @Environment(\.serverActions) private var actions
+
+        var body: some View {
+            HStack(alignment: .center, spacing: 14) {
+                HStack(spacing: 8) {
+                    MacCardHealthRail(color: Color.secondary.opacity(0.30))
+                        .frame(height: 28)
+                    if let flag = machine.countryFlag {
+                        Text(flag).font(.callout).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 1.5) {
+                        Text(redacted == .all ? "••••••" : machine.name)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.rxInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                        MacCardSubtitle(
+                            machine: machine,
+                            releaseName: nil,
+                            uptimeSec: 0,
+                            redacted: redacted
+                        )
+                    }
+                }
+                .frame(minWidth: 190, maxWidth: 250, alignment: .leading)
+
                 HStack(spacing: 6) {
                     Image(systemName: liveEnabled ? "key" : "waveform.path.ecg")
                         .font(.caption)
@@ -1759,29 +2368,20 @@ private struct MacServerListRowCard: View {
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity)
-            }
 
-            HStack(spacing: 4) {
-                homeQuickIconButton("terminal", help: "Open Terminal") { actions.openTerminal(machine.id) }
-                homeQuickIconButton("folder", help: "Open Files") { actions.openFiles(machine.id) }
-                homeQuickIconButton("waveform.path.ecg", help: "Open Monitor") { actions.openMonitor(machine.id) }
+                HStack(spacing: 4) {
+                    homeQuickIconButton("terminal", help: "Open Terminal") { actions.openTerminal(machine.id) }
+                    homeQuickIconButton("folder", help: "Open Files") { actions.openFiles(machine.id) }
+                    homeQuickIconButton("waveform.path.ecg", help: "Open Monitor") { actions.openMonitor(machine.id) }
+                }
+                .opacity(isHovered || isSelected ? 1 : 0.72)
+                .frame(width: 86, alignment: .trailing)
             }
-            .opacity(isHovered || isSelected ? 1 : 0.72)
-            .frame(width: 86, alignment: .trailing)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .frame(minHeight: 56)
-        .background(rowBg, in: Rectangle())
-        .contentShape(Rectangle())
-        .modifier(HomeCardHover(isHovered: $isHovered, duration: 0.12))
-        .refreshVisibleServerStatus(machine.id)
-        .onTapGesture(perform: onSelect)
-        .contextMenu { ServerContextMenu(machine: machine.id) }
     }
 
     private struct ListLiveColumns: View {
-        @ObservedObject var session: MonitorSession
+        let session: MonitorSession
         let machine: RDMachine
         @Environment(\.serverActions) private var actions
 

@@ -13,15 +13,19 @@ import Foundation
 public actor MachineGeoLocator {
     public static let shared = MachineGeoLocator()
 
-    private var cache: [String: String?] = [:]
+    private var cache: [String: GeoLocation?] = [:]
     private var inFlight: Set<String> = []
     private var backfilledMachineIDs: Set<UUID> = []
 
-    /// Resolves `address` (IPv4, IPv6, or public hostname) to an ISO 3166-1 alpha-2 country code.
-    /// Returns `nil` immediately for private, loopback, link-local, or CGNAT/Tailscale addresses.
-    public func lookupRegionCode(for rawAddress: String) async -> String? {
+    /// Resolves `address` (IPv4, IPv6, or public hostname) to a `GeoLocation` (country code,
+    /// city, latitude, longitude). Local/LAN/private addresses resolve immediately from the
+    /// user's local device region without making any network requests.
+    public func lookupGeo(for rawAddress: String) async -> GeoLocation? {
         let host = Self.cleanHost(rawAddress)
-        guard !host.isEmpty, !Self.isLocalHostname(host) else { return nil }
+        guard !host.isEmpty else { return nil }
+        if RDMachine.isLocalOrPrivateAddress(host) {
+            return GeoCatalog.currentLocalOrigin()
+        }
 
         if let cached = cache[host] {
             return cached
@@ -35,36 +39,58 @@ public actor MachineGeoLocator {
             return nil
         }
 
-        let code = await Self.queryGeoIP(ip: ip)
-        cache[host] = code
-        return code
+        let location = await Self.queryGeoIP(ip: ip)
+        cache[host] = location
+        return location
     }
 
-    /// Resolves and persists `regionCode` on a newly added or edited server if it has no known region yet.
+    /// Resolves `address` (IPv4, IPv6, or public hostname) to an ISO 3166-1 alpha-2 country code.
+    /// Local/LAN/private addresses resolve to the user's current local region without network I/O.
+    public func lookupRegionCode(for rawAddress: String) async -> String? {
+        let host = Self.cleanHost(rawAddress)
+        guard !host.isEmpty else { return nil }
+        if RDMachine.isLocalOrPrivateAddress(host) {
+            return GeoCatalog.localRegionCode()
+        }
+        return await lookupGeo(for: host)?.regionCode
+    }
+
+    /// Resolves and persists `regionCode` and GeoIP coordinates on a public-IP server if missing.
+    /// Local/LAN/private servers are skipped because they derive their region live from the device.
     public func resolveAndPersistIfNeeded(machineID: RDMachine.ID, in store: TamioStore) async {
         let snapshot: (address: String, needsLookup: Bool) = await MainActor.run {
-            guard let m = store.machineGroup.machines.first(where: { $0.id == machineID }) else {
+            guard let m = store.machineGroup.machines.first(where: { $0.id == machineID }),
+                  !m.remoteAddress.isEmpty,
+                  !m.isLocalOrPrivateAddress
+            else {
                 return ("", false)
             }
-            return (m.remoteAddress, m.detectedRegionCode == nil)
+            let needsRegion = m.detectedRegionCode == nil
+            let needsCoords = m.geoLocation == nil
+            return (m.remoteAddress, needsRegion || needsCoords)
         }
         guard snapshot.needsLookup, !snapshot.address.isEmpty else { return }
 
-        guard let code = await lookupRegionCode(for: snapshot.address) else { return }
+        guard let geo = await lookupGeo(for: snapshot.address) else { return }
         await MainActor.run {
-            guard var current = store.machineGroup.machines.first(where: { $0.id == machineID }),
-                  current.regionCode == nil
-            else { return }
-            current.regionCode = code
-            store.machineGroup.insert(current)
+            guard var current = store.machineGroup.machines.first(where: { $0.id == machineID }) else { return }
+            let before = current
+            if current.regionCode == nil {
+                current.setGeoLocation(geo, updateRegionCode: current.explicitOrInferredRegionCode == nil)
+            } else if current.regionCode == geo.regionCode {
+                current.setGeoLocation(geo, updateRegionCode: false)
+            }
+            if current != before {
+                store.machineGroup.insert(current)
+            }
         }
     }
 
-    /// One-time background backfill for existing public-IP servers that have no inferred region code yet.
+    /// One-time background backfill for existing public-IP servers missing a region or GeoIP coordinates.
     public func backfillMissingRegions(in store: TamioStore) async {
         let candidates: [(id: RDMachine.ID, address: String)] = await MainActor.run {
             store.machineGroup.machines
-                .filter { $0.detectedRegionCode == nil && !$0.remoteAddress.isEmpty }
+                .filter { !$0.remoteAddress.isEmpty && !$0.isLocalOrPrivateAddress && ($0.detectedRegionCode == nil || $0.geoLocation == nil) }
                 .map { ($0.id, $0.remoteAddress) }
         }
         let pending = candidates.filter { !backfilledMachineIDs.contains($0.id) }
@@ -74,17 +100,17 @@ public actor MachineGeoLocator {
             backfilledMachineIDs.insert(item.id)
         }
 
-        let resolved: [(RDMachine.ID, String)] = await withTaskGroup(of: (RDMachine.ID, String?).self) { group in
+        let resolved: [(RDMachine.ID, GeoLocation)] = await withTaskGroup(of: (RDMachine.ID, GeoLocation?).self) { group in
             for item in pending.prefix(12) {
                 group.addTask { [self] in
-                    let code = await self.lookupRegionCode(for: item.address)
-                    return (item.id, code)
+                    let geo = await self.lookupGeo(for: item.address)
+                    return (item.id, geo)
                 }
             }
-            var updates: [(RDMachine.ID, String)] = []
-            for await (id, code) in group {
-                if let code {
-                    updates.append((id, code))
+            var updates: [(RDMachine.ID, GeoLocation)] = []
+            for await (id, geo) in group {
+                if let geo {
+                    updates.append((id, geo))
                 }
             }
             return updates
@@ -96,13 +122,18 @@ public actor MachineGeoLocator {
         await MainActor.run {
             var group = store.machineGroup
             var changed = false
-            for (id, code) in resolved {
-                guard var current = group.machines.first(where: { $0.id == id }),
-                      current.regionCode == nil
-                else { continue }
-                current.regionCode = code
-                group.insert(current)
-                changed = true
+            for (id, geo) in resolved {
+                guard var current = group.machines.first(where: { $0.id == id }) else { continue }
+                let before = current
+                if current.regionCode == nil {
+                    current.setGeoLocation(geo, updateRegionCode: current.explicitOrInferredRegionCode == nil)
+                } else if current.regionCode == geo.regionCode {
+                    current.setGeoLocation(geo, updateRegionCode: false)
+                }
+                if current != before {
+                    group.insert(current)
+                    changed = true
+                }
             }
             if changed {
                 store.machineGroup = group
@@ -219,27 +250,34 @@ public actor MachineGeoLocator {
         return URLSession(configuration: config)
     }()
 
-    private static func queryGeoIP(ip: String) async -> String? {
+    private static func queryGeoIP(ip: String) async -> GeoLocation? {
         guard let encoded = ip.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
 
-        // Provider 1: api.country.is (tiny JSON, fast global CDN)
-        if let url = URL(string: "https://api.country.is/\(encoded)"),
-           let code = await fetchCountryCode(from: url, keys: ["country"])
+        // Provider 1: ipwho.is (returns country_code, city, latitude, longitude in one request)
+        if let url = URL(string: "https://ipwho.is/\(encoded)"),
+           let geo = await fetchGeoLocation(from: url)
         {
-            return code
+            return geo
         }
 
-        // Provider 2: ipwho.is fallback
-        if let url = URL(string: "https://ipwho.is/\(encoded)"),
-           let code = await fetchCountryCode(from: url, keys: ["country_code"])
+        // Provider 2: get.geojs.io (Cloudflare-backed CDN with country_code, city, lat/lon)
+        if let url = URL(string: "https://get.geojs.io/v1/ip/geo/\(encoded).json"),
+           let geo = await fetchGeoLocation(from: url)
         {
-            return code
+            return geo
+        }
+
+        // Provider 3: api.country.is (country-only fallback mapped to country hub coordinates)
+        if let url = URL(string: "https://api.country.is/\(encoded)"),
+           let geo = await fetchGeoLocation(from: url)
+        {
+            return geo
         }
 
         return nil
     }
 
-    private static func fetchCountryCode(from url: URL, keys: [String]) async -> String? {
+    private static func fetchGeoLocation(from url: URL) async -> GeoLocation? {
         var req = URLRequest(url: url)
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         guard let (data, response) = try? await session.data(for: req),
@@ -248,12 +286,37 @@ public actor MachineGeoLocator {
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return nil }
 
-        for key in keys {
-            if let raw = obj[key] as? String,
-               let code = RDMachine.normalizedISO2(raw)
-            {
-                return code
-            }
+        if let success = obj["success"] as? Bool, !success {
+            return nil
+        }
+
+        let rawCode = (obj["country_code"] as? String) ?? (obj["country"] as? String)
+        guard let rawCode, let code = RDMachine.normalizedISO2(rawCode) else { return nil }
+
+        let lat = parseCoordinate(obj["latitude"])
+        let lon = parseCoordinate(obj["longitude"])
+        let rawCity = (obj["city"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let city = (rawCity?.isEmpty == false) ? rawCity : nil
+
+        if let lat, let lon, (-90.0 ... 90.0).contains(lat), (-180.0 ... 180.0).contains(lon),
+           !(lat == 0 && lon == 0)
+        {
+            return GeoLocation(regionCode: code, city: city, latitude: lat, longitude: lon)
+        }
+        if let fallback = GeoCatalog.coordinates(forCountry: code) {
+            return GeoLocation(regionCode: code, city: city, latitude: fallback.latitude, longitude: fallback.longitude)
+        }
+        return nil
+    }
+
+    private static func parseCoordinate(_ raw: Any?) -> Double? {
+        if let d = raw as? Double, d.isFinite { return d }
+        if let n = raw as? NSNumber {
+            let d = n.doubleValue
+            return d.isFinite ? d : nil
+        }
+        if let s = raw as? String, let d = Double(s.trimmingCharacters(in: .whitespacesAndNewlines)), d.isFinite {
+            return d
         }
         return nil
     }

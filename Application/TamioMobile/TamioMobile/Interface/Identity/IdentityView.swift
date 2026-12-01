@@ -133,11 +133,14 @@ struct IdentityView: View {
                                 : Color(uiColor: .secondarySystemGroupedBackground)
                         )
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) {
+                            // Deletion waits for confirmation; avoid `role: .destructive` so UIKit
+                            // does not trigger a conflicting UICollectionView row removal.
+                            Button {
                                 IdentityActions.delete(identity.id)
                             } label: {
                                 Label("Delete", systemImage: "trash")
                             }
+                            .tint(.red)
                         }
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             if !identity.publicKey.isEmpty {

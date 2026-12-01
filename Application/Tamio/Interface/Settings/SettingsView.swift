@@ -59,13 +59,13 @@ struct SettingsView: View {
                 ConfigHostSettingsSection(id: "mcp.activity", keywords: "mcp agent activity log history") {
                     AgentActivitySettings()
                 },
-                ConfigHostSettingsSection(id: "about.tamio", keywords: "version build license source github agreement") {
+                ConfigHostSettingsSection(id: "about.tamio", keywords: "version build license source github agreement privacy twitter telegram email feedback website diagnostics copy") {
                     AboutSettings().environmentObject(store)
                 },
-                ConfigHostSettingsSection(id: "about.updates", keywords: "update updates sparkle new version check automatically download") {
+                ConfigHostSettingsSection(id: "about.updates", keywords: "update updates sparkle new version check automatically download releases") {
                     UpdateSettings()
                 },
-                ConfigHostSettingsSection(id: "about.acknowledgements", keywords: "acknowledgements credits libraries ghostty") {
+                ConfigHostSettingsSection(id: "about.acknowledgements", keywords: "acknowledgements credits libraries ghostty contributors nasa lucide rayon catussh") {
                     AcknowledgementSettings().environmentObject(store)
                 },
             ],
@@ -325,57 +325,114 @@ private struct MonitorSettings: View {
 }
 
 private struct AboutSettings: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var document: AboutDocument?
     @State private var showWhatsNew = false
+    @State private var showPrivacy = false
+    @State private var iconTapCount = 0
+    @State private var iconBouncing = false
+    @State private var copiedVersion = false
+    @State private var copiedDiagnostics = false
 
-    var version: String {
-        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "Unknown"
-        // The build number is the version itself unless a build sets its own.
-        let version = build == short || build.isEmpty ? short : "\(short) (\(build))"
-        #if DEBUG
-            return "\(version) · Debug"
-        #else
-            return version
-        #endif
+    private struct CapabilityTile: Identifiable {
+        let id: String
+        let icon: String
+        let tint: Color
+        let title: LocalizedStringKey
+        let detail: LocalizedStringKey
+    }
+
+    private var capabilities: [CapabilityTile] {
+        [
+            CapabilityTile(
+                id: "terminal",
+                icon: "terminal.fill",
+                tint: .indigo,
+                title: "Ghostty Terminal",
+                detail: "GPU-accelerated shell, themes & split panes"
+            ),
+            CapabilityTile(
+                id: "globe",
+                icon: "globe.asia.australia.fill",
+                tint: .rxSuccess,
+                title: "3D Globe & Live Status",
+                detail: "Agentless telemetry, charts & 4K fleet map"
+            ),
+            CapabilityTile(
+                id: "ai",
+                icon: "sparkles",
+                tint: .purple,
+                title: "AI Assistant & MCP",
+                detail: "Multi-provider Copilot & approval-gated tools"
+            ),
+            CapabilityTile(
+                id: "sftp",
+                icon: "folder.fill",
+                tint: .rxSeries2,
+                title: "Dual-Pane SFTP",
+                detail: "Concurrent transfers & remote code editor"
+            ),
+            CapabilityTile(
+                id: "sync",
+                icon: "lock.shield.fill",
+                tint: .teal,
+                title: "Encrypted Sync & Backup",
+                detail: "Zero-knowledge iCloud & AES-256-GCM export"
+            ),
+            CapabilityTile(
+                id: "tunnel",
+                icon: "arrow.left.arrow.right",
+                tint: .orange,
+                title: "Port Forwarding",
+                detail: "Local, remote & SOCKS5 SSH tunnels"
+            ),
+        ]
     }
 
     var body: some View {
         RXDividedStack {
-            RXFormRow("Version") {
-                Text(version)
-                    .font(.rxBody.monospacedDigit())
-                    .foregroundStyle(.rxInkSecondary)
-                    .textSelection(.enabled)
-            }
-            RXFormRow("What's new", description: "This version's release notes. New versions show theirs before they install.") {
+            heroHeader
+            capabilitiesGrid
+            RXFormRow("Source code", description: "zxfccmm4/tamio on GitHub · forked from missuo/tamio") {
                 HStack(spacing: RX.Space.s2) {
-                    Button {
-                        showWhatsNew = true
-                    } label: {
-                        Label("What’s New…", rx: "sparkles")
+                    Link(destination: URL(string: "https://tamio.sh")!) {
+                        Label("Website", rx: "arrow.up.right.square")
                     }
                     .buttonStyle(.rx)
-                    Link(destination: UpdateCenter.releaseNotesURL) {
-                        Label("Release Notes", rx: "arrow.up.right.square")
+                    Link(destination: URL(string: "https://github.com/zxfccmm4/tamio")!) {
+                        Label { Text("GitHub") } icon: { Image("github") }
                     }
                     .buttonStyle(.rx)
                 }
             }
-            RXFormRow("Source code", description: "zxfccmm4/tamio on GitHub (forked from missuo/tamio)") {
-                Link(destination: URL(string: "https://github.com/zxfccmm4/tamio")!) {
-                    Label { Text("GitHub") } icon: { Image("github") }
-                }
-                .buttonStyle(.rx)
-            }
-            RXFormRow("Report a problem", description: "Bugs and ideas go to the project's issue tracker.") {
-                Link(destination: URL(string: "https://github.com/zxfccmm4/tamio/issues")!) {
-                    Label("Issues", rx: "arrow.up.right.square")
-                }
-                .buttonStyle(.rx)
-            }
-            RXFormRow("Legal") {
+            RXFormRow("Community & feedback", description: "Follow updates, chat, or report bugs and feature requests.") {
                 HStack(spacing: RX.Space.s2) {
+                    Link(destination: URL(string: "https://twitter.com/st7evechou")!) {
+                        Text("X")
+                    }
+                    .buttonStyle(.rx)
+                    .help("@st7evechou")
+                    Link(destination: URL(string: "https://t.me/st7evee")!) {
+                        Text("Telegram")
+                    }
+                    .buttonStyle(.rx)
+                    .help("@st7evee")
+                    Link(destination: URL(string: "mailto:zxfccmm@gmail.com?subject=Feedback%20for%20Tamio")!) {
+                        Text("Email")
+                    }
+                    .buttonStyle(.rx)
+                    .help("zxfccmm@gmail.com")
+                    Link(destination: URL(string: "https://github.com/zxfccmm4/tamio/issues")!) {
+                        Label("Issues", rx: "arrow.up.right.square")
+                    }
+                    .buttonStyle(.rx)
+                }
+            }
+            RXFormRow("Legal & privacy", description: "SSH credentials, private keys, and AI API keys stay strictly in your Mac Keychain.") {
+                HStack(spacing: RX.Space.s2) {
+                    Button("Privacy…") { showPrivacy = true }
+                        .buttonStyle(.rx)
                     Button("License…") { document = .license }
                         .buttonStyle(.rx)
                     Button("Agreement…") { document = .agreement }
@@ -393,6 +450,189 @@ private struct AboutSettings: View {
                     MacWhatsNewSheet(showsCloseButton: true)
                 }
         )
+        .background(
+            Color.clear
+                .sheet(isPresented: $showPrivacy) {
+                    MacPrivacySheet { showPrivacy = false }
+                }
+        )
+        .task(id: iconTapCount) {
+            guard iconTapCount > 0, !reduceMotion else { return }
+            try? await Task.sleep(for: .milliseconds(220))
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(duration: 0.45, bounce: 0.5)) {
+                iconBouncing = false
+            }
+        }
+    }
+
+    private var heroHeader: some View {
+        VStack(alignment: .leading, spacing: RX.Space.s4) {
+            HStack(alignment: .center, spacing: RX.Space.s4) {
+                Button {
+                    iconTapCount += 1
+                    guard !reduceMotion else { return }
+                    withAnimation(.spring(duration: 0.22, bounce: 0.5)) {
+                        iconBouncing = true
+                    }
+                } label: {
+                    ZStack {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [
+                                        Color.rxAccent.opacity(colorScheme == .dark ? 0.28 : 0.14),
+                                        Color.clear,
+                                    ],
+                                    center: .center,
+                                    startRadius: 8,
+                                    endRadius: 38
+                                )
+                            )
+                            .frame(width: 82, height: 82)
+
+                        Image(nsImage: NSApp.applicationIconImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 64, height: 64)
+                            .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.14), radius: 8, y: 3)
+                            .rotationEffect(.degrees(iconBouncing && !reduceMotion ? 7 : 0))
+                            .scaleEffect(iconBouncing && !reduceMotion ? 1.05 : 1.0)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(alignment: .firstTextBaseline, spacing: RX.Space.s2) {
+                        Text("Tamio")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.rxInk)
+
+                        Button {
+                            copyToPasteboard(MacAboutMetadata.versionClipboardString)
+                            withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { copiedVersion = true }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                                withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { copiedVersion = false }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("v\(MacAboutMetadata.displayVersion)")
+                                    .font(.system(size: 11.5, weight: .medium).monospacedDigit())
+                                Image(systemName: copiedVersion ? "checkmark.circle.fill" : "doc.on.doc")
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(copiedVersion ? Color.rxSuccess : Color.rxInkTertiary)
+                                if copiedVersion {
+                                    Text("Copied")
+                                        .font(.system(size: 10.5, weight: .semibold))
+                                        .foregroundStyle(.rxSuccess)
+                                }
+                            }
+                            .foregroundStyle(.rxInkSecondary)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 3)
+                            .background(Color.rxSurfaceSunken, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.rxHairline, lineWidth: 0.75))
+                        }
+                        .buttonStyle(.plain)
+                        .help("Click to copy version")
+                    }
+
+                    Text("Native SSH Client & AI Fleet Ops")
+                        .font(.rxBody.weight(.medium))
+                        .foregroundStyle(.rxInkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("GPU-accelerated Ghostty terminal, 4K 3D Globe live telemetry, dual-pane SFTP, end-to-end encrypted iCloud sync, and approval-gated MCP AI tools.")
+                        .font(.rxCaption)
+                        .foregroundStyle(.rxInkTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            HStack(spacing: RX.Space.s2) {
+                Button {
+                    showWhatsNew = true
+                } label: {
+                    Label("What’s New…", rx: "sparkles")
+                }
+                .buttonStyle(.rxPrimary)
+
+                Link(destination: UpdateCenter.releaseNotesURL) {
+                    Label("Release Notes", rx: "arrow.up.right.square")
+                }
+                .buttonStyle(.rx)
+
+                Button {
+                    copyToPasteboard(MacAboutMetadata.diagnosticsString)
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { copiedDiagnostics = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { copiedDiagnostics = false }
+                    }
+                } label: {
+                    Label(
+                        copiedDiagnostics ? String(localized: "Copied") : String(localized: "Copy System Info"),
+                        rx: copiedDiagnostics ? "checkmark.circle.fill" : "doc.on.clipboard"
+                    )
+                }
+                .buttonStyle(.rx)
+                .help(MacAboutMetadata.diagnosticsString)
+            }
+        }
+        .padding(.vertical, 14)
+    }
+
+    private var capabilitiesGrid: some View {
+        let columns = [
+            GridItem(.flexible(), spacing: RX.Space.s2, alignment: .top),
+            GridItem(.flexible(), spacing: RX.Space.s2, alignment: .top),
+        ]
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: RX.Space.s2) {
+            ForEach(capabilities) { item in
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: item.icon)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(item.tint)
+                        .frame(width: 28, height: 28)
+                        .background(
+                            item.tint.opacity(colorScheme == .dark ? 0.18 : 0.12),
+                            in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        )
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title)
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundStyle(.rxInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(item.detail)
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(.rxInkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(
+                    Color.rxSurfaceSunken.opacity(colorScheme == .dark ? 0.72 : 0.85),
+                    in: RoundedRectangle(cornerRadius: RX.Radius.lg, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: RX.Radius.lg, style: .continuous)
+                        .strokeBorder(Color.rxHairline, lineWidth: 0.6)
+                )
+            }
+        }
+        .padding(.vertical, 12)
+    }
+
+    private func copyToPasteboard(_ string: String) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(string, forType: .string)
     }
 }
 
@@ -428,6 +668,25 @@ private struct UpdateSettings: View {
         }
     }
 
+    private var statusTint: Color {
+        switch center.state {
+        case .upToDate: return .rxSuccess
+        case .available, .downloading, .installing, .readyToRelaunch: return .rxAccent
+        case .failed: return .rxDanger
+        case .checking: return .rxInkSecondary
+        case .idle: return center.available != nil ? .rxAccent : .rxInkTertiary
+        }
+    }
+
+    private var actionTitle: LocalizedStringKey {
+        switch center.state {
+        case .readyToRelaunch: return "Install & Relaunch…"
+        case .available: return "View Update…"
+        case .downloading, .installing: return "Show Progress…"
+        default: return "Check for Updates…"
+        }
+    }
+
     var body: some View {
         RXDividedStack {
             SwitchRow(
@@ -441,46 +700,417 @@ private struct UpdateSettings: View {
                 isOn: $center.automaticallyDownloadsUpdates
             )
             .disabled(!center.automaticallyChecksForUpdates)
-            RXFormRow("Check now", description: statusDescription) {
+            RXRowLayout {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        if case .checking = center.state {
+                            ProgressView()
+                                .controlSize(.mini)
+                                .frame(width: 10, height: 10)
+                        } else {
+                            Circle()
+                                .fill(statusTint)
+                                .frame(width: 7, height: 7)
+                        }
+                        Text("Check now")
+                            .font(.rxBody)
+                            .foregroundStyle(.rxInk)
+                    }
+                    HelpText(statusDescription)
+                    if case let .downloading(_, progress, _, _) = center.state {
+                        ProgressView(value: progress)
+                            .tint(.rxAccent)
+                            .frame(maxWidth: 260)
+                            .padding(.top, 2)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
                 HStack(spacing: RX.Space.s2) {
                     Link(destination: UpdateCenter.releasesPageURL) {
                         Label("Releases", rx: "arrow.up.right.square")
                     }
                     .buttonStyle(.rx)
-                    Button("Check for Updates…") {
+                    Button(actionTitle) {
                         center.checkNow()
                     }
                     .buttonStyle(.rxPrimary)
                 }
             }
+            .padding(.vertical, 10)
+            .frame(minHeight: RX.formRowMinHeight)
         }
     }
 }
 
 private struct AcknowledgementSettings: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var loveCount = 0
+
     var body: some View {
         RXDividedStack {
-            // Everyone who has contributed on GitHub, in the order GitHub
-            // lists them (gh api repos/missuo/tamio/contributors). A merged pull
-            // request from someone new adds them here (AGENTS.md).
-            RXFormRow("Contributors", description: "@mizorewww · @missuo · @Lakr233 · @sarkrui · @SukkaW · @thedavidweng · @delete-cloud · @FahimFBA · @NyaMisty · @FaiChou") {
-                EmptyView()
+            RXFormRow("Upstream repository", description: "missuo/tamio — Original Tamio macOS & Foundation project (MIT).") {
+                Link(destination: URL(string: "https://github.com/missuo/tamio")!) {
+                    Label { Text("GitHub") } icon: { Image("github") }
+                }
+                .buttonStyle(.rx)
             }
-            RXFormRow("Based on", description: "mizorewww/catussh · Lakr233/Rayon") {
-                EmptyView()
+            // Everyone who has contributed on GitHub, preserving the upstream
+            // contributor order (gh api repos/missuo/tamio/contributors) per AGENTS.md.
+            RXFormRow("Contributors", description: "@zxfccmm4 · @mizorewww · @missuo · @Lakr233 · @sarkrui · @SukkaW · @thedavidweng · @delete-cloud · @FahimFBA · @NyaMisty · @FaiChou") {
+                Link(destination: URL(string: "https://github.com/zxfccmm4/tamio/graphs/contributors")!) {
+                    Label("Contributors", rx: "arrow.up.right.square")
+                }
+                .buttonStyle(.rx)
             }
-            RXFormRow("Originally created by", description: "Lakr Aream (@Lakr233) with @__oquery, @zlind0, @unixzii, @82flex and @xnth97. This version is not affiliated with or endorsed by them.") {
+            RXFormRow("Based on", description: "mizorewww/catussh · Lakr233/Rayon — Originally created by Lakr Aream (@Lakr233) with @__oquery, @zlind0, @unixzii, @82flex and @xnth97. This version is not affiliated with or endorsed by them.") {
                 EmptyView()
             }
             RXFormRow("Terminal", description: "Ghostty, its configuration catalog and app icon presets (MIT, Ghostty contributors).") {
-                EmptyView()
+                Link(destination: URL(string: "https://ghostty.org")!) {
+                    Label("ghostty.org", rx: "arrow.up.right.square")
+                }
+                .buttonStyle(.rx)
             }
-            RXFormRow("Libraries", description: "libssh2 · NSRemoteShell · XMLCoder · SymbolPicker · Keychain") {
-                EmptyView()
+            RXFormRow("Libraries & imagery", description: "libssh2 · NSRemoteShell · XMLCoder · SymbolPicker · Keychain · MarkdownView · NASA Blue & Black Marble (Public Domain)") {
+                Link(destination: URL(string: "https://libssh2.org")!) {
+                    Label("libssh2.org", rx: "arrow.up.right.square")
+                }
+                .buttonStyle(.rx)
             }
             RXFormRow("Icons", description: "The sidebar's icons are Lucide's (ISC, Lucide contributors; portions MIT, Cole Bemis, from Feather).") {
-                EmptyView()
+                Link(destination: URL(string: "https://lucide.dev")!) {
+                    Label("lucide.dev", rx: "arrow.up.right.square")
+                }
+                .buttonStyle(.rx)
             }
+            HStack(alignment: .center, spacing: RX.Space.s3) {
+                Button {
+                    loveCount += 1
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "heart.fill")
+                            .foregroundStyle(.red)
+                            .symbolEffect(.bounce, value: reduceMotion ? 0 : loveCount)
+                        Text("Made with love by Steve")
+                            .foregroundStyle(.rxInkSecondary)
+                    }
+                    .font(.rxCaption)
+                }
+                .buttonStyle(.plain)
+
+                Spacer(minLength: RX.Space.s2)
+
+                Text("© 2026 MOE AI LLC · MIT License")
+                    .font(.rxCaption)
+                    .foregroundStyle(.rxInkTertiary)
+            }
+            .padding(.vertical, 12)
+        }
+    }
+}
+
+/// Shared version and platform diagnostics formatting for Settings › About and the About panel.
+enum MacAboutMetadata {
+    static var shortVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+    }
+
+    static var buildNumber: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+    }
+
+    static var displayVersion: String {
+        let base = (buildNumber == shortVersion || buildNumber.isEmpty) ? shortVersion : "\(shortVersion) (\(buildNumber))"
+        #if DEBUG
+            return "\(base) · Debug"
+        #else
+            return base
+        #endif
+    }
+
+    static var versionClipboardString: String {
+        "Tamio \(displayVersion)"
+    }
+
+    static var architecture: String {
+        #if arch(arm64)
+            return "Apple Silicon"
+        #elseif arch(x86_64)
+            return "Intel"
+        #else
+            return "macOS"
+        #endif
+    }
+
+    static var diagnosticsString: String {
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        let osString = "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)"
+        return "Tamio \(displayVersion) · macOS \(osString) (\(architecture))"
+    }
+}
+
+private struct MacPrivacySheet: View {
+    let close: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    private struct Commitment: Identifiable {
+        let id: Int
+        let icon: String
+        let tint: Color
+        let title: LocalizedStringKey
+        let detail: LocalizedStringKey
+    }
+
+    private var commitments: [Commitment] {
+        [
+            .init(
+                id: 1,
+                icon: "key.fill",
+                tint: .orange,
+                title: "Local Keychain storage",
+                detail: "All SSH passwords, private keys, passphrases, and AI API keys stay exclusively in your Mac Keychain and never leave your control."
+            ),
+            .init(
+                id: 2,
+                icon: "network",
+                tint: .rxSeries2,
+                title: "Direct server connections",
+                detail: "SSH, SFTP, and live monitoring traffic goes directly from your Mac to your servers with no relay or third-party proxy."
+            ),
+            .init(
+                id: 3,
+                icon: "sparkles",
+                tint: .purple,
+                title: "Approval-gated AI & MCP",
+                detail: "Only your prompts and explicitly approved command outputs are sent to the AI provider you configure—never passwords or private keys."
+            ),
+            .init(
+                id: 4,
+                icon: "icloud.fill",
+                tint: .teal,
+                title: "End-to-end encrypted iCloud Sync",
+                detail: "Optional iCloud Sync seals your server inventory under your own passphrase before storing it in your private Apple iCloud account."
+            ),
+            .init(
+                id: 5,
+                icon: "hand.raised.fill",
+                tint: .rxSuccess,
+                title: "Zero tracking",
+                detail: "Tamio collects zero analytics, zero crash tracking, and zero advertising telemetry."
+            ),
+        ]
+    }
+
+    var body: some View {
+        SheetScaffold("Privacy Policy") {
+            VStack(alignment: .leading, spacing: RX.Space.s3) {
+                ForEach(commitments) { item in
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: item.icon)
+                            .font(.system(size: 13, weight: .semibold))
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(item.tint)
+                            .frame(width: 30, height: 30)
+                            .background(
+                                item.tint.opacity(colorScheme == .dark ? 0.18 : 0.12),
+                                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            )
+                            .padding(.top, 1)
+                            .accessibilityHidden(true)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title)
+                                .font(.rxBody.weight(.semibold))
+                                .foregroundStyle(.rxInk)
+                            Text(item.detail)
+                                .font(.rxCaption)
+                                .foregroundStyle(.rxInkSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(10)
+                    .background(
+                        Color.rxSurfaceSunken.opacity(colorScheme == .dark ? 0.72 : 0.85),
+                        in: RoundedRectangle(cornerRadius: RX.Radius.lg, style: .continuous)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: RX.Radius.lg, style: .continuous)
+                            .strokeBorder(Color.rxHairline, lineWidth: 0.6)
+                    )
+                }
+            }
+        } footer: {
+            Spacer()
+            Button("Done", action: close)
+                .buttonStyle(.rxPrimary)
+                .keyboardShortcut(.defaultAction)
+        }
+        .frame(width: 540)
+    }
+}
+
+/// Native floating About panel shown from the Tamio menu bar item (`Tamio › About Tamio`).
+struct MacAboutPanelView: View {
+    let close: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var iconTapCount = 0
+    @State private var iconBouncing = false
+    @State private var copied = false
+    @State private var showWhatsNew = false
+    @State private var loveCount = 0
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Spacer().frame(height: 16)
+
+            Button {
+                iconTapCount += 1
+                guard !reduceMotion else { return }
+                withAnimation(.spring(duration: 0.22, bounce: 0.5)) {
+                    iconBouncing = true
+                }
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    Color.rxAccent.opacity(colorScheme == .dark ? 0.30 : 0.15),
+                                    Color.clear,
+                                ],
+                                center: .center,
+                                startRadius: 12,
+                                endRadius: 54
+                            )
+                        )
+                        .frame(width: 116, height: 116)
+
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 84, height: 84)
+                        .shadow(color: .black.opacity(colorScheme == .dark ? 0.42 : 0.16), radius: 12, y: 5)
+                        .rotationEffect(.degrees(iconBouncing && !reduceMotion ? 8 : 0))
+                        .scaleEffect(iconBouncing && !reduceMotion ? 1.05 : 1.0)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)
+
+            VStack(spacing: 4) {
+                Text("Tamio")
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(.rxInk)
+
+                Text("Native SSH Client & AI Fleet Ops")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.rxInkSecondary)
+            }
+
+            Button {
+                let pb = NSPasteboard.general
+                pb.clearContents()
+                pb.setString(MacAboutMetadata.diagnosticsString, forType: .string)
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { copied = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { copied = false }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Text("Version \(MacAboutMetadata.displayVersion)")
+                        .font(.system(size: 11.5, weight: .medium).monospacedDigit())
+                        .foregroundStyle(.rxInkSecondary)
+                    Image(systemName: copied ? "checkmark.circle.fill" : "doc.on.doc")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(copied ? Color.rxSuccess : Color.rxInkTertiary)
+                    if copied {
+                        Text("Copied")
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundStyle(.rxSuccess)
+                    }
+                }
+                .padding(.horizontal, 11)
+                .padding(.vertical, 4)
+                .background(Color.rxSurfaceSunken.opacity(0.85), in: Capsule())
+                .overlay(
+                    Capsule().strokeBorder(
+                        copied ? Color.rxSuccess.opacity(0.45) : Color.rxHairline,
+                        lineWidth: 0.75
+                    )
+                )
+            }
+            .buttonStyle(.plain)
+            .help(MacAboutMetadata.diagnosticsString)
+
+            HStack(spacing: RX.Space.s2) {
+                Button {
+                    showWhatsNew = true
+                } label: {
+                    Label("What’s New", rx: "sparkles")
+                }
+                .buttonStyle(.rxPrimary)
+
+                Button("Check for Updates") {
+                    UpdateCenter.shared.checkNow()
+                    close()
+                }
+                .buttonStyle(.rx)
+
+                Link(destination: URL(string: "https://github.com/zxfccmm4/tamio")!) {
+                    Label { Text("GitHub") } icon: { Image("github") }
+                }
+                .buttonStyle(.rx)
+            }
+            .padding(.top, 4)
+
+            Hairline()
+                .padding(.horizontal, 24)
+                .padding(.top, 6)
+
+            VStack(spacing: 4) {
+                Button {
+                    loveCount += 1
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "heart.fill")
+                            .foregroundStyle(.red)
+                            .symbolEffect(.bounce, value: reduceMotion ? 0 : loveCount)
+                        Text("Made with love by Steve")
+                            .foregroundStyle(.rxInkSecondary)
+                    }
+                    .font(.system(size: 11.5))
+                }
+                .buttonStyle(.plain)
+
+                Text("Copyright © 2026 MOE AI LLC")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.rxInkTertiary)
+
+                Text("Based on Rayon · © 2022 Lakr Aream · © 2026 mizorewww & catussh contributors")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.rxInkTertiary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 20)
+            }
+            .padding(.bottom, 18)
+        }
+        .frame(width: 340)
+        .task(id: iconTapCount) {
+            guard iconTapCount > 0, !reduceMotion else { return }
+            try? await Task.sleep(for: .milliseconds(220))
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(duration: 0.45, bounce: 0.5)) {
+                iconBouncing = false
+            }
+        }
+        .sheet(isPresented: $showWhatsNew) {
+            MacWhatsNewSheet(showsCloseButton: true)
         }
     }
 }

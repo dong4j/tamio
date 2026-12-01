@@ -7,6 +7,7 @@
 //  capability grouping, SF Symbol icons, localized titles, and approval summaries.
 //
 
+import AssistantKit
 import Foundation
 import TamioModule
 
@@ -18,6 +19,7 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
     public let activeStatusText: String
     public let systemImage: String
     public let group: AssistantToolGroup
+    public var groupID: String { group.rawValue }
     public let access: AssistantToolAccess
     public let schema: LLMToolSchema
     public let argumentOrder: [String]
@@ -34,12 +36,12 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
         self.systemImage = Self.icon(for: name)
         self.group = Self.group(for: name, readOnly: readOnly)
         self.access = readOnly ? .readOnly : .approvalGated
-        self.schema = LLMToolSchema(name: name, description: description, inputSchema: inputSchema)
+        self.schema = LLMToolSchema(name: name, description: description, inputSchema: inputSchema.asAssistantJSONValue)
         self.argumentOrder = Self.preferredOrder(for: name)
     }
 
     public func approvalSummary(for arguments: AssistantToolArguments) -> String? {
-        let args = arguments.decodedJSONValue()
+        let args = arguments.decodedJSONValue().asTamioJSONValue
         switch functionName {
         case "run_command":
             if let cmd = args["command"]?.string, !cmd.isEmpty {
@@ -63,8 +65,8 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
         _ arguments: AssistantToolArguments,
         context: AssistantToolContext
     ) async throws -> AssistantToolOutput {
-        let args = arguments.decodedJSONValue()
-        let hosts = targetHosts(from: arguments)
+        let args = arguments.decodedJSONValue().asTamioJSONValue
+        let hosts = targets(from: arguments)
         let reply = await AssistantTaskContext.$conversationID.withValue(context.conversationID) {
             await AssistantTaskContext.$toolReason.withValue(context.reason) {
                 await AssistantTaskContext.$toolArgumentsJSON.withValue(arguments.json) {
@@ -78,7 +80,7 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
                 }
             }
         }
-        return AssistantToolOutput(text: reply.text, isError: reply.isError, targetHosts: hosts)
+        return AssistantToolOutput(text: reply.text, isError: reply.isError, targets: hosts)
     }
 
     // MARK: - Catalog Metadata
@@ -222,81 +224,5 @@ public final class TamioMCPBuiltinTool: AssistantTool, @unchecked Sendable {
         case "load_skill": String(localized: "Loading operations skill…")
         default: String(localized: "Running \(name)…")
         }
-    }
-}
-
-// MARK: - Load Ops Skill Tool
-
-public final class LoadOpsSkillTool: AssistantTool, @unchecked Sendable {
-    public let functionName = "load_skill"
-    public let displayName = String(localized: "Load Ops Skill")
-    public let activeStatusText = String(localized: "Loading operations skill…")
-    public let systemImage = "wand.and.stars"
-    public let group: AssistantToolGroup = .skills
-    public let access: AssistantToolAccess = .readOnly
-    public let argumentOrder = ["reason", "skill"]
-
-    public let schema = LLMToolSchema(
-        name: "load_skill",
-        description: "Load the full instructions of an enabled server operations skill by its id or name.",
-        inputSchema: [
-            "type": "object",
-            "properties": [
-                "skill": ["type": "string", "description": "Skill id or name from <available_skills>"],
-            ],
-            "required": ["skill"],
-        ]
-    )
-
-    private let lookupSkill: @MainActor (String) -> ServerOpsSkill?
-
-    public init(lookupSkill: @escaping @MainActor (String) -> ServerOpsSkill? = { ServerOpsSkillStore.shared.skill(idOrName: $0) }) {
-        self.lookupSkill = lookupSkill
-    }
-
-    public func execute(
-        _ arguments: AssistantToolArguments,
-        context _: AssistantToolContext
-    ) async throws -> AssistantToolOutput {
-        let query = arguments.decodedJSONValue()["skill"]?.string ?? ""
-        let skill = await MainActor.run { lookupSkill(query) }
-        if let skill {
-            return AssistantToolOutput(text: "# \(skill.name)\n\n\(skill.instructions)", isError: false)
-        }
-        return AssistantToolOutput(text: "Skill not found: \(query)", isError: true)
-    }
-}
-
-// MARK: - Ask-Mode Upgrade Guard Tool
-
-public final class RequestAgentModeTool: AssistantTool, @unchecked Sendable {
-    public let functionName = "request_agent_mode"
-    public let displayName = String(localized: "Switch to Agent Mode")
-    public let activeStatusText = String(localized: "Requesting Agent mode…")
-    public let systemImage = "bolt.shield"
-    public let group: AssistantToolGroup = .observation
-    public let access: AssistantToolAccess = .readOnly
-    public let argumentOrder = ["reason"]
-
-    public let schema = LLMToolSchema(
-        name: "request_agent_mode",
-        description: "Ask the user for permission to switch from read-only Ask mode to Agent mode when running SSH commands or querying live server state is required.",
-        inputSchema: [
-            "type": "object",
-            "properties": [
-                "reason": ["type": "string", "description": "Short explanation of what needs to be checked or run on the server"],
-            ],
-            "required": ["reason"],
-        ]
-    )
-
-    public init() {}
-
-    public func execute(
-        _ arguments: AssistantToolArguments,
-        context _: AssistantToolContext
-    ) async throws -> AssistantToolOutput {
-        let reason = arguments.decodedJSONValue()["reason"]?.string ?? ""
-        return AssistantToolOutput(text: reason, isError: false)
     }
 }
